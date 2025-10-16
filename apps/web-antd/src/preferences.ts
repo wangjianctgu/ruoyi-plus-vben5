@@ -21,7 +21,7 @@ export const overridesPreferences = defineOverridesPreferences({
      */
     // defaultAvatar: '',
     /**
-     * 在这里设置应用标题
+     * 在这里设置应用标题 系统标题或系统刷新时加载会显示该名称CJ-VatMs by vijay
      */
     name: import.meta.env.VITE_APP_TITLE,
     /**
