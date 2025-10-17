@@ -24,6 +24,12 @@ export const overridesPreferences = defineOverridesPreferences({
      * 在这里设置应用标题 系统标题或系统刷新时加载会显示该名称CJ-VatMs by vijay
      */
     name: import.meta.env.VITE_APP_TITLE,
+
+    /**
+     * 混合垂直：垂直水平菜单共存
+     */
+    layout: 'mixed-nav',
+
     /**
      * 不支持modal模式 需要改动的地方太多
      * 1. 正常重新登录后不会再触发接口请求 即触发登录超时的页面为空数据
@@ -31,11 +37,24 @@ export const overridesPreferences = defineOverridesPreferences({
      */
     // loginExpiredMode: 'modal',
   },
+
+  /**
+   * 默认版权信息
+   */
+  copyright: {
+    companyName: '上海华颉信息技术有限公司',
+    companySiteLink: 'http://www.chinajes.com.cn',
+    date: '2025',
+  },
+
+  /**
+   * footer底部显示
+   */
   footer: {
-    /**
-     * 不显示footer
-     */
-    enable: false,
+    // 显示footer
+    enable: true,
+    // 固定在底部
+    fixed: true,
   },
   tabbar: {
     /**
@@ -70,3 +89,4 @@ export const overridesPreferences = defineOverridesPreferences({
   //   source: '',
   // },
 });
+

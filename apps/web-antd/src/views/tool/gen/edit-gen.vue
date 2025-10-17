@@ -89,7 +89,7 @@ async function handleSave() {
     await editSave(requestData);
     // 关闭 & 跳转
     await closeCurrentTab();
-    router.push({ path: '/tool/gen', replace: true });
+    router.push({ path: '/system/tool/gen', replace: true }); // 修改保存跳转路径 by vijay
   } catch (error) {
     console.error(error);
   }

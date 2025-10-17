@@ -37,8 +37,10 @@ const routeMetaMapping: Record<string, Omit<RouteMeta, 'title'>> = {
     requireHomeRedirect: true,
   },
 
-  '/tool/gen-edit/index/:tableId': {
-    activePath: '/tool/gen',
+  // 代码生成编辑的跳转路径 by vijay
+  '/system/tool/gen-edit/index/:tableId': {
+    // 侧边栏代码生成选项，高亮显示 by vijay
+    activePath: '/system/tool/gen',
     requireHomeRedirect: true,
   },
 

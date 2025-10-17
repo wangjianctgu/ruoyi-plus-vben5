@@ -110,7 +110,7 @@ function handlePreview(record: Recordable<any>) {
 
 const router = useRouter();
 function handleEdit(record: Recordable<any>) {
-  router.push(`/tool/gen-edit/index/${record.tableId}`);
+  router.push(`/system/tool/gen-edit/index/${record.tableId}`); // 修改编辑跳转 by vijay
 }
 
 async function handleSync(record: Recordable<any>) {
