@@ -10,7 +10,7 @@ export const querySchema: FormSchemaGetter = () => [
   {
     component: 'Input',
     fieldName: 'deptId',
-    label: '部门id',
+    label: '机构部门id',
   },
   {
     component: 'Input',
@@ -40,7 +40,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'parentId',
   },
   {
-    title: '部门id',
+    title: '机构部门id',
     field: 'deptId',
   },
   {
@@ -82,7 +82,7 @@ export const modalSchema: FormSchemaGetter = () => [
     rules: 'required',
   },
   {
-    label: '部门id',
+    label: '机构部门id',
     fieldName: 'deptId',
     component: 'Input',
     rules: 'required',

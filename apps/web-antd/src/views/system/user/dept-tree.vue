@@ -133,7 +133,7 @@ onMounted(loadTree);
           <div v-else class="mt-5">
             <Empty
               :image="Empty.PRESENTED_IMAGE_SIMPLE"
-              description="无部门数据"
+              description="无机构部门数据"
             />
           </div>
         </div>

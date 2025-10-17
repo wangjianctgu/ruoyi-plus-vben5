@@ -66,9 +66,9 @@ const poetrySrc = computed(() => {
           <DescriptionsItem label="邮箱">
             {{ profile.user.email || '未绑定邮箱' }}
           </DescriptionsItem>
-          <DescriptionsItem label="部门">
+          <DescriptionsItem label="机构部门">
             <Tag color="processing">
-              {{ profile.user.deptName ?? '未分配部门' }}
+              {{ profile.user.deptName ?? '未分配机构部门' }}
             </Tag>
             <Tag v-if="profile.postGroup" color="processing">
               {{ profile.postGroup }}

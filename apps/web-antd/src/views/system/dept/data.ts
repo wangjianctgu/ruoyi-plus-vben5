@@ -12,7 +12,7 @@ export const querySchema: FormSchemaGetter = () => [
   {
     component: 'Input',
     fieldName: 'deptName',
-    label: '部门名称',
+    label: '机构部门名称',
   },
   {
     component: 'Select',
@@ -21,14 +21,14 @@ export const querySchema: FormSchemaGetter = () => [
       options: getDictOptions(DictEnum.SYS_NORMAL_DISABLE),
     },
     fieldName: 'status',
-    label: '部门状态',
+    label: '机构部门状态',
   },
 ];
 
 export const columns: VxeGridProps['columns'] = [
   {
     field: 'deptName',
-    title: '部门名称',
+    title: '机构部门名称',
     treeNode: true,
   },
   {
@@ -81,13 +81,13 @@ export const drawerSchema: FormSchemaGetter = () => [
       triggerFields: ['parentId'],
     },
     fieldName: 'parentId',
-    label: '上级部门',
+    label: '上级机构部门',
     rules: 'selectRequired',
   },
   {
     component: 'Input',
     fieldName: 'deptName',
-    label: '部门名称',
+    label: '机构部门名称',
     rules: 'required',
   },
   {

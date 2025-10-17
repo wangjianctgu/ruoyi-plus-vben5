@@ -70,7 +70,7 @@ async function setupPostOptions(deptId: number | string) {
     label: item.postName,
     value: item.postId,
   }));
-  const placeholder = options.length > 0 ? '请选择' : '该部门下暂无岗位';
+  const placeholder = options.length > 0 ? '请选择' : '该机构部门下暂无岗位';
   formApi.updateSchema([
     {
       componentProps: { options, placeholder },
@@ -151,7 +151,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
       // 需要重置岗位选择
       formApi.updateSchema([
         {
-          componentProps: { options: [], placeholder: '请先选择部门' },
+          componentProps: { options: [], placeholder: '请先选择机构部门' },
           fieldName: 'postIds',
         },
       ]);

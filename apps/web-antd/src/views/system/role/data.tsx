@@ -14,10 +14,10 @@ import { getDictOptions } from '#/utils/dict';
 export const authScopeOptions = [
   { color: 'green', label: '全部数据权限', value: '1' },
   { color: 'default', label: '自定数据权限', value: '2' },
-  { color: 'orange', label: '本部门数据权限', value: '3' },
-  { color: 'cyan', label: '本部门及以下数据权限', value: '4' },
+  { color: 'orange', label: '本机构部门数据权限', value: '3' },
+  { color: 'cyan', label: '本机构部门及以下数据权限', value: '4' },
   { color: 'error', label: '仅本人数据权限', value: '5' },
-  { color: 'default', label: '部门及以下或本人数据权限', value: '6' },
+  { color: 'default', label: '机构部门及以下或本人数据权限', value: '6' },
 ];
 
 export const querySchema: FormSchemaGetter = () => [
@@ -222,6 +222,6 @@ export const authModalSchemas: FormSchemaGetter = () => [
     },
     fieldName: 'deptIds',
     help: '更改后立即生效',
-    label: '部门权限',
+    label: '机构部门权限',
   },
 ];

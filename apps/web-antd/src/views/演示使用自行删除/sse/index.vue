@@ -25,7 +25,7 @@ const gridOptions: VxeGridProps = {
       field: 'nickName',
     },
     {
-      title: '用户部门',
+      title: '用户机构部门',
       field: 'deptName',
     },
     {

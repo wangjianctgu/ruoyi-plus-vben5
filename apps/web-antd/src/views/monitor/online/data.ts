@@ -30,7 +30,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'userName',
   },
   {
-    title: '部门名称',
+    title: '机构部门名称',
     field: 'deptName',
   },
   {

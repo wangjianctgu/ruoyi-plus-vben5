@@ -59,7 +59,7 @@ export const columns: VxeGridProps['columns'] = [
   },
   {
     field: 'deptName',
-    title: '部门',
+    title: '机构部门',
     minWidth: 120,
   },
   {
@@ -123,7 +123,7 @@ export const drawerSchema: FormSchemaGetter = () => [
     // 在drawer里更新 这里不需要默认的componentProps
     defaultValue: undefined,
     fieldName: 'deptId',
-    label: '所属部门',
+    label: '所属机构部门',
     rules: 'selectRequired',
   },
   {
@@ -181,10 +181,10 @@ export const drawerSchema: FormSchemaGetter = () => [
       mode: 'multiple',
       optionFilterProp: 'label',
       optionLabelProp: 'label',
-      placeholder: '请先选择部门',
+      placeholder: '请先选择机构部门',
     },
     fieldName: 'postIds',
-    help: '选择部门后, 将自动加载该部门下所有的岗位',
+    help: '选择机构部门后, 将自动加载该机构部门下所有的岗位',
     label: '岗位',
   },
   {

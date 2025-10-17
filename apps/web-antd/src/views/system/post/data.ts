@@ -86,7 +86,7 @@ export const drawerSchema: FormSchemaGetter = () => [
       getPopupContainer,
     },
     fieldName: 'deptId',
-    label: '所属部门',
+    label: '所属机构部门',
     rules: 'selectRequired',
   },
   {
