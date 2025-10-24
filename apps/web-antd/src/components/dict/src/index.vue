@@ -41,7 +41,7 @@ export default defineComponent({
     fallback: {
       required: false,
       type: [String, Function] as PropType<DictFallback>,
-      default: 'unknown',
+      default: '', // unknown 修改成'' by vijay
     },
   },
   setup(props) {

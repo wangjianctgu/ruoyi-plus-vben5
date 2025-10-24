@@ -13,6 +13,10 @@ export const DictEnum = {
   WF_BUSINESS_STATUS: 'wf_business_status', // 业务状态
   WF_FORM_TYPE: 'wf_form_type', // 表单类型
   WF_TASK_STATUS: 'wf_task_status', // 任务状态
+  SYS_DEPT_CATEGORY: 'sys_dept_category', // 机构部门类别编码
+  SYS_TAXPAYER_TYPE: 'sys_taxpayer_type', // 纳税人类型
+  SYS_TAXPAYER_RULE: 'sys_taxpayer_rule', // 交易认定规则组
+  SYS_DEPT_TYPE: 'sys_dept_type', // 机构部门类型
 } as const;
 
 export type DictEnumKey = keyof typeof DictEnum;

@@ -19,9 +19,11 @@ import deptDrawer from './dept-drawer.vue';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
-    labelWidth: 80,
+    labelWidth: 120,
     componentProps: {
       allowClear: true,
+      filterOption: true,
+      showSearch: true,
     },
   },
   schema: querySchema(),
@@ -32,6 +34,7 @@ const gridOptions: VxeGridProps = {
   columns,
   height: 'auto',
   keepSource: true,
+  stripe: true, // 设置斑马纹 by vijay
   pagerConfig: {
     enabled: false,
   },
@@ -128,7 +131,10 @@ function setExpandOrCollapse(expand: boolean) {
 
 <template>
   <Page :auto-content-height="true">
-    <BasicTable table-title="机构部门列表" table-title-help="双击展开/收起子菜单">
+    <BasicTable
+      table-title="机构部门列表"
+      table-title-help="双击展开/收起子菜单"
+    >
       <template #toolbar-tools>
         <Space>
           <a-button @click="setExpandOrCollapse(false)">

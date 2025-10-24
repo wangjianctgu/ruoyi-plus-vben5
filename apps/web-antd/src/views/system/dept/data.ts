@@ -4,6 +4,8 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { DictEnum } from '@vben/constants';
 import { getPopupContainer } from '@vben/utils';
 
+import { isEmpty, isNull } from 'lodash-es';
+
 import { z } from '#/adapter/form';
 import { getDictOptions } from '#/utils/dict';
 import { renderDict } from '#/utils/render';
@@ -15,10 +17,36 @@ export const querySchema: FormSchemaGetter = () => [
     label: '机构部门名称',
   },
   {
+    component: 'Input',
+    fieldName: 'deptNo',
+    label: '机构部门编号',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      getPopupContainer,
+      options: getDictOptions(DictEnum.SYS_DEPT_CATEGORY),
+      filterOption: (
+        input: string,
+        option: { label: string; value: string },
+      ) => {
+        return option.label.toLowerCase().includes(input.toLowerCase());
+      },
+    },
+    fieldName: 'deptCategory',
+    label: '类别编码',
+  },
+  {
     component: 'Select',
     componentProps: {
       getPopupContainer,
       options: getDictOptions(DictEnum.SYS_NORMAL_DISABLE),
+      filterOption: (
+        input: string,
+        option: { label: string; value: string },
+      ) => {
+        return option.label.toLowerCase().includes(input.toLowerCase());
+      },
     },
     fieldName: 'status',
     label: '机构部门状态',
@@ -28,20 +56,141 @@ export const querySchema: FormSchemaGetter = () => [
 export const columns: VxeGridProps['columns'] = [
   {
     field: 'deptName',
-    title: '机构部门名称',
+    title: '机构部门名称[编号]',
     treeNode: true,
+    width: 250,
+    fixed: 'left',
+    // headerAlign: 'left', // 设置表头文字居左
+    align: 'left', // 设置表头文字、单元格内容一起居左
+    slots: {
+      default: ({ row }) => {
+        let deptNameNo = '';
+        deptNameNo =
+          isNull(`${row.deptNo}`) || isEmpty(`${row.deptNo}`)
+            ? `${row.deptName}`
+            : `${row.deptName}[${row.deptNo}]`;
+        return deptNameNo;
+      },
+    },
+  },
+  {
+    field: 'deptTaxno',
+    title: '纳税人识别号',
+    width: 160,
+  },
+  {
+    field: 'deptTaxbank',
+    title: '开户行',
+    width: 160,
+  },
+  {
+    field: 'deptTaxaccount',
+    title: '开户行账号',
+    width: 160,
+  },
+  {
+    field: 'taxpayerType',
+    title: '纳税人类型',
+    width: 120,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.taxpayerType, DictEnum.SYS_TAXPAYER_TYPE);
+      },
+    },
   },
   {
     field: 'deptCategory',
     title: '类别编码',
+    width: 120,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.deptCategory, DictEnum.SYS_DEPT_CATEGORY);
+      },
+    },
+  },
+  {
+    field: 'deptSmpname',
+    title: '简称',
+    width: 100,
+  },
+  {
+    field: 'leaderName',
+    title: '负责人',
+    width: 120,
+  },
+  {
+    field: 'phone',
+    title: '联系电话',
+    width: 110,
+  },
+  {
+    field: 'email',
+    title: '邮箱',
+    width: 120,
+  },
+  {
+    field: 'deptAddress',
+    title: '地址',
+    width: 150,
+  },
+  {
+    field: 'deptDes',
+    title: '描述',
+    width: 150,
+  },
+  {
+    field: 'payee',
+    title: '收款人',
+    width: 100,
+  },
+  {
+    field: 'taxpayerRule',
+    title: '交易认定规则',
+    width: 120,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.taxpayerRule, DictEnum.SYS_TAXPAYER_RULE);
+      },
+    },
+  },
+  {
+    field: 'legalPersonName',
+    title: '法人名称',
+    width: 120,
+  },
+  {
+    field: 'legalPersonCode',
+    title: '法人号码',
+    width: 120,
+  },
+  {
+    field: 'remark',
+    title: '备注',
+    width: '200',
+  },
+  {
+    field: 'deptType',
+    title: '类型',
+    width: 'auto',
+    fixed: 'right',
+    align: 'center', // 设置表头文字、单元格内容一起居左
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.deptType, DictEnum.SYS_DEPT_TYPE);
+      },
+    },
   },
   {
     field: 'orderNum',
     title: '排序',
+    width: 50,
+    fixed: 'right',
   },
   {
     field: 'status',
     title: '状态',
+    width: 'auto',
+    fixed: 'right',
     slots: {
       default: ({ row }) => {
         return renderDict(row.status, DictEnum.SYS_NORMAL_DISABLE);
@@ -51,6 +200,12 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'createTime',
     title: '创建时间',
+    width: 'auto',
+  },
+  {
+    field: 'updateTime',
+    title: '更新时间',
+    width: 'auto',
   },
   {
     field: 'action',
@@ -59,6 +214,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '操作',
     resizable: false,
     width: 'auto',
+    headerAlign: 'center', // 设置表头文字居中
   },
 ];
 
@@ -91,16 +247,32 @@ export const drawerSchema: FormSchemaGetter = () => [
     rules: 'required',
   },
   {
-    component: 'InputNumber',
-    fieldName: 'orderNum',
-    label: '显示排序',
-    rules: 'required',
-    defaultValue: 0,
+    component: 'Input',
+    fieldName: 'deptSmpname',
+    label: '简称',
+    formItemClass: 'col-span-2 lg:col-span-1',
   },
   {
     component: 'Input',
+    fieldName: 'deptNo',
+    label: '机构部门编号',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      getPopupContainer,
+      options: getDictOptions(DictEnum.SYS_DEPT_CATEGORY),
+      filterOption: (
+        input: string,
+        option: { label: string; value: string },
+      ) => {
+        return option.label.toLowerCase().includes(input.toLowerCase());
+      },
+    },
     fieldName: 'deptCategory',
     label: '类别编码',
+    formItemClass: 'col-span-2 lg:col-span-1',
   },
   {
     component: 'Select',
@@ -111,14 +283,18 @@ export const drawerSchema: FormSchemaGetter = () => [
     },
     fieldName: 'leader',
     label: '负责人',
+    formItemClass: 'col-span-2 lg:col-span-1',
   },
   {
     component: 'Input',
     fieldName: 'phone',
     label: '联系电话',
+    formItemClass: 'col-span-2 lg:col-span-1',
     rules: z
       .string()
-      .regex(/^1[3,4578]\d{9}$/, { message: '请输入正确的手机号' })
+      .regex(/^(1[3-9]\d{9}|0\d{2,3}-\d{7,8}(-\d{4})?)$/, {
+        message: '请输入正确的手机号或座机号',
+      })
       .optional()
       .or(z.literal('')),
   },
@@ -126,11 +302,42 @@ export const drawerSchema: FormSchemaGetter = () => [
     component: 'Input',
     fieldName: 'email',
     label: '邮箱',
+    formItemClass: 'col-span-2 lg:col-span-1',
     rules: z
       .string()
       .email({ message: '请输入正确的邮箱' })
       .optional()
       .or(z.literal('')),
+  },
+  {
+    component: 'Textarea',
+    fieldName: 'deptAddress',
+    label: '地址',
+  },
+  {
+    component: 'Textarea',
+    fieldName: 'deptDes',
+    label: '描述',
+  },
+  {
+    component: 'RadioGroup',
+    componentProps: {
+      buttonStyle: 'solid',
+      options: getDictOptions(DictEnum.SYS_DEPT_TYPE),
+      optionType: 'button',
+    },
+    defaultValue: '0',
+    fieldName: 'deptType',
+    label: '类型',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'InputNumber',
+    fieldName: 'orderNum',
+    label: '显示排序',
+    formItemClass: 'col-span-2 lg:col-span-1',
+    rules: 'required',
+    defaultValue: 0,
   },
   {
     component: 'RadioGroup',
@@ -142,5 +349,78 @@ export const drawerSchema: FormSchemaGetter = () => [
     defaultValue: '0',
     fieldName: 'status',
     label: '状态',
+  },
+  {
+    component: 'Input',
+    fieldName: 'deptTaxno',
+    label: '纳税人识别号',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'deptTaxbank',
+    label: '纳税人开户行',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'deptTaxaccount',
+    label: '开户行账号',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'payee',
+    label: '收款人',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      getPopupContainer,
+      options: getDictOptions(DictEnum.SYS_TAXPAYER_TYPE),
+      filterOption: (
+        input: string,
+        option: { label: string; value: string },
+      ) => {
+        return option.label.toLowerCase().includes(input.toLowerCase());
+      },
+    },
+    fieldName: 'taxpayerType',
+    label: '纳税人类型',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      getPopupContainer,
+      options: getDictOptions(DictEnum.SYS_TAXPAYER_RULE),
+      filterOption: (
+        input: string,
+        option: { label: string; value: string },
+      ) => {
+        return option.label.toLowerCase().includes(input.toLowerCase());
+      },
+    },
+    fieldName: 'taxpayerRule',
+    label: '交易认定规则',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'legalPersonName',
+    label: '法人名称',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'legalPersonCode',
+    label: '法人号码',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Textarea',
+    fieldName: 'remark',
+    label: '备注',
   },
 ];

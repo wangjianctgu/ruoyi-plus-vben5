@@ -14,7 +14,12 @@ enum Api {
  * 部门列表
  * @returns list
  */
-export function deptList(params?: { deptName?: string; status?: string }) {
+export function deptList(params?: {
+  deptCategory?: string;
+  deptName?: string;
+  deptNo?: string;
+  status?: string;
+}) {
   return requestClient.get<Dept[]>(Api.deptList, { params });
 }
 
