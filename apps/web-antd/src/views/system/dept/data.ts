@@ -114,7 +114,7 @@ export const columns: VxeGridProps['columns'] = [
     width: 100,
   },
   {
-    field: 'leaderName',
+    field: 'leader',
     title: '负责人',
     width: 120,
   },

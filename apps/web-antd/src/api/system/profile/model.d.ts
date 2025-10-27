@@ -33,6 +33,8 @@ export interface User {
   deptId: number;
   userName: string;
   nickName: string;
+  chineseName: string;
+  englishName: string;
   userType: string;
   email: string;
   phonenumber: string;

@@ -7,9 +7,17 @@ interface BasicUserInfo {
    */
   avatar: string;
   /**
+   * 姓名
+   */
+  chineseName: string;
+  /**
    * 邮箱
    */
   email: string;
+  /**
+   * 英文名
+   */
+  englishName: string;
   /**
    * 用户权限
    */

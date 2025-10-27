@@ -36,7 +36,7 @@ const [BasicForm, formApi] = useVbenForm({
     componentProps: {
       class: 'w-full',
     },
-    labelWidth: 80,
+    labelWidth: 100,
   },
   schema: drawerSchema(),
   showDefaultActions: false,

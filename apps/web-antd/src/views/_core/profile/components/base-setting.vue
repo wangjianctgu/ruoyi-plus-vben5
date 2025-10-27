@@ -49,6 +49,16 @@ const [BasicForm, formApi] = useVbenForm({
     },
     {
       component: 'Input',
+      fieldName: 'chineseName',
+      label: '姓名',
+    },
+    {
+      component: 'Input',
+      fieldName: 'englishName',
+      label: '英文名',
+    },
+    {
+      component: 'Input',
       fieldName: 'email',
       label: '邮箱',
       rules: z.string().email('请输入正确的邮箱'),
@@ -104,6 +114,8 @@ onMounted(() => {
   const data = pick(props.profile.user, [
     'userId',
     'nickName',
+    'chineseName',
+    'englishName',
     'email',
     'phonenumber',
     'sex',

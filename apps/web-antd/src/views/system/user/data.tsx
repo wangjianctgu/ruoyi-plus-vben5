@@ -40,11 +40,12 @@ export const querySchema: FormSchemaGetter = () => [
 ];
 
 export const columns: VxeGridProps['columns'] = [
-  { type: 'checkbox', width: 60 },
+  { type: 'checkbox', width: 60, fixed: 'left',},
   {
     field: 'userName',
-    title: '名称',
-    minWidth: 80,
+    fixed: 'left',
+    title: '用户名',
+    minWidth: 100,
   },
   {
     field: 'nickName',
@@ -58,9 +59,19 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 80,
   },
   {
+    field: 'chineseName',
+    title: '姓名',
+    minWidth: 90,
+  },
+  {
+    field: 'englishName',
+    title: '英文名',
+    minWidth: 100,
+  },
+  {
     field: 'deptName',
     title: '机构部门',
-    minWidth: 120,
+    minWidth: 140,
   },
   {
     field: 'phonenumber',
@@ -68,7 +79,7 @@ export const columns: VxeGridProps['columns'] = [
     formatter({ cellValue }) {
       return cellValue || '暂无';
     },
-    minWidth: 120,
+    minWidth: 110,
   },
   {
     field: 'status',
@@ -117,6 +128,16 @@ export const drawerSchema: FormSchemaGetter = () => [
     fieldName: 'nickName',
     label: '用户昵称',
     rules: 'required',
+  },
+  {
+    component: 'Input',
+    fieldName: 'chineseName',
+    label: '姓名',
+  },
+  {
+    component: 'Input',
+    fieldName: 'englishName',
+    label: '英文名',
   },
   {
     component: 'TreeSelect',

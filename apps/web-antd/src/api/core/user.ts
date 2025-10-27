@@ -20,6 +20,8 @@ export interface User {
   loginDate: string;
   loginIp: string;
   nickName: string;
+  chineseName: string;
+  englishName: string;
   phonenumber: string;
   remark: string;
   roles: Role[];

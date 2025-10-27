@@ -130,6 +130,8 @@ export const useAuthStore = defineStore('auth', () => {
       roles,
       userId: user.userId,
       username: user.userName,
+      chineseName: user.chineseName,
+      englishName: user.englishName,
       email: user.email ?? '',
     };
     userStore.setUserInfo(userInfo);
