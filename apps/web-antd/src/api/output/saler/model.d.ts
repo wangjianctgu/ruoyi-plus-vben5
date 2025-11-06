@@ -1,0 +1,34 @@
+export interface Saler {
+  createBy: string;
+  createTime: string;
+  updateBy?: string;
+  updateTime?: string;
+  remark?: string;
+  deptId: number;
+  parentId: number;
+  ancestors: string;
+  deptName: string;
+  deptSmpname: string;
+  deptNo: string;
+  deptCategory: string;
+  leader: string;
+  leaderName: string;
+  phone: string;
+  email: string;
+  deptAddress: string;
+  deptDes: string;
+  legalPersonName: string;
+  legalPersonCode: string;
+  deptTaxno: string;
+  deptTaxbank: string;
+  deptTaxaccount: string;
+  payee: string;
+  taxpayerType: string;
+  taxpayerRule: string;
+  deptType: string;
+  orderNum: number;
+  status: string;
+  delFlag: string;
+  parentName?: string;
+  children?: Dept[];
+}
