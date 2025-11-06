@@ -75,17 +75,17 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'deptTaxno',
     title: '纳税人识别号',
-    width: 160,
+    width: 180,
   },
   {
     field: 'deptTaxbank',
     title: '开户行',
-    width: 160,
+    width: 180,
   },
   {
     field: 'deptTaxaccount',
     title: '开户行账号',
-    width: 160,
+    width: 200,
   },
   {
     field: 'taxpayerType',

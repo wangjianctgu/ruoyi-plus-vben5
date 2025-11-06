@@ -19,7 +19,7 @@ export const overridesPreferences = defineOverridesPreferences({
     /**
      * 这里可以设置默认头像 url链接或vite导入的图片链接
      */
-    // defaultAvatar: '',
+    defaultAvatar: '/favicon.png',
     /**
      * 在这里设置应用标题 系统标题或系统刷新时加载会显示该名称CJ-VatMs by vijay
      */
@@ -84,9 +84,9 @@ export const overridesPreferences = defineOverridesPreferences({
    *
    * !!! 更改配置后请清空浏览器缓存
    */
-  // logo: {
-  //   enable: true,
-  //   source: '',
-  // },
+  logo: {
+    enable: true,
+    source: '/favicon.png',
+  },
 });
 
