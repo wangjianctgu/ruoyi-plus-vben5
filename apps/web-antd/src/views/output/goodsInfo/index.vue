@@ -21,7 +21,6 @@ import { getVxePopupContainer } from '@vben/utils';
 import goodsInfoDrawer from './goodsInfo-drawer.vue';
 import { identity } from 'lodash-es';
 
-
 // 左边部门用
 const selectDeptId = ref<string[]>([]);
 const formOptions: VbenFormProps = {
@@ -78,7 +77,6 @@ const gridOptions: VxeGridProps = {
   id: 'output-goods-info-index',
 };
 
-
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
@@ -128,31 +126,59 @@ function handleDownloadExcel() {
 
 <template>
   <Page :auto-content-height="true" content-class="flex gap-[8px] w-full">
-    <DeptTree :api="goodDeptTreeSelect" v-model:select-dept-id="selectDeptId" class="w-[260px]"
-      @reload="() => tableApi.reload()" @select="() => tableApi.reload()" />
+    <DeptTree
+      :api="goodDeptTreeSelect"
+      v-model:select-dept-id="selectDeptId"
+      class="w-[260px]"
+      @reload="() => tableApi.reload()"
+      @select="() => tableApi.reload()"
+    />
     <BasicTable class="flex-1 overflow-hidden" table-title="商品列表">
       <template #toolbar-tools>
         <Space>
-          <a-button v-access:code="['output:goodsInfo:export']" @click="handleDownloadExcel">
+          <a-button
+            v-access:code="['output:goodsInfo:export']"
+            @click="handleDownloadExcel"
+          >
             {{ $t('pages.common.export') }}
           </a-button>
-          <a-button :disabled="!vxeCheckboxChecked(tableApi)" danger type="primary"
-            v-access:code="['output:goodsInfo:remove']" @click="handleMultiDelete">
+          <a-button
+            :disabled="!vxeCheckboxChecked(tableApi)"
+            danger
+            type="primary"
+            v-access:code="['output:goodsInfo:remove']"
+            @click="handleMultiDelete"
+          >
             {{ $t('pages.common.delete') }}
           </a-button>
-          <a-button type="primary" v-access:code="['output:goodsInfo:add']" @click="handleAdd">
+          <a-button
+            type="primary"
+            v-access:code="['output:goodsInfo:add']"
+            @click="handleAdd"
+          >
             {{ $t('pages.common.add') }}
           </a-button>
         </Space>
       </template>
       <template #action="{ row }">
         <Space>
-          <GhostButton v-access:code="['output:goodsInfo:edit']" @click="handleEdit(row)">
+          <GhostButton
+            v-access:code="['output:goodsInfo:edit']"
+            @click="handleEdit(row)"
+          >
             {{ $t('pages.common.edit') }}
           </GhostButton>
-          <Popconfirm :get-popup-container="getVxePopupContainer" placement="left" title="确认删除？"
-            @confirm="handleDelete(row)">
-            <GhostButton danger v-access:code="['output:goodsInfo:remove']" @click.stop="">
+          <Popconfirm
+            :get-popup-container="getVxePopupContainer"
+            placement="left"
+            title="确认删除？"
+            @confirm="handleDelete(row)"
+          >
+            <GhostButton
+              danger
+              v-access:code="['output:goodsInfo:remove']"
+              @click.stop=""
+            >
               {{ $t('pages.common.delete') }}
             </GhostButton>
           </Popconfirm>
