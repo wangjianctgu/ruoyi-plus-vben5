@@ -83,12 +83,15 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
 
 async function handleConfirm() {
   try {
+    const { deptId } = drawerApi.getData() as { deptId?: number | string };
+    // console.log("内部:",deptId);
     drawerApi.lock(true);
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const data = cloneDeep(await formApi.getValues());
+    data.deptId = deptId;
     await (isUpdate.value ? goodUpdate(data) : goodAdd(data));
     resetInitialized();
     emit('reload');

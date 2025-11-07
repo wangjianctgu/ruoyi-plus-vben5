@@ -4,7 +4,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { commonDownloadExcel } from '#/utils/file/download';
-import { Modal, Popconfirm, Space } from 'ant-design-vue';
+import { Modal, Popconfirm, Space, message } from 'ant-design-vue';
 import type { Good } from '#/api/output/goodsInfo/model';
 import {
   goodDeptTreeSelect,
@@ -13,11 +13,14 @@ import {
   goodRemove,
 } from '#/api/output/goodsInfo';
 
+import { alert, VbenButton } from '@vben/common-ui';
 import DeptTree from '#/views/system/user/dept-tree.vue';
 import { ref } from 'vue';
 import { columns, querySchema } from './data';
 import { getVxePopupContainer } from '@vben/utils';
 import goodsInfoDrawer from './goodsInfo-drawer.vue';
+import { identity } from 'lodash-es';
+
 
 // 左边部门用
 const selectDeptId = ref<string[]>([]);
@@ -75,6 +78,7 @@ const gridOptions: VxeGridProps = {
   id: 'output-goods-info-index',
 };
 
+
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
@@ -91,23 +95,28 @@ function handleEdit(record: Good) {
   drawerApi.open();
 }
 function handleAdd() {
-  drawerApi.setData({});
+  let id = selectDeptId.value[0];
+  if (!id) {
+    message.warning('请在左侧点击选择销售方机构');
+    return;
+  }
+  drawerApi.setData({ deptId: id });
   drawerApi.open();
 }
 function handleMultiDelete() {
-  // const rows = tableApi.grid.getCheckboxRecords();
-  // const ids = rows.map((row: Post) => row.postId);
-  // Modal.confirm({
-  //   title: '提示',
-  //   okType: 'danger',
-  //   content: `确认删除选中的${ids.length}条记录吗？`,
-  //   onOk: async () => {
-  //     await postRemove(ids);
-  //     await tableApi.query();
-  //   },
-  // });
+  const rows = tableApi.grid.getCheckboxRecords();
+  const ids = rows.map((row: Good) => row.spbm);
+  Modal.confirm({
+    title: '提示',
+    okType: 'danger',
+    content: `确认删除选中的${ids.length}条记录吗？`,
+    onOk: async () => {
+      await goodRemove(ids);
+      await tableApi.query();
+    },
+  });
 }
-async function handleDelete(row: any) {
+async function handleDelete(row: Good) {
   await goodRemove([row.spbm]);
   await tableApi.query();
 }
@@ -119,59 +128,31 @@ function handleDownloadExcel() {
 
 <template>
   <Page :auto-content-height="true" content-class="flex gap-[8px] w-full">
-    <DeptTree
-      :api="goodDeptTreeSelect"
-      v-model:select-dept-id="selectDeptId"
-      class="w-[260px]"
-      @reload="() => tableApi.reload()"
-      @select="() => tableApi.reload()"
-    />
+    <DeptTree :api="goodDeptTreeSelect" v-model:select-dept-id="selectDeptId" class="w-[260px]"
+      @reload="() => tableApi.reload()" @select="() => tableApi.reload()" />
     <BasicTable class="flex-1 overflow-hidden" table-title="商品列表">
       <template #toolbar-tools>
         <Space>
-          <a-button
-            v-access:code="['output:goodsInfo:export']"
-            @click="handleDownloadExcel"
-          >
+          <a-button v-access:code="['output:goodsInfo:export']" @click="handleDownloadExcel">
             {{ $t('pages.common.export') }}
           </a-button>
-          <a-button
-            :disabled="!vxeCheckboxChecked(tableApi)"
-            danger
-            type="primary"
-            v-access:code="['output:goodsInfo:remove']"
-            @click="handleMultiDelete"
-          >
+          <a-button :disabled="!vxeCheckboxChecked(tableApi)" danger type="primary"
+            v-access:code="['output:goodsInfo:remove']" @click="handleMultiDelete">
             {{ $t('pages.common.delete') }}
           </a-button>
-          <a-button
-            type="primary"
-            v-access:code="['output:goodsInfo:add']"
-            @click="handleAdd"
-          >
+          <a-button type="primary" v-access:code="['output:goodsInfo:add']" @click="handleAdd">
             {{ $t('pages.common.add') }}
           </a-button>
         </Space>
       </template>
       <template #action="{ row }">
         <Space>
-          <GhostButton
-            v-access:code="['output:goodsInfo:edit']"
-            @click="handleEdit(row)"
-          >
+          <GhostButton v-access:code="['output:goodsInfo:edit']" @click="handleEdit(row)">
             {{ $t('pages.common.edit') }}
           </GhostButton>
-          <Popconfirm
-            :get-popup-container="getVxePopupContainer"
-            placement="left"
-            title="确认删除？"
-            @confirm="handleDelete(row)"
-          >
-            <GhostButton
-              danger
-              v-access:code="['output:goodsInfo:remove']"
-              @click.stop=""
-            >
+          <Popconfirm :get-popup-container="getVxePopupContainer" placement="left" title="确认删除？"
+            @confirm="handleDelete(row)">
+            <GhostButton danger v-access:code="['output:goodsInfo:remove']" @click.stop="">
               {{ $t('pages.common.delete') }}
             </GhostButton>
           </Popconfirm>
