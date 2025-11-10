@@ -1,4 +1,4 @@
-import type { Good,GoodAuthDept } from './model';
+import type { Good, GoodAuthDept } from './model';
 import type { DeptTree } from '../../system/user/model';
 import type { ID, IDS, PageQuery } from '#/api/common';
 

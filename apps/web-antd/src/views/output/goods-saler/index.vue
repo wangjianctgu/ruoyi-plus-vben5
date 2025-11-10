@@ -15,7 +15,11 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { salerList } from '#/api/output/saler';
 import { useRoute, useRouter } from 'vue-router';
 import { columns, querySchema } from './data';
-import { goodsInfoAuthDept, insertAuthDept, goodInfo } from '#/api/output/goodsInfo';
+import {
+  goodsInfoAuthDept,
+  insertAuthDept,
+  goodInfo,
+} from '#/api/output/goodsInfo';
 import { useVbenForm } from '#/adapter/form';
 import { formSchema } from './data';
 
@@ -139,13 +143,10 @@ async function setDefaultChecked() {
         tableApi.grid.setCheckboxRow(row, true);
       }
     });
-
   } catch (error) {
     console.error('设置默认选中项失败:', error);
   }
 }
-
-
 
 /**
  * 全部展开/折叠
@@ -170,14 +171,14 @@ async function handleSubmit() {
     // 构造提交数据
     const submitData = {
       spbm: spbm,
-      deptIds: deptIds
+      deptIds: deptIds,
     };
 
     // 调用接口提交数据
     await insertAuthDept(submitData);
 
     // 返回上一页或指定页面
-    handleReturn()
+    handleReturn();
   } catch (error) {
     console.error('提交失败:', error);
   }
@@ -196,28 +197,43 @@ async function handleReturn() {
 // 页面加载时调用
 onMounted(() => {
   // 获取商品信息并设置到表单中
-  goodInfo(spbm).then((response) => {
-    const goodsInfo = response as any;
-    formApi.setValues({
-      spbm: goodsInfo.spbm,
-      xmmc: goodsInfo.xmmc
+  goodInfo(spbm)
+    .then((response) => {
+      const goodsInfo = response as any;
+      formApi.setValues({
+        spbm: goodsInfo.spbm,
+        xmmc: goodsInfo.xmmc,
+      });
+    })
+    .catch((error) => {
+      console.error('获取商品信息失败:', error);
     });
-  }).catch((error) => {
-    console.error('获取商品信息失败:', error);
-  });
 });
 </script>
 
 <template>
   <Page :auto-content-height="true">
-    <div style="background-color: #ffffff;font-family: var(--vxe-ui-font-family);padding: 9px;">
-      <span style="font-size: 1rem;padding-left: 0.25rem;padding-left: 0.25rem;">商品基本信息</span>
-      <div style="background-color: #ffffff;padding: 20px;">
+    <div
+      style="
+        padding: 9px;
+        font-family: var(--vxe-ui-font-family);
+        background-color: #fff;
+      "
+    >
+      <span
+        style=" padding-left: 0.25rem;font-size: 1rem"
+        >商品基本信息</span
+      >
+      <div style=" padding: 20px;background-color: #fff">
         <BasicForm class="basic-form" />
       </div>
     </div>
 
-    <BasicTable class="basic-table" table-title="销方机构列表" table-title-help="双击展开/收起子菜单">
+    <BasicTable
+      class="basic-table"
+      table-title="销方机构列表"
+      table-title-help="双击展开/收起子菜单"
+    >
       <template #toolbar-tools>
         <Space class="toolbar-space">
           <a-button @click="setExpandOrCollapse(false)">
@@ -233,12 +249,8 @@ onMounted(() => {
     <!-- 居中浮于屏幕下方的按钮区域 -->
     <div class="button-container">
       <div class="button-group">
-        <a-button type="primary" @click="handleSubmit">
-          确认
-        </a-button>
-        <a-button @click="handleReturn">
-          返回
-        </a-button>
+        <a-button type="primary" @click="handleSubmit"> 确认 </a-button>
+        <a-button @click="handleReturn"> 返回 </a-button>
       </div>
     </div>
   </Page>
@@ -260,16 +272,18 @@ onMounted(() => {
 
 .button-container {
   position: fixed;
+  right: 0;
   bottom: 44px;
   left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem;
+
   /* background-color: #fff; */
+
   /* box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); */
   z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
 }
 
 .button-group {

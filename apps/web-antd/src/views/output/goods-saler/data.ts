@@ -56,7 +56,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     type: 'checkbox',
     width: 60,
-    fixed: 'left'
+    fixed: 'left',
   },
   {
     field: 'deptName',
@@ -238,16 +238,16 @@ export const formSchema: FormSchemaGetter = () => [
     fieldName: 'spbm',
     label: '商品编号',
     componentProps: {
-      disabled: true
-    }
+      disabled: true,
+    },
   },
   {
     component: 'Input',
     fieldName: 'xmmc',
     label: '项目名称',
     componentProps: {
-      disabled: true
-    }
+      disabled: true,
+    },
   },
   // {
   //   component: 'Input',
@@ -255,4 +255,4 @@ export const formSchema: FormSchemaGetter = () => [
   //   label: '销售方机构',
   //   formItemClass: 'col-span-2'
   // },
-]
+];

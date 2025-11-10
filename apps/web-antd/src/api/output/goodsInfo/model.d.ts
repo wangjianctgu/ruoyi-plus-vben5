@@ -1,4 +1,4 @@
-import type { IDS } from "#/api/common";
+import type { IDS } from '#/api/common';
 
 /**
  * @description: Good interface
@@ -78,8 +78,8 @@ export interface Good {
 }
 export interface GoodAuthDept {
   /**
- * 销方
- */
+   * 销方
+   */
   spbm: string;
 
   deptIds: Array<IDS>;
