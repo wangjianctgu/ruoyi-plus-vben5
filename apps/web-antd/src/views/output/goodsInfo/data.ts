@@ -33,30 +33,37 @@ export const columns: VxeGridProps['columns'] = [
   },
   {
     title: ' 自行编码 ',
+    width: 80,
     field: 'zxbm',
   },
   {
     title: ' 规格型号 ',
+    width: 80,
     field: 'ggxh',
   },
   {
     title: ' 单位 ',
+    width: 80,
     field: 'dw',
   },
   {
     title: ' 单价 ',
+    width: 80,
     field: 'xmdj',
   },
   {
     title: ' 关键字 ',
+    width: 80,
     field: 'keyword',
   },
   {
     title: ' 说明 ',
+    width: 80,
     field: 'des',
   },
   {
     title: ' 商品税目 ',
+    width: 80,
     field: 'spsm',
   },
   // {
