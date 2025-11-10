@@ -13,6 +13,8 @@ import {
   goodRemove,
 } from '#/api/output/goodsInfo';
 
+import { useRouter } from 'vue-router';
+
 import { alert, VbenButton } from '@vben/common-ui';
 import DeptTree from '#/views/system/user/dept-tree.vue';
 import { ref } from 'vue';
@@ -122,6 +124,10 @@ async function handleDelete(row: Good) {
 function handleDownloadExcel() {
   commonDownloadExcel(goodExport, '商品信息', tableApi.formApi.form.values);
 }
+const router = useRouter();
+function handleAssignSaler(record: Good) {
+  router.push(`/out/goods-saler/saler/${record.spbm}`);
+}
 </script>
 
 <template>
@@ -185,7 +191,7 @@ function handleDownloadExcel() {
           <GhostButton
             danger
             v-access:code="['output:goodsInfo:edit']"
-            @click.stop=""
+            @click.stop="handleAssignSaler(row)"
           >
             {{ $t('output.goodInfo.fpgxf') }}
           </GhostButton>

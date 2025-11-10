@@ -1,3 +1,5 @@
+import type { IDS } from "#/api/common";
+
 /**
  * @description: Good interface
  */
@@ -73,4 +75,12 @@ export interface Good {
   deptNames: string;
 
   deptVoList: Array<object>;
+}
+export interface GoodAuthDept {
+  /**
+ * 销方
+ */
+  spbm: string;
+
+  deptIds: Array<IDS>;
 }

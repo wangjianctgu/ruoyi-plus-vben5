@@ -53,6 +53,11 @@ const routeMetaMapping: Record<string, Omit<RouteMeta, 'title'>> = {
     activePath: '/demo/leave',
     requireHomeRedirect: true,
   },
+
+  '/out/goods-saler/saler/:spbm': {
+    activePath: '/out/goodsInfo',
+    requireHomeRedirect: true,
+  },
 };
 
 /**

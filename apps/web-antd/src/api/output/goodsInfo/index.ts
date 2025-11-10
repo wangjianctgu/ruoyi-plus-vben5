@@ -1,4 +1,4 @@
-import type { Good } from './model';
+import type { Good,GoodAuthDept } from './model';
 import type { DeptTree } from '../../system/user/model';
 import type { ID, IDS, PageQuery } from '#/api/common';
 
@@ -9,6 +9,7 @@ enum Api {
   goodExport = '/output/goodsInfo/export',
   goodList = '/output/goodsInfo/list',
   root = '/output/goodsInfo',
+  authDept = '/output/goodsInfo/authDept',
 }
 
 /**
@@ -71,4 +72,20 @@ export function goodRemove(goodIds: IDS) {
  */
 export function goodDeptTreeSelect() {
   return requestClient.get<DeptTree[]>('/output/goodsInfo/deptTree');
+}
+
+/**
+ * 销方商品左边机构
+ * @returns void
+ */
+export function goodsInfoAuthDept(goodId: ID) {
+  return requestClient.get<Object>(`${Api.authDept}/${goodId}`);
+}
+
+/**
+ * 商品分配给销方机构部门
+ * @returns void
+ */
+export function insertAuthDept(data: Partial<GoodAuthDept>) {
+  return requestClient.putWithMsg<void>(`${Api.authDept}`, data);
 }
