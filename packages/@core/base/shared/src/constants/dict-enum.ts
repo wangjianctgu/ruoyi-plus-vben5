@@ -17,6 +17,12 @@ export const DictEnum = {
   SYS_TAXPAYER_TYPE: 'sys_taxpayer_type', // 纳税人类型
   SYS_TAXPAYER_RULE: 'sys_taxpayer_rule', // 交易认定规则组
   SYS_DEPT_TYPE: 'sys_dept_type', // 机构部门类型
+  OUTPUT_KHLX: 'output_khlx', // 客户类型（1对公 2对私）
+  OUTPUT_GMFXZ: 'output_gmfxz', // 购买方性质（0个人 1小规模纳税人 2非一般纳税人 3非企业机构单位）
+  OUTPUT_COLLECTION_METHOD: 'output_collection_method', // 购买方取票方式（00自助下载 01邮件发送 02短信发送 03邮件+短信发送）
+  OUTPUT_DATA_SOURCE: 'output_data_source', // 数据来源（00手工Excel导入 01系统新增 02接口同步 03接口文件同步）
+  OUTPUT_VERIFY_STATUS: 'output_verify_status', // 校验状态（00待校验 01校验通过 02校验失败）
+  OUTPUT_CUSTINFO_DATASTATUS: 'output_custinfo_datastatus', // 校验状态（00待校验 01校验通过 02校验失败）
 } as const;
 
 export type DictEnumKey = keyof typeof DictEnum;

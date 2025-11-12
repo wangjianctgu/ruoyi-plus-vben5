@@ -220,11 +220,8 @@ onMounted(() => {
         background-color: #fff;
       "
     >
-      <span
-        style=" padding-left: 0.25rem;font-size: 1rem"
-        >商品基本信息</span
-      >
-      <div style=" padding: 20px;background-color: #fff">
+      <span style="padding-left: 0.25rem; font-size: 1rem">商品基本信息</span>
+      <div style="padding: 20px; background-color: #fff">
         <BasicForm class="basic-form" />
       </div>
     </div>

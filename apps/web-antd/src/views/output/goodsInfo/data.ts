@@ -29,7 +29,6 @@ export const columns: VxeGridProps['columns'] = [
     title: ' 项目名称 ',
     field: 'xmmc',
     width: 180,
-    fixed: 'left',
   },
   {
     title: ' 自行编码 ',
@@ -84,7 +83,6 @@ export const columns: VxeGridProps['columns'] = [
   {
     title: ' 销方名称 ',
     field: 'deptNames',
-    fixed: 'right',
     width: 280,
   },
   {
