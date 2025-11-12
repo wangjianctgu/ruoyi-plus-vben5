@@ -9,6 +9,7 @@ enum Api {
   custInfoList = '/output/custInfo/list',
   custInfoExport = '/output/custInfo/export',
   root = '/output/custInfo',
+  editRoot = '/output/custInfo/edit',
   editList = '/output/custInfo/edit/list',
   editExport = '/output/custInfo/edit/export',
   checkList = '/output/custInfo/check/list',
@@ -78,6 +79,15 @@ export function custInfoRemove(fkzhs: string[]) {
  */
 export function custInfoEditList(params?: CustInfoQuery) {
   return requestClient.get<CustInfo[]>(Api.editList, { params });
+}
+
+/**
+ * 客户信息更新
+ * @param data 参数
+ * @returns void
+ */
+export function custEditInfoUpdate(data: Partial<CustInfo>) {
+  return requestClient.putWithMsg<void>(Api.editRoot, data);
 }
 
 /**

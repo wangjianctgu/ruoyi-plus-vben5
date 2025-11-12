@@ -1,5 +1,11 @@
 {
   "goodInfo": {
     "fpgxf": "分配给销方"
+  },
+  "custInfo": {
+    "batchCheckAgree": "批量审核通过",
+    "batchCheckRefuse": "批量审核拒绝",
+    "agree": "通过",
+    "refuse": "拒绝"
   }
 }

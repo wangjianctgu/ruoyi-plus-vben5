@@ -1,5 +1,11 @@
 {
   "goodInfo": {
     "fpgxf": "Allocated to the seller"
+  },
+  "custInfo": {
+    "batchCheckAgree": "batchCheckAgree",
+    "batchCheckRefuse": "batchCheckRefuse",
+    "agree": "agree",
+    "refuse": "refuse"
   }
 }

@@ -11,6 +11,7 @@ import {
   custInfoAdd,
   custInfoUpdate,
   custInfoDetail,
+  custInfoEditList,
 } from '#/api/output/custInfo';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
@@ -19,6 +20,7 @@ defineOptions({ name: 'CustInfoDrawer' });
 const emit = defineEmits<{ reload: [] }>();
 
 const isUpdate = ref(false);
+const fromType = ref("index");
 const title = computed(() => {
   return isUpdate.value ? $t('pages.common.edit') : $t('pages.common.add');
 });
@@ -53,16 +55,19 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
       return null;
     }
     drawerApi.drawerLoading(true);
-    
-    const { id } = drawerApi.getData() as { id?: number | string };
+
+    // const { id } = drawerApi.getData() as { id?: number | string };
+    const { id, mode } = drawerApi.getData() as { id?: number | string; mode?: string };
+    fromType.value = mode ? mode : "index"; // 存储操作哪个表单
+
     isUpdate.value = !!id;
-    
+
     // 更新 && 赋值
     if (isUpdate.value && id) {
       const record = await custInfoDetail(id);
       await formApi.setValues(record);
     }
-    
+
     await markInitialized();
     drawerApi.drawerLoading(false);
   },
@@ -76,8 +81,16 @@ async function handleConfirm() {
       return;
     }
     const data = cloneDeep(await formApi.getValues());
-    
-    await (isUpdate.value ? custInfoUpdate(data) : custInfoAdd(data));
+
+    // 优化条件判断逻辑，使代码更清晰易读
+    if (fromType.value === 'edit') {
+      await custInfoEditList(data);
+    } else if (isUpdate.value) {
+      await custInfoUpdate(data);
+    } else {
+      await custInfoAdd(data);
+    }
+
     resetInitialized();
     emit('reload');
     drawerApi.close();

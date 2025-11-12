@@ -2,6 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import { getDictOptions } from '#/utils/dict';
 import { DictEnum } from '@vben/constants';
+import { renderDict } from '#/utils/render';
 import { getPopupContainer } from '@vben/utils';
 /**
  * 查询表单配置
@@ -105,6 +106,11 @@ export const columns: VxeGridProps['columns'] = [
     field: 'gmfxz',
     title: '购方性质',
     minWidth: 120,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.status, DictEnum.OUTPUT_GMFXZ);
+      },
+    },
   },
   {
     field: 'gmfsj',
@@ -114,6 +120,11 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'khlx',
     title: '客户类型',
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.status, DictEnum.OUTPUT_KHLX);
+      },
+    },
     minWidth: 100,
   },
   {
@@ -129,16 +140,31 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'collectionMethod',
     title: '取票方式',
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.status, DictEnum.OUTPUT_COLLECTION_METHOD);
+      },
+    },
     minWidth: 120,
   },
   {
     field: 'datastatus',
     title: '数据状态',
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.status, DictEnum.OUTPUT_CUSTINFO_DATASTATUS);
+      },
+    },
     minWidth: 150,
   },
   {
     field: 'verifyStatus',
     title: '校验状态',
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.status, DictEnum.OUTPUT_VERIFY_STATUS);
+      },
+    },
     minWidth: 100,
   },
   {
@@ -154,6 +180,11 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'dataSource',
     title: '数据来源',
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.status, DictEnum.OUTPUT_DATA_SOURCE);
+      },
+    },
     minWidth: 120,
   },
   {
