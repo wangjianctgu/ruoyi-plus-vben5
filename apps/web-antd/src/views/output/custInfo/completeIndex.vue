@@ -81,7 +81,11 @@ function handleEdit(record: CustInfo) {
 
 function handleDownloadExcel() {
   // 导出逻辑
-  commonDownloadExcel(custInfoCompleteExport, '客户信息', tableApi.formApi.form.values);
+  commonDownloadExcel(
+    custInfoCompleteExport,
+    '客户信息',
+    tableApi.formApi.form.values,
+  );
 }
 </script>
 
@@ -90,14 +94,20 @@ function handleDownloadExcel() {
     <BasicTable class="flex-1 overflow-hidden" table-title="客户信息列表">
       <template #toolbar-tools>
         <Space>
-          <a-button v-access:code="['output:custInfo:completeExport']" @click="handleDownloadExcel">
+          <a-button
+            v-access:code="['output:custInfo:completeExport']"
+            @click="handleDownloadExcel"
+          >
             {{ $t('pages.common.export') }}
           </a-button>
         </Space>
       </template>
       <template #action="{ row }">
         <Space>
-          <GhostButton v-access:code="['output:custInfo:completeEdit']" @click="handleEdit(row)">
+          <GhostButton
+            v-access:code="['output:custInfo:completeEdit']"
+            @click="handleEdit(row)"
+          >
             {{ $t('pages.common.edit') }}
           </GhostButton>
         </Space>

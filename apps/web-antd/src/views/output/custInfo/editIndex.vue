@@ -8,10 +8,7 @@ import { getVxePopupContainer } from '@vben/utils';
 import { Modal, Popconfirm, Space, message } from 'ant-design-vue';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import type { CustInfo } from '#/api/output/custInfo/model';
-import {
-  custInfoEditList,
-  custInfoEditExport,
-} from '#/api/output/custInfo';
+import { custInfoEditList, custInfoEditExport } from '#/api/output/custInfo';
 
 import { commonDownloadExcel } from '#/utils/file/download';
 import { columns, querySchema } from './data';
@@ -75,14 +72,17 @@ const [CustInfoDrawer, drawerApi] = useVbenDrawer({
 // 添加这些方法的实现
 function handleEdit(record: CustInfo) {
   // 编辑逻辑
-  drawerApi.setData({ id: record.fkzh ,type: 'edit'});
+  drawerApi.setData({ id: record.fkzh, type: 'edit' });
   drawerApi.open();
 }
 
-
 function handleDownloadExcel() {
   // 导出逻辑
-  commonDownloadExcel(custInfoEditExport, '客户信息', tableApi.formApi.form.values);
+  commonDownloadExcel(
+    custInfoEditExport,
+    '客户信息',
+    tableApi.formApi.form.values,
+  );
 }
 </script>
 
@@ -91,14 +91,20 @@ function handleDownloadExcel() {
     <BasicTable class="flex-1 overflow-hidden" table-title="客户信息列表">
       <template #toolbar-tools>
         <Space>
-          <a-button v-access:code="['output:custInfo:editExport']" @click="handleDownloadExcel">
+          <a-button
+            v-access:code="['output:custInfo:editExport']"
+            @click="handleDownloadExcel"
+          >
             {{ $t('pages.common.export') }}
           </a-button>
         </Space>
       </template>
       <template #action="{ row }">
         <Space>
-          <GhostButton v-access:code="['output:custInfo:edit']" @click="handleEdit(row)">
+          <GhostButton
+            v-access:code="['output:custInfo:edit']"
+            @click="handleEdit(row)"
+          >
             {{ $t('pages.common.edit') }}
           </GhostButton>
         </Space>

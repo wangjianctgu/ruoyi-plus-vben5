@@ -1,4 +1,4 @@
-import type { CustInfo, CustInfoAuthDept, CustInfoQuery } from './model';
+import type { CustInfo, CustInfoAuthDept, CustInfoQuery, CustInfoCheckParams } from './model';
 import type { DeptTree } from '../../system/user/model';
 import type { ID, IDS, PageQuery } from '#/api/common';
 
@@ -13,6 +13,8 @@ enum Api {
   editList = '/output/custInfo/edit/list',
   editExport = '/output/custInfo/edit/export',
   checkList = '/output/custInfo/check/list',
+  checkAgree = '/output/custInfo/check/checkAgree',
+  checkRefuse = '/output/custInfo/check/checkRefuse',
   checkExport = '/output/custInfo/check/export',
   completeList = '/output/custInfo/complete/list',
   completeExport = '/output/custInfo/complete/export',
@@ -99,6 +101,23 @@ export function custInfoEditExport(data: Partial<CustInfo>) {
   return commonExport(Api.editExport, data);
 }
 
+/**
+ * 通过待审核的客户信息
+ * @param fkzhs 请求参数
+ * @returns blob
+ */
+export function custInfoCheckAgree(fkzhs: IDS) {
+  return requestClient.putWithMsg<void>(`${Api.checkAgree}/${fkzhs}`);
+}
+
+/**
+ * 拒绝待审核的客户信息
+ * @param ids 请求参数
+ * @returns blob
+ */
+export function custInfoCheckRefuse(data: Partial<CustInfoCheckParams>) {
+  return requestClient.putWithMsg<void>(Api.checkRefuse, data);
+}
 /**
  * 查询待审核的客户信息列表
  * @param params 参数

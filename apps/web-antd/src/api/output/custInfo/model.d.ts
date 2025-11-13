@@ -155,3 +155,12 @@ export interface CustInfoAuthDept {
 
   deptIds: Array<IDS>;
 }
+
+export interface CustInfoCheckParams {
+  /**
+   * 购方付款账号
+   */
+  fkzhs: string[];
+
+  checkReason: string;
+}

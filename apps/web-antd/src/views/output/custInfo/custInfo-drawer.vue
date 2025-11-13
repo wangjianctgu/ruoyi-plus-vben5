@@ -20,7 +20,7 @@ defineOptions({ name: 'CustInfoDrawer' });
 const emit = defineEmits<{ reload: [] }>();
 
 const isUpdate = ref(false);
-const fromType = ref("index");
+const formUpdataType = ref('index');
 const title = computed(() => {
   return isUpdate.value ? $t('pages.common.edit') : $t('pages.common.add');
 });
@@ -57,8 +57,12 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
     drawerApi.drawerLoading(true);
 
     // const { id } = drawerApi.getData() as { id?: number | string };
-    const { id, mode } = drawerApi.getData() as { id?: number | string; mode?: string };
-    fromType.value = mode ? mode : "index"; // 存储操作哪个表单
+    const { id, updataType } = drawerApi.getData() as {
+      id?: number | string;
+      updataType?: string;
+    };
+    
+    formUpdataType.value = updataType ? updataType : 'index'; // 存储操作哪个表单
 
     isUpdate.value = !!id;
 
@@ -83,7 +87,7 @@ async function handleConfirm() {
     const data = cloneDeep(await formApi.getValues());
 
     // 优化条件判断逻辑，使代码更清晰易读
-    if (fromType.value === 'edit') {
+    if (formUpdataType.value === 'edit') {
       await custInfoEditList(data);
     } else if (isUpdate.value) {
       await custInfoUpdate(data);

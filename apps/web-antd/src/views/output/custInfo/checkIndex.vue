@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref,h } from 'vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
@@ -8,10 +8,7 @@ import { getVxePopupContainer } from '@vben/utils';
 import { Modal, Popconfirm, Space, message } from 'ant-design-vue';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import type { CustInfo } from '#/api/output/custInfo/model';
-import {
-  custInfoCheckList,
-  custInfoCheckExport,
-} from '#/api/output/custInfo';
+import { custInfoCheckList, custInfoCheckExport, custInfoCheckAgree, custInfoCheckRefuse } from '#/api/output/custInfo';
 
 import { commonDownloadExcel } from '#/utils/file/download';
 import { columns, querySchema } from './data';
@@ -72,17 +69,167 @@ const [CustInfoDrawer, drawerApi] = useVbenDrawer({
   connectedComponent: custInfoDrawer,
 });
 
-// 添加这些方法的实现
 function handleEdit(record: CustInfo) {
   // 编辑逻辑
   drawerApi.setData({ id: record.fkzh, type: 'edit' });
   drawerApi.open();
 }
 
-
 function handleDownloadExcel() {
   // 导出逻辑
-  commonDownloadExcel(custInfoCheckExport, '客户信息', tableApi.formApi.form.values);
+  commonDownloadExcel(
+    custInfoCheckExport,
+    '客户信息',
+    tableApi.formApi.form.values,
+  );
+}
+
+/** 审核通过按钮操作 */
+async function handleCheckAgree(record: CustInfo) {
+  const fkzh = record.fkzh;
+
+  // 显示确认对话框
+  try {
+    Modal.confirm({
+      title: '审核通过',
+      content: `是否确认审核通过购方付款账号为"${fkzh}"的数据项？`,
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        // 这里应该显示一个输入框让用户输入拒绝原因
+        // 但为了简化，我们暂时直接调用接口
+        try {
+          await custInfoCheckAgree([fkzh]);
+          message.success('审核通过');
+          tableApi.reload();
+        } catch (error) {
+          console.error(error);
+        }
+      }
+    });
+  } catch (error) {
+    // 用户取消操作或者请求失败
+    console.error(error);
+  }
+}
+
+/** 审核批量通过按钮操作 */
+async function handleMultiCheckAgree() {
+  const rows = tableApi.grid.getCheckboxRecords();
+  const ids = rows.map((row: CustInfo) => row.fkzh);
+
+  // 显示确认对话框
+  try {
+    Modal.confirm({
+      title: '审核通过',
+      content: `是否确认审核通过购方付款账号为"${ids}"的数据项？`,
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          await custInfoCheckAgree(ids);
+          message.success('审核通过');
+          tableApi.reload();
+        } catch (error) {
+          console.error(error);
+        }
+      }
+    });
+  } catch (error) {
+    // 用户取消操作或者请求失败
+    console.error(error);
+  }
+}
+
+/** 审核拒绝按钮操作 */
+async function handleCheckRefuse(record: CustInfo) {
+  const fkzh = record.fkzh;
+  const inputValue = ref('');
+
+  // 显示输入拒绝原因的弹窗
+  Modal.confirm({
+    title: '审核拒绝',
+    content: () => h('div', [
+      `是否确认审核拒绝购方付款账号为"${fkzh}"的数据项？`,
+      h('div', { style: 'margin-top: 16px;' }, [
+        h('div', '请填写拒绝原因：'),
+        h('div', { style: 'margin-top: 8px;' }, 
+          h('input', {
+            type: 'text',
+            placeholder: '请输入拒绝原因',
+            style: 'width: 100%; padding: 8px; border: 1px solid #d9d9d9; border-radius: 4px;',
+            onInput: (e: Event) => {
+              inputValue.value = (e.target as HTMLInputElement).value;
+            }
+          })
+        )
+      ])
+    ]),
+    okText: '确定',
+    cancelText: '取消',
+    onOk: async () => {
+      const checkReason = inputValue.value.trim();
+      if (!checkReason) {
+        message.warning('请填写拒绝原因');
+        return Promise.reject();
+      }
+      
+      try {
+        await custInfoCheckRefuse({ fkzhs: [fkzh], checkReason });
+        message.success('审核拒绝成功');
+        tableApi.reload();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  });
+}
+
+/** 审核批量拒绝按钮操作 */
+async function handleMultiCheckRefuse() {
+  const rows = tableApi.grid.getCheckboxRecords();
+  const ids = rows.map((row: CustInfo) => row.fkzh);
+  const inputValue = ref('');
+  
+  // 显示输入拒绝原因的弹窗
+  Modal.confirm({
+    title: '审核拒绝',
+    content: () => h('div', [
+      `是否确认审核拒绝购方付款账号为"${ids}"的数据项？`,
+      h('div', { style: 'margin-top: 16px;' }, [
+        h('div', '请填写拒绝原因：'),
+        h('div', { style: 'margin-top: 8px;' }, 
+          h('input', {
+            type: 'text',
+            placeholder: '请输入拒绝原因',
+            style: 'width: 100%; padding: 8px; border: 1px solid #d9d9d9; border-radius: 4px;',
+            onInput: (e: Event) => {
+              inputValue.value = (e.target as HTMLInputElement).value;
+            }
+          })
+        )
+      ])
+    ]),
+    okText: '确定',
+    cancelText: '取消',
+    onOk: async () => {
+      const checkReason = inputValue.value.trim();
+      if (!checkReason) {
+        message.warning('请填写拒绝原因');
+        return Promise.reject();
+      }
+      
+      // 这里应该显示一个输入框让用户输入拒绝原因
+      // 但为了简化，我们暂时直接调用接口
+      try {
+        await custInfoCheckRefuse({ fkzhs: ids, checkReason });
+        message.success('审核拒绝成功');
+        tableApi.reload();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  });
 }
 </script>
 
@@ -91,10 +238,10 @@ function handleDownloadExcel() {
     <BasicTable class="flex-1 overflow-hidden" table-title="客户信息列表">
       <template #toolbar-tools>
         <Space>
-          <a-button class="btn-success" v-access:code="['output:custInfo:checkAgree']" @click="handleDownloadExcel">
+          <a-button class="btn-success" v-access:code="['output:custInfo:checkAgree']" @click="handleMultiCheckAgree">
             {{ $t('output.custInfo.batchCheckAgree') }}
           </a-button>
-          <a-button danger v-access:code="['output:custInfo:checkRefuse']" @click="handleDownloadExcel">
+          <a-button danger v-access:code="['output:custInfo:checkRefuse']" @click="handleMultiCheckRefuse">
             {{ $t('output.custInfo.batchCheckRefuse') }}
           </a-button>
           <a-button v-access:code="['output:custInfo:checkExport']" @click="handleDownloadExcel">
@@ -104,10 +251,11 @@ function handleDownloadExcel() {
       </template>
       <template #action="{ row }">
         <Space>
-          <GhostButton class="btn-success" v-access:code="['output:custInfo:checkAgree']" @click="handleEdit(row)">
+          <GhostButton class="btn-success" v-access:code="['output:custInfo:checkAgree']"
+            @click="handleCheckAgree(row)">
             {{ $t('output.custInfo.agree') }}
           </GhostButton>
-          <GhostButton danger v-access:code="['output:custInfo:checkRefuse']" @click="handleEdit(row)">
+          <GhostButton danger v-access:code="['output:custInfo:checkRefuse']" @click="handleCheckRefuse(row)">
             {{ $t('output.custInfo.refuse') }}
           </GhostButton>
         </Space>

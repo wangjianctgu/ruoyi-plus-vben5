@@ -328,6 +328,4 @@ export const drawerSchema = (): VbenFormSchema[] => [
     fieldName: 'checkReason',
     label: '审核拒绝原因',
   },
-
-
 ];

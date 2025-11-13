@@ -116,25 +116,48 @@ function handleDownloadExcel() {
     <BasicTable class="flex-1 overflow-hidden" table-title="客户信息列表">
       <template #toolbar-tools>
         <Space>
-          <a-button v-access:code="['output:custInfo:export']" @click="handleDownloadExcel">
+          <a-button
+            v-access:code="['output:custInfo:export']"
+            @click="handleDownloadExcel"
+          >
             {{ $t('pages.common.export') }}
           </a-button>
-          <a-button danger type="primary" v-access:code="['output:custInfo:remove']" @click="handleMultiDelete">
+          <a-button
+            danger
+            type="primary"
+            v-access:code="['output:custInfo:remove']"
+            @click="handleMultiDelete"
+          >
             {{ $t('pages.common.delete') }}
           </a-button>
-          <a-button type="primary" v-access:code="['output:custInfo:add']" @click="handleAdd">
+          <a-button
+            type="primary"
+            v-access:code="['output:custInfo:add']"
+            @click="handleAdd"
+          >
             {{ $t('pages.common.add') }}
           </a-button>
         </Space>
       </template>
       <template #action="{ row }">
         <Space>
-          <GhostButton v-access:code="['output:custInfo:edit']" @click="handleEdit(row)">
+          <GhostButton
+            v-access:code="['output:custInfo:edit']"
+            @click="handleEdit(row)"
+          >
             {{ $t('pages.common.edit') }}
           </GhostButton>
-          <Popconfirm :get-popup-container="getVxePopupContainer" placement="left" title="确认删除？"
-            @confirm="handleDelete(row)">
-            <GhostButton danger v-access:code="['output:custInfo:remove']" @click.stop="">
+          <Popconfirm
+            :get-popup-container="getVxePopupContainer"
+            placement="left"
+            title="确认删除？"
+            @confirm="handleDelete(row)"
+          >
+            <GhostButton
+              danger
+              v-access:code="['output:custInfo:remove']"
+              @click.stop=""
+            >
               {{ $t('pages.common.delete') }}
             </GhostButton>
           </Popconfirm>
