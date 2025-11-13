@@ -14,7 +14,7 @@ import {
   custInfoEditDetail,
   custInfoEditUpdate,
   custInfoCompleteDetail,
-  custInfoCompleteUpdate
+  custInfoCompleteUpdate,
 } from '#/api/output/custInfo';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
@@ -71,7 +71,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
 
     // 更新 && 赋值
     if (isUpdate.value && id) {
-      let record = {}
+      let record = {};
       if (updataType === 'edit') {
         record = await custInfoEditDetail(id);
       } else if (updataType === 'complete') {

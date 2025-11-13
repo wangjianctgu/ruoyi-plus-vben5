@@ -97,7 +97,6 @@ export function custInfoEditList(params?: CustInfoQuery) {
   return requestClient.get<CustInfo[]>(Api.editList, { params });
 }
 
-
 /**
  * 查询客户信息
  * @param fkzh 购方付款账号
@@ -124,7 +123,6 @@ export function custInfoEditUpdate(data: Partial<CustInfo>) {
 export function custInfoEditExport(data: Partial<CustInfo>) {
   return commonExport(Api.editExport, data);
 }
-
 
 /**
  * 审核页面

@@ -66,25 +66,29 @@ export const querySchema = (): VbenFormSchema[] => [
  * 表格列配置
  */
 export const columns: VxeGridProps['columns'] = [
-  { type: 'checkbox', width: 60 },
+  { type: 'checkbox', width: 60, fixed: 'left', },
   {
     field: 'fkzh',
     title: '购方付款账号',
+    fixed: 'left',
     minWidth: 120,
   },
   {
     field: 'fkmc',
     title: '购方付款名称',
+    fixed: 'left',
     minWidth: 120,
   },
   {
     field: 'gmfmc',
     title: '购方名称',
+    fixed: 'left',
     minWidth: 150,
   },
   {
     field: 'gmfnsrsbh',
     title: '购方识别号',
+    fixed: 'left',
     minWidth: 180,
   },
   {
@@ -108,7 +112,7 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 120,
     slots: {
       default: ({ row }) => {
-        return renderDict(row.status, DictEnum.OUTPUT_GMFXZ);
+        return renderDict(row.gmfxz, DictEnum.OUTPUT_GMFXZ);
       },
     },
   },
@@ -122,7 +126,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '客户类型',
     slots: {
       default: ({ row }) => {
-        return renderDict(row.status, DictEnum.OUTPUT_KHLX);
+        return renderDict(row.khlx, DictEnum.OUTPUT_KHLX);
       },
     },
     minWidth: 100,
@@ -142,7 +146,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '取票方式',
     slots: {
       default: ({ row }) => {
-        return renderDict(row.status, DictEnum.OUTPUT_COLLECTION_METHOD);
+        return renderDict(row.collectionMethod, DictEnum.OUTPUT_COLLECTION_METHOD);
       },
     },
     minWidth: 120,
@@ -152,7 +156,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '数据状态',
     slots: {
       default: ({ row }) => {
-        return renderDict(row.status, DictEnum.OUTPUT_CUSTINFO_DATASTATUS);
+        return renderDict(row.datastatus, DictEnum.OUTPUT_CUSTINFO_DATASTATUS);
       },
     },
     minWidth: 150,
@@ -162,7 +166,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '校验状态',
     slots: {
       default: ({ row }) => {
-        return renderDict(row.status, DictEnum.OUTPUT_VERIFY_STATUS);
+        return renderDict(row.verifyStatus, DictEnum.OUTPUT_VERIFY_STATUS);
       },
     },
     minWidth: 100,
@@ -182,7 +186,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '数据来源',
     slots: {
       default: ({ row }) => {
-        return renderDict(row.status, DictEnum.OUTPUT_DATA_SOURCE);
+        return renderDict(row.dataSource, DictEnum.OUTPUT_DATA_SOURCE);
       },
     },
     minWidth: 120,
