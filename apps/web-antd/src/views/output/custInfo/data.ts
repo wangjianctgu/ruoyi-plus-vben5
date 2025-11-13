@@ -66,7 +66,7 @@ export const querySchema = (): VbenFormSchema[] => [
  * 表格列配置
  */
 export const columns: VxeGridProps['columns'] = [
-  { type: 'checkbox', width: 60, fixed: 'left', },
+  { type: 'checkbox', width: 60, fixed: 'left' },
   {
     field: 'fkzh',
     title: '购方付款账号',
@@ -146,7 +146,10 @@ export const columns: VxeGridProps['columns'] = [
     title: '取票方式',
     slots: {
       default: ({ row }) => {
-        return renderDict(row.collectionMethod, DictEnum.OUTPUT_COLLECTION_METHOD);
+        return renderDict(
+          row.collectionMethod,
+          DictEnum.OUTPUT_COLLECTION_METHOD,
+        );
       },
     },
     minWidth: 120,
