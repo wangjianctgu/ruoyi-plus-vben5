@@ -72,7 +72,7 @@ const [CustInfoDrawer, drawerApi] = useVbenDrawer({
 // 添加这些方法的实现
 function handleEdit(record: CustInfo) {
   // 编辑逻辑
-  drawerApi.setData({ id: record.fkzh, type: 'edit' });
+  drawerApi.setData({ id: record.fkzh, updataType: 'edit' });
   drawerApi.open();
 }
 

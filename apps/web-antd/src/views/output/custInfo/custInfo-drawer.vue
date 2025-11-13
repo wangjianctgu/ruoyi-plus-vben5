@@ -11,7 +11,10 @@ import {
   custInfoAdd,
   custInfoUpdate,
   custInfoDetail,
-  custInfoEditList,
+  custInfoEditDetail,
+  custInfoEditUpdate,
+  custInfoCompleteDetail,
+  custInfoCompleteUpdate
 } from '#/api/output/custInfo';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
@@ -61,14 +64,22 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
       id?: number | string;
       updataType?: string;
     };
-    
+
     formUpdataType.value = updataType ? updataType : 'index'; // 存储操作哪个表单
 
     isUpdate.value = !!id;
 
     // 更新 && 赋值
     if (isUpdate.value && id) {
-      const record = await custInfoDetail(id);
+      let record = {}
+      if (updataType === 'edit') {
+        record = await custInfoEditDetail(id);
+      } else if (updataType === 'complete') {
+        record = await custInfoCompleteDetail(id);
+      } else {
+        record = await custInfoDetail(id);
+      }
+
       await formApi.setValues(record);
     }
 
@@ -86,9 +97,10 @@ async function handleConfirm() {
     }
     const data = cloneDeep(await formApi.getValues());
 
-    // 优化条件判断逻辑，使代码更清晰易读
     if (formUpdataType.value === 'edit') {
-      await custInfoEditList(data);
+      await custInfoEditUpdate(data);
+    } else if (formUpdataType.value === 'complete') {
+      await custInfoCompleteUpdate(data);
     } else if (isUpdate.value) {
       await custInfoUpdate(data);
     } else {

@@ -1,4 +1,9 @@
-import type { CustInfo, CustInfoAuthDept, CustInfoQuery, CustInfoCheckParams } from './model';
+import type {
+  CustInfo,
+  CustInfoAuthDept,
+  CustInfoQuery,
+  CustInfoCheckParams,
+} from './model';
 import type { DeptTree } from '../../system/user/model';
 import type { ID, IDS, PageQuery } from '#/api/common';
 
@@ -10,6 +15,7 @@ enum Api {
   custInfoExport = '/output/custInfo/export',
   root = '/output/custInfo',
   editRoot = '/output/custInfo/edit',
+  completeRoot = '/output/custInfo/complete',
   editList = '/output/custInfo/edit/list',
   editExport = '/output/custInfo/edit/export',
   checkList = '/output/custInfo/check/list',
@@ -19,6 +25,10 @@ enum Api {
   completeList = '/output/custInfo/complete/list',
   completeExport = '/output/custInfo/complete/export',
 }
+
+/**
+ * 维护页面
+ */
 
 /**
  * 获取客户信息列表
@@ -75,6 +85,10 @@ export function custInfoRemove(fkzhs: string[]) {
 }
 
 /**
+ * 编辑页面
+ */
+
+/**
  * 查询编辑中的客户信息列表
  * @param params 参数
  * @returns CustInfo[]
@@ -83,12 +97,22 @@ export function custInfoEditList(params?: CustInfoQuery) {
   return requestClient.get<CustInfo[]>(Api.editList, { params });
 }
 
+
+/**
+ * 查询客户信息
+ * @param fkzh 购方付款账号
+ * @returns 客户信息
+ */
+export function custInfoEditDetail(fkzh: ID) {
+  return requestClient.get<CustInfo>(`${Api.editRoot}/${fkzh}`);
+}
+
 /**
  * 客户信息更新
  * @param data 参数
  * @returns void
  */
-export function custEditInfoUpdate(data: Partial<CustInfo>) {
+export function custInfoEditUpdate(data: Partial<CustInfo>) {
   return requestClient.putWithMsg<void>(Api.editRoot, data);
 }
 
@@ -99,6 +123,20 @@ export function custEditInfoUpdate(data: Partial<CustInfo>) {
  */
 export function custInfoEditExport(data: Partial<CustInfo>) {
   return commonExport(Api.editExport, data);
+}
+
+
+/**
+ * 审核页面
+ */
+
+/**
+ * 查询待审核的客户信息列表
+ * @param params 参数
+ * @returns CustInfo[]
+ */
+export function custInfoCheckList(params?: CustInfoQuery) {
+  return requestClient.get<CustInfo[]>(Api.checkList, { params });
 }
 
 /**
@@ -118,14 +156,6 @@ export function custInfoCheckAgree(fkzhs: IDS) {
 export function custInfoCheckRefuse(data: Partial<CustInfoCheckParams>) {
   return requestClient.putWithMsg<void>(Api.checkRefuse, data);
 }
-/**
- * 查询待审核的客户信息列表
- * @param params 参数
- * @returns CustInfo[]
- */
-export function custInfoCheckList(params?: CustInfoQuery) {
-  return requestClient.get<CustInfo[]>(Api.checkList, { params });
-}
 
 /**
  * 导出待审核的客户信息
@@ -137,12 +167,34 @@ export function custInfoCheckExport(data: Partial<CustInfo>) {
 }
 
 /**
+ * 通过页面
+ */
+
+/**
  * 查询审核通过的客户信息列表
  * @param params 参数
  * @returns CustInfo[]
  */
 export function custInfoCompleteList(params?: CustInfoQuery) {
   return requestClient.get<CustInfo[]>(Api.completeList, { params });
+}
+
+/**
+ * 查询客户信息
+ * @param fkzh 购方付款账号
+ * @returns 客户信息
+ */
+export function custInfoCompleteDetail(fkzh: ID) {
+  return requestClient.get<CustInfo>(`${Api.completeRoot}/${fkzh}`);
+}
+
+/**
+ * 客户信息更新
+ * @param data 参数
+ * @returns void
+ */
+export function custInfoCompleteUpdate(data: Partial<CustInfo>) {
+  return requestClient.putWithMsg<void>(Api.completeRoot, data);
 }
 
 /**
