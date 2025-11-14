@@ -119,10 +119,15 @@ async function selectGoods() {
 <template>
   <BasicModal :title="title" class="w-[800px]">
     <BasicForm>
-      <template #transCode="slotProps">
-        <div class="flex items-center w-full">
+      <template #goodsId="slotProps">
+        <div class="flex w-full items-center">
           <Input v-bind="slotProps" class="flex-1" />
-          <a-button type="primary" size="small" class="ml-2 flex items-center" @click="selectGoods">
+          <a-button
+            type="primary"
+            size="small"
+            class="ml-2 flex items-center"
+            @click="selectGoods"
+          >
             搜索选择
           </a-button>
         </div>

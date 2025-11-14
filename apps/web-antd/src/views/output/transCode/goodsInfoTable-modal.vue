@@ -7,15 +7,13 @@ import { Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
 import { columns as goodsInfoColumns, querySchema } from '../goodsInfo/data';
-import {
-  goodList,
-} from '#/api/output/goodsInfo';
+import { goodList } from '#/api/output/goodsInfo';
 
 // 创建一个新的querySchema，排除操作相关的字段
 // const querySchema = (): VbenFormSchema[] => {
 //   const originalSchema = goodsInfoQuerySchema();
 //   // 过滤掉可能与操作相关的字段
-//   return originalSchema.filter(field => 
+//   return originalSchema.filter(field =>
 //     !['action'].includes(field.fieldName)
 //   );
 // };
@@ -23,8 +21,16 @@ import {
 // 创建新的列配置，排除操作列
 const columns = computed(() => {
   if (!goodsInfoColumns) return [];
-  return goodsInfoColumns.filter(column => column.field !== 'action');
+  // 将第一列的类型从checkbox改为radio实现单选功能
+  const cols = [...goodsInfoColumns.filter((column) => column.field !== 'action')];
+  if (cols.length > 0 && cols[0] && cols[0].type === 'checkbox') {
+    cols[0] = { ...cols[0], type: 'radio' };
+  }
+  return cols;
 });
+
+// 定义存储选中行数据的变量
+const selectedRow = ref<any>(null);
 
 const emit = defineEmits<{ reload: [] }>();
 
@@ -48,11 +54,8 @@ const formOptions: VbenFormProps = {
   },
 };
 const gridOptions: VxeGridProps = {
-  checkboxConfig: {
-    // 高亮
+  radioConfig: {
     highlight: true,
-    // 翻页时保留选中状态
-    reserve: true,
     trigger: 'cell',
   },
   columns: columns.value,
@@ -62,7 +65,6 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues = {}) => {
-
         return await goodList({
           pageNum: page.currentPage,
           pageSize: page.pageSize,
@@ -80,6 +82,16 @@ const gridOptions: VxeGridProps = {
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
+  gridEvents: {
+    radioChange: ({ row }) => {
+      selectedRow.value = row;
+    },
+    cellClick: ({ row }) => {
+      // 点击行时选中该行
+      tableApi.grid.setRadioRow(row);
+      selectedRow.value = row;
+    }
+  },
 });
 
 const [BasicModal, modalApi] = useVbenModal({
@@ -100,7 +112,14 @@ const [BasicModal, modalApi] = useVbenModal({
 async function handleConfirm() {
   try {
     modalApi.lock(true);
-    emit('reload');
+    // 将选中的行数据传递给父组件
+    console.log('reload', selectedRow.value);
+    
+    if (selectedRow.value) {
+      // emit('reload', selectedRow.value);
+    } else {
+      emit('reload');
+    }
     modalApi.close();
   } catch (error) {
     console.error(error);
@@ -109,15 +128,16 @@ async function handleConfirm() {
   }
 }
 
-async function handleClosed() {
-
-}
+async function handleClosed() {}
 </script>
 
 <template>
   <BasicModal class="w-[1200px]">
     <Page>
-      <BasicTable class="flex-1 overflow-hidden h-[750px]" table-title="商品列表">
+      <BasicTable
+        class="h-[750px] flex-1 overflow-hidden"
+        table-title="商品列表"
+      >
       </BasicTable>
     </Page>
   </BasicModal>

@@ -56,6 +56,9 @@ export const modalSchema = (): VbenFormSchema[] => [
     label: '交易编码信息',
     fieldName: 'divider1',
     formItemClass: 'col-span-2',
+    componentProps: {
+      orientation: 'center',
+    },
   },
   {
     fieldName: 'transCode',
@@ -104,6 +107,9 @@ export const modalSchema = (): VbenFormSchema[] => [
     label: '货物商品信息',
     fieldName: 'divider2',
     formItemClass: 'col-span-2',
+    componentProps: {
+      orientation: 'center',
+    },
   },
   {
     fieldName: 'goodsId',
@@ -138,7 +144,6 @@ export const modalSchema = (): VbenFormSchema[] => [
     label: '说明',
     component: 'Textarea',
   },
-
 ];
 
 export const columns: VxeGridPropTypes.Columns = [
