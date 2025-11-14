@@ -28,7 +28,9 @@ enum Api {
  * @returns TransCode[]
  */
 export function transCodeList(params?: TransCodeQuery) {
-  return requestClient.get<PageResult<TransCode>>(Api.transCodeList, { params });
+  return requestClient.get<PageResult<TransCode>>(Api.transCodeList, {
+    params,
+  });
 }
 
 /**

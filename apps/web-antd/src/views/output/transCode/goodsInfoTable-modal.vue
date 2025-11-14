@@ -1,0 +1,124 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { Page, useVbenModal } from '@vben/common-ui';
+import { $t } from '@vben/locales';
+
+import { columns as goodsInfoColumns, querySchema } from '../goodsInfo/data';
+import {
+  goodList,
+} from '#/api/output/goodsInfo';
+
+// 创建一个新的querySchema，排除操作相关的字段
+// const querySchema = (): VbenFormSchema[] => {
+//   const originalSchema = goodsInfoQuerySchema();
+//   // 过滤掉可能与操作相关的字段
+//   return originalSchema.filter(field => 
+//     !['action'].includes(field.fieldName)
+//   );
+// };
+
+// 创建新的列配置，排除操作列
+const columns = computed(() => {
+  if (!goodsInfoColumns) return [];
+  return goodsInfoColumns.filter(column => column.field !== 'action');
+});
+
+const emit = defineEmits<{ reload: [] }>();
+
+const isUpdate = ref(false);
+
+const formOptions: VbenFormProps = {
+  commonConfig: {
+    labelWidth: 80,
+    componentProps: {
+      allowClear: true,
+    },
+  },
+  schema: querySchema(),
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+  handleReset: async () => {
+    const { formApi, reload } = tableApi;
+    await formApi.resetForm();
+    const formValues = formApi.form.values;
+    formApi.setLatestSubmissionValues(formValues);
+    await reload(formValues);
+  },
+};
+const gridOptions: VxeGridProps = {
+  checkboxConfig: {
+    // 高亮
+    highlight: true,
+    // 翻页时保留选中状态
+    reserve: true,
+    trigger: 'cell',
+  },
+  columns: columns.value,
+  height: 'auto',
+  keepSource: true,
+  pagerConfig: {},
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues = {}) => {
+
+        return await goodList({
+          pageNum: page.currentPage,
+          pageSize: page.pageSize,
+          ...formValues,
+        });
+      },
+    },
+  },
+  rowConfig: {
+    keyField: 'spbm',
+  },
+  id: 'output-goods-info-index',
+};
+
+const [BasicTable, tableApi] = useVbenVxeGrid({
+  formOptions,
+  gridOptions,
+});
+
+const [BasicModal, modalApi] = useVbenModal({
+  fullscreenButton: false,
+
+  onClosed: handleClosed,
+  onConfirm: handleConfirm,
+  onOpenChange: async (isOpen) => {
+    if (!isOpen) {
+      return null;
+    }
+    modalApi.modalLoading(true);
+
+    modalApi.modalLoading(false);
+  },
+});
+
+async function handleConfirm() {
+  try {
+    modalApi.lock(true);
+    emit('reload');
+    modalApi.close();
+  } catch (error) {
+    console.error(error);
+  } finally {
+    modalApi.lock(false);
+  }
+}
+
+async function handleClosed() {
+
+}
+</script>
+
+<template>
+  <BasicModal class="w-[1200px]">
+    <Page>
+      <BasicTable class="flex-1 overflow-hidden h-[750px]" table-title="商品列表">
+      </BasicTable>
+    </Page>
+  </BasicModal>
+</template>

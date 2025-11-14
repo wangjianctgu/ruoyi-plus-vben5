@@ -1,34 +1,62 @@
 import type { VbenFormSchema } from '@vben/common-ui';
 import type { VxeGridPropTypes } from '#/adapter/vxe-table';
-
+import { getDictOptions } from '#/utils/dict';
+import { DictEnum } from '@vben/constants';
+import { renderDict } from '#/utils/render';
 export const querySchema = (): VbenFormSchema[] => [
   {
     fieldName: 'transCode',
     label: '交易编码',
     component: 'Input',
-    rules: '',
+  },
+  {
+    fieldName: 'transType',
+    label: '交易类型',
+    component: 'Select',
+    componentProps: {
+      options: getDictOptions(DictEnum.OUTPUT_TRANS_TYPE),
+    },
   },
   {
     fieldName: 'transName',
     label: '交易名称',
     component: 'Input',
-    rules: '',
   },
   {
-    fieldName: 'transType',
-    label: '交易类型',
+    fieldName: 'spbm',
+    label: '商品编码',
     component: 'Input',
-    rules: '',
   },
   {
-    fieldName: 'ioFlag',
-    label: '进销项标识',
+    fieldName: 'goodsName',
+    label: '商品名称',
     component: 'Input',
-    rules: '',
+  },
+  {
+    fieldName: 'verifyStatus',
+    label: '校验状态',
+    component: 'Select',
+    componentProps: {
+      options: getDictOptions(DictEnum.OUTPUT_VERIFY_STATUS),
+    },
+  },
+  {
+    fieldName: 'datastatus',
+    label: '数据状态',
+    component: 'Select',
+    componentProps: {
+      options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1),
+    },
   },
 ];
 
 export const modalSchema = (): VbenFormSchema[] => [
+  {
+    component: 'Divider',
+    label: '交易编码信息',
+    fieldName: 'divider1',
+    formItemClass: 'col-span-2',
+  },
   {
     fieldName: 'transCode',
     label: '交易编码',
@@ -38,7 +66,11 @@ export const modalSchema = (): VbenFormSchema[] => [
   {
     fieldName: 'transType',
     label: '交易类型',
-    component: 'Input',
+    component: 'Select',
+    componentProps: {
+      options: getDictOptions(DictEnum.OUTPUT_TRANS_TYPE),
+      style: { width: '100%' },
+    },
     rules: 'required',
   },
   {
@@ -50,7 +82,11 @@ export const modalSchema = (): VbenFormSchema[] => [
   {
     fieldName: 'ioFlag',
     label: '进销项标识',
-    component: 'Input',
+    component: 'Select',
+    componentProps: {
+      options: getDictOptions(DictEnum.OUTPUT_IO_FLAG),
+      style: { width: '100%' },
+    },
     rules: 'required',
   },
   {
@@ -59,13 +95,24 @@ export const modalSchema = (): VbenFormSchema[] => [
     component: 'Input',
   },
   {
+    fieldName: 'remark',
+    label: '备注',
+    component: 'Textarea',
+  },
+  {
+    component: 'Divider',
+    label: '货物商品信息',
+    fieldName: 'divider2',
+    formItemClass: 'col-span-2',
+  },
+  {
     fieldName: 'goodsId',
-    label: '商品编码',
+    label: '商品编号',
     component: 'Input',
   },
   {
     fieldName: 'goodsName',
-    label: '项目名称',
+    label: '商品名称',
     component: 'Input',
   },
   {
@@ -91,11 +138,7 @@ export const modalSchema = (): VbenFormSchema[] => [
     label: '说明',
     component: 'Textarea',
   },
-  {
-    fieldName: 'remark',
-    label: '备注',
-    component: 'Textarea',
-  },
+
 ];
 
 export const columns: VxeGridPropTypes.Columns = [
@@ -110,6 +153,11 @@ export const columns: VxeGridPropTypes.Columns = [
     field: 'transType',
     minWidth: 120,
     fixed: 'left',
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.transType, DictEnum.OUTPUT_TRANS_TYPE);
+      },
+    },
   },
   {
     title: '交易名称',
@@ -121,6 +169,11 @@ export const columns: VxeGridPropTypes.Columns = [
     title: '进销项标识',
     field: 'ioFlag',
     minWidth: 100,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.ioFlag, DictEnum.OUTPUT_IO_FLAG);
+      },
+    },
   },
   {
     title: '分录代码编号',
@@ -133,7 +186,7 @@ export const columns: VxeGridPropTypes.Columns = [
     minWidth: 150,
   },
   {
-    title: '项目名称',
+    title: '商品名称',
     field: 'goodsName',
     minWidth: 150,
   },
@@ -161,11 +214,21 @@ export const columns: VxeGridPropTypes.Columns = [
     title: '数据状态',
     field: 'datastatus',
     minWidth: 120,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.datastatus, DictEnum.OUTPUT_DATASTATUS1);
+      },
+    },
   },
   {
     title: '校验状态',
     field: 'verifyStatus',
     minWidth: 120,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.verifyStatus, DictEnum.OUTPUT_VERIFY_STATUS);
+      },
+    },
   },
   {
     title: '校验结果信息',
@@ -181,6 +244,11 @@ export const columns: VxeGridPropTypes.Columns = [
     title: '数据来源',
     field: 'dataSource',
     minWidth: 120,
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.dataSource, DictEnum.OUTPUT_DATA_SOURCE);
+      },
+    },
   },
   {
     title: '创建者',

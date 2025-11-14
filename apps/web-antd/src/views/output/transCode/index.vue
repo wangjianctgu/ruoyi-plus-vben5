@@ -97,7 +97,12 @@ function handleMultiDelete() {
 }
 
 function handleDownloadExcel() {
-  commonDownloadExcel(transCodeExport, '交易编码', tableApi.formApi.form.values, {});
+  commonDownloadExcel(
+    transCodeExport,
+    '交易编码',
+    tableApi.formApi.form.values,
+    {},
+  );
 }
 </script>
 

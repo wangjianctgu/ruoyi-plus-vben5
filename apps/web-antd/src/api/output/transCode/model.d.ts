@@ -2,7 +2,7 @@ export interface TransCode {
   /**
    * 交易编码
    */
-  transCode?: string;
+  transCode?: ID;
 
   /**
    * 交易类型（01手续费及佣金收入 02利息收入 A0001普通借记(A) B0001普通贷记(B) C0001实时贷记 D0001实时借记 E0001定期贷记 F0001定期借记 G0001即时转账 H0001资金清算 I0001办工用品采购 J0001IT设备采购）

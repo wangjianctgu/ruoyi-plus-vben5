@@ -9,7 +9,7 @@ export const querySchema: FormSchemaGetter = () => [
   {
     component: 'Input',
     fieldName: 'xmmc',
-    label: '项目名称',
+    label: '商品名称',
   },
 ];
 

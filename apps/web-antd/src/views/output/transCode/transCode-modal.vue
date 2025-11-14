@@ -6,10 +6,17 @@ import { $t } from '@vben/locales';
 import { cloneDeep } from '@vben/utils';
 
 import { useVbenForm } from '#/adapter/form';
-import { transCodeAdd, transCodeDetail, transCodeUpdate } from '#/api/output/transCode';
+import {
+  transCodeAdd,
+  transCodeDetail,
+  transCodeUpdate,
+} from '#/api/output/transCode';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
+import { Button, Input } from 'ant-design-vue';
 import { modalSchema } from './data';
+
+import goodsInfoTableModel from './goodsInfoTable-modal.vue';
 
 const emit = defineEmits<{ reload: [] }>();
 
@@ -99,10 +106,28 @@ async function handleClosed() {
   await formApi.resetForm();
   resetInitialized();
 }
+
+const [GoodsInfoTableModel, goodsInfoTablModalApi] = useVbenModal({
+  connectedComponent: goodsInfoTableModel,
+});
+// 搜索选择
+async function selectGoods() {
+  goodsInfoTablModalApi.open();
+}
 </script>
 
 <template>
   <BasicModal :title="title" class="w-[800px]">
-    <BasicForm />
+    <BasicForm>
+      <template #transCode="slotProps">
+        <div class="flex items-center w-full">
+          <Input v-bind="slotProps" class="flex-1" />
+          <a-button type="primary" size="small" class="ml-2 flex items-center" @click="selectGoods">
+            搜索选择
+          </a-button>
+        </div>
+      </template>
+    </BasicForm>
   </BasicModal>
+  <GoodsInfoTableModel />
 </template>
