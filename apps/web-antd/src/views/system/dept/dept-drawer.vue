@@ -41,7 +41,7 @@ const [BasicForm, formApi] = useVbenForm({
       showSearch: true,
     },
     formItemClass: 'col-span-2',
-    labelWidth: 95,
+    labelWidth: 120,
   },
   schema: drawerSchema(),
   showDefaultActions: false,
@@ -177,7 +177,7 @@ async function handleClosed() {
 
 <template>
   <!-- 设置抽屉高度 by vijay -->
-  <BasicDrawer :title="title" class="w-[700px]">
+  <BasicDrawer :title="title" class="w-[800px]">
     <BasicForm />
   </BasicDrawer>
 </template>

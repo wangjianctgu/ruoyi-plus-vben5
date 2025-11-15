@@ -349,6 +349,28 @@ export const drawerSchema: FormSchemaGetter = () => [
     defaultValue: '0',
     fieldName: 'status',
     label: '状态',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'RadioGroup',
+    componentProps: {
+      buttonStyle: 'solid',
+      options: getDictOptions(DictEnum.SYS_ADD_FLAG),
+      optionType: 'button',
+    },
+    defaultValue: '0',
+    fieldName: 'addFlag',
+    label: '新增标志',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Divider',
+    componentProps: {
+      orientation: 'left',
+    },
+    fieldName: 'divider1',
+    formItemClass: 'col-span-2',
+    label: '纳税人信息',
   },
   {
     component: 'Input',
@@ -407,6 +429,15 @@ export const drawerSchema: FormSchemaGetter = () => [
     formItemClass: 'col-span-2 lg:col-span-1',
   },
   {
+    component: 'Divider',
+    componentProps: {
+      orientation: 'left',
+    },
+    fieldName: 'divider2',
+    formItemClass: 'col-span-2',
+    label: '机构基本信息',
+  },
+  {
     component: 'Input',
     fieldName: 'legalPersonName',
     label: '法人名称',
@@ -416,6 +447,135 @@ export const drawerSchema: FormSchemaGetter = () => [
     component: 'Input',
     fieldName: 'legalPersonCode',
     label: '法人号码',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      getPopupContainer,
+      options: getDictOptions(DictEnum.SYS_INST_LEVEL),
+      filterOption: (
+        input: string,
+        option: { label: string; value: string },
+      ) => {
+        return option.label.toLowerCase().includes(input.toLowerCase());
+      },
+    },
+    fieldName: 'instLevel',
+    label: '机构级别',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      getPopupContainer,
+      options: getDictOptions(DictEnum.SYS_INST_PROPERTY),
+      filterOption: (
+        input: string,
+        option: { label: string; value: string },
+      ) => {
+        return option.label.toLowerCase().includes(input.toLowerCase());
+      },
+    },
+    fieldName: 'instProperty',
+    label: '所属性质',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Select',
+    componentProps: {
+      getPopupContainer,
+      options: getDictOptions(DictEnum.SYS_SYSTEM_TYPE),
+      filterOption: (
+        input: string,
+        option: { label: string; value: string },
+      ) => {
+        return option.label.toLowerCase().includes(input.toLowerCase());
+      },
+    },
+    fieldName: 'systemType',
+    label: '制度类型',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'postalCode',
+    label: '邮政编码',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'instFax',
+    label: '传真号码',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'areaCode',
+    label: '地区代码',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'financeIdNo',
+    label: '金融机构标识码',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'standardCode',
+    label: '金融机构标准代码',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'reportInstNo',
+    label: '报告机构编码',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'financeLicenseNo',
+    label: '金融机构许可证号',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Input',
+    fieldName: 'financeCode',
+    label: '14位金融机构代码',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'Divider',
+    componentProps: {
+      orientation: 'left',
+    },
+    fieldName: 'divider2',
+    formItemClass: 'col-span-2',
+    label: '部门基本信息',
+  },
+  {
+    component: 'RadioGroup',
+    componentProps: {
+      buttonStyle: 'solid',
+      options: getDictOptions(DictEnum.SYS_IF_HEAD),
+      optionType: 'button',
+    },
+    defaultValue: '0',
+    fieldName: 'ifHead',
+    label: '是否总部特有部门',
+    formItemClass: 'col-span-2 lg:col-span-1',
+  },
+  {
+    component: 'RadioGroup',
+    componentProps: {
+      buttonStyle: 'solid',
+      options: getDictOptions(DictEnum.SYS_IF_MANAGE),
+      optionType: 'button',
+    },
+    defaultValue: '0',
+    fieldName: 'ifManage',
+    label: '是否管理机构特有部门',
     formItemClass: 'col-span-2 lg:col-span-1',
   },
   {

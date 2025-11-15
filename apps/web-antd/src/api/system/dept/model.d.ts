@@ -19,6 +19,19 @@ export interface Dept {
   deptDes: string;
   legalPersonName: string;
   legalPersonCode: string;
+  instLevel: string;
+  instProperty: string;
+  systemType: string;
+  postalCode: string;
+  instFax: string;
+  areaCode: string;
+  financeIdNo: string;
+  standardCode: string;
+  reportInstNo: string;
+  financeLicenseNo: string;
+  financeCode: string;
+  ifHead: string;
+  ifManage: string;
   deptTaxno: string;
   deptTaxbank: string;
   deptTaxaccount: string;
@@ -28,6 +41,7 @@ export interface Dept {
   deptType: string;
   orderNum: number;
   status: string;
+  addFlag: string;
   delFlag: string;
   parentName?: string;
   children?: Dept[];

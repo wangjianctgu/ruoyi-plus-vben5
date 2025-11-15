@@ -17,6 +17,12 @@ export const DictEnum = {
   SYS_TAXPAYER_TYPE: 'sys_taxpayer_type', // 纳税人类型
   SYS_TAXPAYER_RULE: 'sys_taxpayer_rule', // 交易认定规则组
   SYS_DEPT_TYPE: 'sys_dept_type', // 机构部门类型
+  SYS_INST_LEVEL: 'sys_inst_level',//机构级别
+  SYS_INST_PROPERTY: 'sys_inst_property',//机构属性
+  SYS_SYSTEM_TYPE: 'sys_system_type',//制度类型
+  SYS_IF_HEAD: 'sys_if_head',//是否总部
+  SYS_IF_MANAGE: 'sys_if_manage',//是否管理机构
+  SYS_ADD_FLAG: 'sys_add_flag',//是否新增
   OUTPUT_KHLX: 'output_khlx', // 客户类型（1对公 2对私）
   OUTPUT_GMFXZ: 'output_gmfxz', // 购买方性质（0个人 1小规模纳税人 2非一般纳税人 3非企业机构单位）
   OUTPUT_COLLECTION_METHOD: 'output_collection_method', // 购买方取票方式（00自助下载 01邮件发送 02短信发送 03邮件+短信发送）
