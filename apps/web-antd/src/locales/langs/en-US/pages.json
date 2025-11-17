@@ -22,6 +22,11 @@
     "tip": "Tip",
     "enable": "On",
     "disable": "Off",
-    "beforeCloseTip": "You have unsaved changes. Are you sure you want to exit?"
+    "beforeCloseTip": "You have unsaved changes. Are you sure you want to exit?",
+    "batchCheckAgree": "batchCheckAgree",
+    "batchCheckRefuse": "batchCheckRefuse",
+    "agree": "agree",
+    "refuse": "refuse",
+    "view": "view"
   }
 }

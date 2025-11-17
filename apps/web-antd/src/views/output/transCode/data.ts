@@ -219,6 +219,7 @@ export const modalSchema = (): VbenFormSchema[] => [
 ];
 
 export const columns: VxeGridPropTypes.Columns = [
+  { type: 'checkbox', width: 60, fixed: 'left' },
   {
     title: '交易编码',
     field: 'transCode',
