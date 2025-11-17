@@ -115,21 +115,33 @@ export const modalSchema = (): VbenFormSchema[] => [
     fieldName: 'goodsId',
     label: '商品编号',
     component: 'Input',
+    componentProps: {
+      disabled: true,
+    },
   },
   {
     fieldName: 'goodsName',
     label: '商品名称',
     component: 'Input',
+    componentProps: {
+      disabled: true,
+    },
   },
   {
     fieldName: 'model',
     label: '规格型号',
     component: 'Input',
+    componentProps: {
+      disabled: true,
+    },
   },
   {
     fieldName: 'unit',
     label: '单位',
     component: 'Input',
+    componentProps: {
+      disabled: true,
+    },
   },
   {
     fieldName: 'price',
@@ -137,12 +149,72 @@ export const modalSchema = (): VbenFormSchema[] => [
     component: 'InputNumber',
     componentProps: {
       style: { width: '100%' },
+      disabled: true,
     },
   },
   {
     fieldName: 'des',
     label: '说明',
     component: 'Textarea',
+    componentProps: {
+      disabled: true,
+    },
+  },
+  {
+    component: 'Divider',
+    label: '其他信息',
+    fieldName: 'divider3',
+    formItemClass: 'col-span-2',
+    componentProps: {
+      orientation: 'center',
+    },
+  },
+  {
+    fieldName: 'dataSource',
+    label: '数据来源',
+    component: 'Select',
+    formItemClass: 'col-span-2',
+    componentProps: {
+      options: getDictOptions(DictEnum.OUTPUT_DATA_SOURCE),
+      style: { width: '40.5%' },
+      disabled: true,
+    },
+  },
+  {
+    fieldName: 'verifyStatus',
+    label: '校验状态',
+    component: 'Select',
+    componentProps: {
+      options: getDictOptions(DictEnum.OUTPUT_VERIFY_STATUS),
+      style: { width: '100%' },
+      disabled: true,
+    },
+  },
+  {
+    fieldName: 'verifyMsg',
+    label: '校验结果信息',
+    component: 'Textarea',
+    componentProps: {
+      disabled: true,
+    },
+  },
+  {
+    fieldName: 'datastatus',
+    label: '数据状态',
+    component: 'Select',
+    componentProps: {
+      options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1),
+      style: { width: '100%' },
+      disabled: true,
+    },
+  },
+  {
+    fieldName: 'checkReason',
+    label: '审核拒绝原因',
+    component: 'Textarea',
+    componentProps: {
+      disabled: true,
+    },
   },
 ];
 

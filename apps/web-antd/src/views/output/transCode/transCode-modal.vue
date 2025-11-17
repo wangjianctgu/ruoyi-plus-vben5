@@ -114,6 +114,21 @@ const [GoodsInfoTableModel, goodsInfoTablModalApi] = useVbenModal({
 async function selectGoods() {
   goodsInfoTablModalApi.open();
 }
+
+// 处理从商品选择弹窗返回的数据
+function handleGoodsReload(row: any) {
+  if (row) {
+    // 将选中的商品信息填入表单
+    formApi.setValues({
+      goodsId: row.spbm,     // 商品编号对应spbm
+      goodsName: row.xmmc,   // 商品名称对应xmmc
+      model: row.ggxh,       // 规格型号对应ggxh
+      unit: row.dw,          // 单位对应dw
+      price: row.xmdj,       // 单价对应xmdj
+      des: row.des           // 说明对应des
+    });
+  }
+}
 </script>
 
 <template>
@@ -122,17 +137,12 @@ async function selectGoods() {
       <template #goodsId="slotProps">
         <div class="flex w-full items-center">
           <Input v-bind="slotProps" class="flex-1" />
-          <a-button
-            type="primary"
-            size="small"
-            class="ml-2 flex items-center"
-            @click="selectGoods"
-          >
+          <a-button type="primary" size="small" class="ml-2 flex items-center" @click="selectGoods">
             搜索选择
           </a-button>
         </div>
       </template>
     </BasicForm>
   </BasicModal>
-  <GoodsInfoTableModel />
+  <GoodsInfoTableModel @reload="handleGoodsReload" />
 </template>

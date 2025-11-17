@@ -22,7 +22,9 @@ import { goodList } from '#/api/output/goodsInfo';
 const columns = computed(() => {
   if (!goodsInfoColumns) return [];
   // 将第一列的类型从checkbox改为radio实现单选功能
-  const cols = [...goodsInfoColumns.filter((column) => column.field !== 'action')];
+  const cols = [
+    ...goodsInfoColumns.filter((column) => column.field !== 'action'),
+  ];
   if (cols.length > 0 && cols[0] && cols[0].type === 'checkbox') {
     cols[0] = { ...cols[0], type: 'radio' };
   }
@@ -32,7 +34,7 @@ const columns = computed(() => {
 // 定义存储选中行数据的变量
 const selectedRow = ref<any>(null);
 
-const emit = defineEmits<{ reload: [] }>();
+const emit = defineEmits<{ reload: any }>();
 
 const isUpdate = ref(false);
 
@@ -90,7 +92,7 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
       // 点击行时选中该行
       tableApi.grid.setRadioRow(row);
       selectedRow.value = row;
-    }
+    },
   },
 });
 
@@ -114,11 +116,11 @@ async function handleConfirm() {
     modalApi.lock(true);
     // 将选中的行数据传递给父组件
     console.log('reload', selectedRow.value);
-    
+
     if (selectedRow.value) {
-      // emit('reload', selectedRow.value);
+      emit('reload', selectedRow.value);
     } else {
-      emit('reload');
+      // emit('reload');
     }
     modalApi.close();
   } catch (error) {
