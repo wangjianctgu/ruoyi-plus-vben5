@@ -76,7 +76,7 @@ const [BasicModal, modalApi] = useVbenModal({
       }
 
       await formApi.setValues(record);
-      
+
       // 在complete模式下禁用所有字段
       if (updataType === 'complete') {
         const schema = modalSchema();

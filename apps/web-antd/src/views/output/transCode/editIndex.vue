@@ -8,10 +8,7 @@ import { getVxePopupContainer } from '@vben/utils';
 import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import {
-  transCodeEditList,
-  transCodeEditExport,
-} from '#/api/output/transCode';
+import { transCodeEditList, transCodeEditExport } from '#/api/output/transCode';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import transCodeModal from './transCode-modal.vue';

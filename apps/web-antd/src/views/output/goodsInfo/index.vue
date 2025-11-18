@@ -189,7 +189,6 @@ function handleAssignSaler(record: Good) {
             </GhostButton>
           </Popconfirm>
           <GhostButton
-            danger
             v-access:code="['output:goodsInfo:edit']"
             @click.stop="handleAssignSaler(row)"
           >

@@ -17,12 +17,12 @@ export const DictEnum = {
   SYS_TAXPAYER_TYPE: 'sys_taxpayer_type', // 纳税人类型
   SYS_TAXPAYER_RULE: 'sys_taxpayer_rule', // 交易认定规则组
   SYS_DEPT_TYPE: 'sys_dept_type', // 机构部门类型
-  SYS_INST_LEVEL: 'sys_inst_level',//机构级别
-  SYS_INST_PROPERTY: 'sys_inst_property',//机构属性
-  SYS_SYSTEM_TYPE: 'sys_system_type',//制度类型
-  SYS_IF_HEAD: 'sys_if_head',//是否总部
-  SYS_IF_MANAGE: 'sys_if_manage',//是否管理机构
-  SYS_ADD_FLAG: 'sys_add_flag',//是否新增
+  SYS_INST_LEVEL: 'sys_inst_level', // 机构级别
+  SYS_INST_PROPERTY: 'sys_inst_property', // 机构属性
+  SYS_SYSTEM_TYPE: 'sys_system_type', // 制度类型
+  SYS_IF_HEAD: 'sys_if_head', // 是否总部
+  SYS_IF_MANAGE: 'sys_if_manage', // 是否管理机构
+  SYS_ADD_FLAG: 'sys_add_flag', // 是否新增
   OUTPUT_KHLX: 'output_khlx', // 客户类型（1对公 2对私）
   OUTPUT_GMFXZ: 'output_gmfxz', // 购买方性质（0个人 1小规模纳税人 2非一般纳税人 3非企业机构单位）
   OUTPUT_COLLECTION_METHOD: 'output_collection_method', // 购买方取票方式（00自助下载 01邮件发送 02短信发送 03邮件+短信发送）
@@ -30,7 +30,24 @@ export const DictEnum = {
   OUTPUT_VERIFY_STATUS: 'output_verify_status', // 校验状态（00待校验 01校验通过 02校验失败）
   OUTPUT_DATASTATUS1: 'output_datastatus1', // 校验状态（00待校验 01校验通过 02校验失败）
   OUTPUT_TRANS_TYPE: 'output_trans_type', // 交易类型（01手续费及佣金收入 02利息收入 A0001普通借记(A) B0001普通贷记(B) C0001实时贷记 D0001实时借记 E0001定期贷记 F0001定期借记 G0001即时转账 H0001资金清算 I0001办工用品采购 J0001IT设备采购）
-  OUTPUT_IO_FLAG: 'output_io_flag', // 进销项标识（O销项 I进项
+  OUTPUT_IO_FLAG: 'output_io_flag', // 进销项标识（O销项 I进项）
+  OUTPUT_CUSTOMER_TYPE: 'output_customer_type', // 购方客户类型
+  OUTPUT_OF_FLAG: 'output_of_flag', // 境内境外标识
+  OUTPUT_TAXPAYER_TYPE: 'output_taxpayer_type', // 纳税人类型
+  OUTPUT_TAXPAYER_RULE: 'output_taxpayer_rule', // 交易认定规则组
+  OUTPUT_TAX_FLAG: 'output_tax_flag', // 含税标识
+  OUTPUT_RATE_CODE: 'output_rate_code', // 税率种类
+  OUTPUT_IS_SALE_FLAG: 'output_is_sale_flag', // 是否视同销售
+  OUTPUT_LOAN_FLAG: 'output_loan_flag', // 借贷标识
+  OUTPUT_INCOME_TYPE: 'output_income_type', // 收入类型
+  OUTPUT_IS_TAXATION_FLAG: 'output_is_taxation_flag', // 是否计税
+  OUTPUT_TAXATION_TYPE: 'output_taxation_type', // 计税方式
+  OUTPUT_IS_AMT_TAX_FLAG: 'output_is_amt_tax_flag', // 是否价税分离
+  OUTPUT_IS_LEDGER_FLAG: 'output_is_ledger_flag', // 是否生成会计分录
+  OUTPUT_IS_SHARE_FLAG: 'output_is_share_flag', // 是否享受优惠政策
+  OUTPUT_SHARE_TAX_CODE: 'output_share_tax_code', // 减免政策代码
+  OUTPUT_IS_USE_FLAG: 'output_is_use_flag', // 是否用于开票
+  OUTPUT_DIGITAL_FAPIAO_TYPE: 'output_digital_fapiao_type', // 发票种类
 } as const;
 
 export type DictEnumKey = keyof typeof DictEnum;

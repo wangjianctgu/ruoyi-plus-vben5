@@ -49,7 +49,26 @@ export const querySchema = (): VbenFormSchema[] => [
     },
   },
 ];
-
+export const querySchemaModal = (): VbenFormSchema[] => [
+  {
+    fieldName: 'transCode',
+    label: '交易编码',
+    component: 'Input',
+  },
+  {
+    fieldName: 'transType',
+    label: '交易类型',
+    component: 'Select',
+    componentProps: {
+      options: getDictOptions(DictEnum.OUTPUT_TRANS_TYPE),
+    },
+  },
+  {
+    fieldName: 'transName',
+    label: '交易名称',
+    component: 'Input',
+  },
+];
 export const modalSchema = (): VbenFormSchema[] => [
   {
     component: 'Divider',
