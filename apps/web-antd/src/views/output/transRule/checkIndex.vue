@@ -236,7 +236,10 @@ async function handleCheckRefuse(record: TransRule) {
       }
 
       try {
-        await transRuleCheckRefuse({ transRuleIds: [transRuleId], checkReason });
+        await transRuleCheckRefuse({
+          transRuleIds: [transRuleId],
+          checkReason,
+        });
         message.success('审核拒绝成功');
         tableApi.reload();
       } catch (error) {
@@ -294,8 +297,6 @@ async function handleMultiCheckRefuse() {
     },
   });
 }
-
-
 </script>
 
 <template>
@@ -303,24 +304,42 @@ async function handleMultiCheckRefuse() {
     <BasicTable table-title="待审核交易规则列表">
       <template #toolbar-tools>
         <Space>
-          <a-button class="btn-success" v-access:code="['output:transRule:checkAgree']" @click="handleMultiCheckAgree">
+          <a-button
+            class="btn-success"
+            v-access:code="['output:transRule:checkAgree']"
+            @click="handleMultiCheckAgree"
+          >
             {{ $t('pages.common.agree') }}
           </a-button>
-          <a-button danger v-access:code="['output:transRule:checkRefuse']" @click="handleMultiCheckRefuse">
+          <a-button
+            danger
+            v-access:code="['output:transRule:checkRefuse']"
+            @click="handleMultiCheckRefuse"
+          >
             {{ $t('pages.common.refuse') }}
           </a-button>
-          <a-button v-access:code="['output:transRule:checkExport']" @click="handleDownloadExcel">
+          <a-button
+            v-access:code="['output:transRule:checkExport']"
+            @click="handleDownloadExcel"
+          >
             {{ $t('pages.common.export') }}
           </a-button>
         </Space>
       </template>
       <template #action="{ row }">
         <Space>
-          <ghost-button class="btn-success" v-access:code="['output:transRule:checkAgree']"
-            @click.stop="handleCheckAgree(row)">
+          <ghost-button
+            class="btn-success"
+            v-access:code="['output:transRule:checkAgree']"
+            @click.stop="handleCheckAgree(row)"
+          >
             {{ $t('pages.common.agree') }}
           </ghost-button>
-          <ghost-button danger v-access:code="['output:transRule:checkRefuse']" @click.stop="handleCheckRefuse(row)">
+          <ghost-button
+            danger
+            v-access:code="['output:transRule:checkRefuse']"
+            @click.stop="handleCheckRefuse(row)"
+          >
             {{ $t('pages.common.refuse') }}
           </ghost-button>
         </Space>

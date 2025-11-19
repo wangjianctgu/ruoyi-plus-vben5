@@ -10,10 +10,7 @@ import { getVxePopupContainer } from '@vben/utils';
 import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import {
-  transRuleEditList,
-  transRuleEditExport,
-} from '#/api/output/transRule';
+import { transRuleEditList, transRuleEditExport } from '#/api/output/transRule';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import transRuleModal from './transRule-modal.vue';

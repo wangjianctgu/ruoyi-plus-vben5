@@ -6,7 +6,10 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { columns as goodsInfoColumns, querySchemaModel } from '../goodsInfo/data';
+import {
+  columns as goodsInfoColumns,
+  querySchemaModel,
+} from '../goodsInfo/data';
 import { goodList } from '#/api/output/goodsInfo';
 
 // 创建一个新的querySchema，排除操作相关的字段

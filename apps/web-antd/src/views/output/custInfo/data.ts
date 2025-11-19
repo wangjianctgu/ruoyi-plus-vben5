@@ -337,7 +337,7 @@ export const drawerSchema = (): VbenFormSchema[] => [
     component: 'Input',
     fieldName: 'verifyMsg',
     label: '校验结果信息',
-    componentProps: { disabled: true, },
+    componentProps: { disabled: true },
   },
   {
     component: 'Select',
@@ -352,6 +352,6 @@ export const drawerSchema = (): VbenFormSchema[] => [
     component: 'Input',
     fieldName: 'checkReason',
     label: '审核拒绝原因',
-    componentProps: { disabled: true, },
+    componentProps: { disabled: true },
   },
 ];
