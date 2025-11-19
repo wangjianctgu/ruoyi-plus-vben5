@@ -8,11 +8,32 @@ export const querySchema: FormSchemaGetter = () => [
   },
   {
     component: 'Input',
+    fieldName: 'zxbm',
+    label: '自行编码',
+  },
+  {
+    component: 'Input',
+    fieldName: 'xmmc',
+    label: '商品名称',
+  },
+  {
+    component: 'Input',
+    fieldName: 'ggxh',
+    label: '规格型号',
+  },
+];
+export const querySchemaModel: FormSchemaGetter = () => [
+  {
+    component: 'Input',
+    fieldName: 'spbm',
+    label: '商品编码',
+  },
+  {
+    component: 'Input',
     fieldName: 'xmmc',
     label: '商品名称',
   },
 ];
-
 export const columns: VxeGridProps['columns'] = [
   {
     type: 'checkbox',
@@ -26,14 +47,14 @@ export const columns: VxeGridProps['columns'] = [
     fixed: 'left',
   },
   {
-    title: ' 项目名称 ',
-    field: 'xmmc',
-    width: 180,
-  },
-  {
     title: ' 自行编码 ',
     width: 80,
     field: 'zxbm',
+  },
+  {
+    title: ' 项目名称 ',
+    field: 'xmmc',
+    width: 180,
   },
   {
     title: ' 规格型号 ',

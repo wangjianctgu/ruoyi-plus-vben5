@@ -116,7 +116,10 @@ async function handleConfirm() {
     modalApi.lock(true);
 
     // view 和 complete 模式下只关闭弹窗
-    if (formUpdataType.value === 'view' || formUpdataType.value === 'complete') {
+    if (
+      formUpdataType.value === 'view' ||
+      formUpdataType.value === 'complete'
+    ) {
       modalApi.close();
       return;
     }
@@ -157,7 +160,7 @@ async function selectTransCode() {
 
 // 处理从交易编码选择弹窗返回的数据
 function handleTransCodeReload(row: any) {
-  console.log("row", row);
+  console.log('row', row);
 
   if (row) {
     // 将选中的交易编码信息填入表单
@@ -180,13 +183,25 @@ function handleTransCodeReload(row: any) {
 </script>
 
 <template>
-  <BasicModal v-bind="$attrs" :title="title" class="w-[1200px]" style="color: #000;">
+  <BasicModal
+    v-bind="$attrs"
+    :title="title"
+    class="w-[1200px]"
+    style="color: #000"
+  >
     <BasicForm>
       <template #transCode="slotProps">
         <div class="flex w-full items-center">
           <Input v-bind="slotProps" class="flex-1" />
-          <a-button type="primary" size="small" class="ml-2 flex items-center" @click="selectTransCode"
-            :disabled="formUpdataType === 'complete' || formUpdataType === 'view'">
+          <a-button
+            type="primary"
+            size="small"
+            class="ml-2 flex items-center"
+            @click="selectTransCode"
+            :disabled="
+              formUpdataType === 'complete' || formUpdataType === 'view'
+            "
+          >
             搜索选择
           </a-button>
         </div>

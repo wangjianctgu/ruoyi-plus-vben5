@@ -6,7 +6,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { columns as goodsInfoColumns, querySchema } from '../goodsInfo/data';
+import { columns as goodsInfoColumns, querySchemaModel } from '../goodsInfo/data';
 import { goodList } from '#/api/output/goodsInfo';
 
 // 创建一个新的querySchema，排除操作相关的字段
@@ -45,7 +45,7 @@ const formOptions: VbenFormProps = {
       allowClear: true,
     },
   },
-  schema: querySchema(),
+  schema: querySchemaModel(),
   wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
   handleReset: async () => {
     const { formApi, reload } = tableApi;

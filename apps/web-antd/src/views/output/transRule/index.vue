@@ -91,7 +91,9 @@ async function handleDelete(row: TransRule) {
 
 function handleMultiDelete() {
   const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: TransRule) => row.transRuleId).filter((id): id is string | number => id !== undefined);
+  const ids = rows
+    .map((row: TransRule) => row.transRuleId)
+    .filter((id): id is string | number => id !== undefined);
   Modal.confirm({
     title: '提示',
     okType: 'danger',
@@ -118,21 +120,36 @@ function handleDownloadExcel() {
     <BasicTable table-title="交易规则列表">
       <template #toolbar-tools>
         <Space>
-          <a-button v-access:code="['output:transRule:export']" @click="handleDownloadExcel">
+          <a-button
+            v-access:code="['output:transRule:export']"
+            @click="handleDownloadExcel"
+          >
             {{ $t('pages.common.export') }}
           </a-button>
-          <a-button :disabled="!vxeCheckboxChecked(tableApi)" danger type="primary"
-            v-access:code="['output:transRule:remove']" @click="handleMultiDelete">
+          <a-button
+            :disabled="!vxeCheckboxChecked(tableApi)"
+            danger
+            type="primary"
+            v-access:code="['output:transRule:remove']"
+            @click="handleMultiDelete"
+          >
             {{ $t('pages.common.delete') }}
           </a-button>
-          <a-button type="primary" v-access:code="['output:transRule:add']" @click="handleAdd">
+          <a-button
+            type="primary"
+            v-access:code="['output:transRule:add']"
+            @click="handleAdd"
+          >
             {{ $t('pages.common.add') }}
           </a-button>
         </Space>
       </template>
       <template #action="{ row }">
         <Space>
-          <ghost-button v-access:code="['output:transRule:edit']" @click.stop="handleEdit(row)">
+          <ghost-button
+            v-access:code="['output:transRule:edit']"
+            @click.stop="handleEdit(row)"
+          >
             {{ $t('pages.common.edit') }}
           </ghost-button>
           <!-- <ghost-button
@@ -141,9 +158,17 @@ function handleDownloadExcel() {
           >
             {{ $t('pages.common.view') }}
           </ghost-button> -->
-          <Popconfirm :get-popup-container="getVxePopupContainer" placement="left" title="确认删除？"
-            @confirm="handleDelete(row)">
-            <ghost-button danger v-access:code="['output:transRule:remove']" @click.stop="">
+          <Popconfirm
+            :get-popup-container="getVxePopupContainer"
+            placement="left"
+            title="确认删除？"
+            @confirm="handleDelete(row)"
+          >
+            <ghost-button
+              danger
+              v-access:code="['output:transRule:remove']"
+              @click.stop=""
+            >
               {{ $t('pages.common.delete') }}
             </ghost-button>
           </Popconfirm>

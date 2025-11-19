@@ -139,7 +139,7 @@ export const modalSchema = (): VbenFormSchema[] => [
   },
   {
     fieldName: 'customerType',
-    label: '客户类型',
+    label: '购方客户类型',
     component: 'Select',
     componentProps: {
       options: getDictOptions(DictEnum.OUTPUT_CUSTOMER_TYPE),
@@ -186,7 +186,6 @@ export const modalSchema = (): VbenFormSchema[] => [
     fieldName: 'divider2',
     formItemClass: 'col-span-2',
   },
-
 
   {
     fieldName: 'incomeType',
@@ -300,7 +299,6 @@ export const modalSchema = (): VbenFormSchema[] => [
     fieldName: 'divider3',
     formItemClass: 'col-span-2',
   },
-
 
   {
     fieldName: 'isUseFlag',
@@ -516,7 +514,6 @@ export const columns: VxeGridPropTypes.Columns = [
     },
   },
 
-
   {
     title: '是否用于开票',
     field: 'isUseFlag',
@@ -529,7 +526,7 @@ export const columns: VxeGridPropTypes.Columns = [
   },
 
   {
-    title: '发票类型',
+    title: '发票种类',
     field: 'fapiaoType',
     minWidth: 100,
     slots: {
@@ -594,7 +591,7 @@ export const columns: VxeGridPropTypes.Columns = [
     minWidth: 120,
   },
   {
-    title: '客户类型',
+    title: '购方客户类型',
     field: 'customerType',
     minWidth: 120,
     slots: {
@@ -707,7 +704,6 @@ export const columns: VxeGridPropTypes.Columns = [
       },
     },
   },
-
 
   {
     title: '进销项标识',

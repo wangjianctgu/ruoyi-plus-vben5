@@ -1,4 +1,4 @@
-import type { ID } from "#/api/common";
+import type { ID } from '#/api/common';
 
 /**
  * 交易规则信息

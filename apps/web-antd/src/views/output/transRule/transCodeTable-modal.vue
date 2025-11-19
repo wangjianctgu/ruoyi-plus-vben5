@@ -6,7 +6,10 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { columns as transCodeColumns, querySchemaModal } from '../transCode/data';
+import {
+  columns as transCodeColumns,
+  querySchemaModal,
+} from '../transCode/data';
 import { transCodeCompleteList } from '#/api/output/transCode';
 
 // 创建新的列配置，排除操作列和不需要的列
@@ -81,7 +84,7 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
     },
     cellClick: ({ row }) => {
       // 点击行时选中该行
-      tableApi.grid.setRadioRow(row);      
+      tableApi.grid.setRadioRow(row);
       selectedRow.value = row;
     },
   },
