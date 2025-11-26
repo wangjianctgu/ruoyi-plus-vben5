@@ -180,7 +180,7 @@ function handleMultiDelete() {
 
 const router = useRouter();
 function handleToSettings() {
-  router.push('/system/oss-config/index');
+  router.push('/system/workConfig/oss-config/index');
 }
 
 const preview = ref(false);

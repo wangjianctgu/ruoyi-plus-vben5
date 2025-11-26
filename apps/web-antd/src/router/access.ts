@@ -27,13 +27,13 @@ const NotFoundComponent = () => import('#/views/_core/fallback/not-found.vue');
  * 在这里定义映射
  */
 const routeMetaMapping: Record<string, Omit<RouteMeta, 'title'>> = {
-  '/system/role-auth/user/:roleId': {
-    activePath: '/system/role',
+  '/system/menuRole/role-auth/user/:roleId': {
+    activePath: '/system/menuRole/role',
     requireHomeRedirect: true,
   },
 
-  '/system/oss-config/index': {
-    activePath: '/system/oss',
+  '/system/workConfig/oss-config/index': {
+    activePath: '/system/workConfig/oss',
     requireHomeRedirect: true,
   },
 
