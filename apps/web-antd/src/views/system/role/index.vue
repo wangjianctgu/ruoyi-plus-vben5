@@ -197,13 +197,13 @@ function handleAssignRole(record: Role) {
               v-access:code="['system:role:edit']"
               @click.stop="handleAuthEdit(row)"
             >
-              权限
+              数据权限
             </ghost-button>
             <ghost-button
               v-access:code="['system:role:edit']"
               @click.stop="handleAssignRole(row)"
             >
-              分配
+              分配用户
             </ghost-button>
             <Popconfirm
               :get-popup-container="getVxePopupContainer"

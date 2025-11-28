@@ -14,14 +14,13 @@ import { Space } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { salerList } from '#/api/output/saler';
 import { useRoute, useRouter } from 'vue-router';
-import { columns, querySchema } from './data';
+import { columns, formSchema } from './data';
 import {
   goodsInfoAuthDept,
   insertAuthDept,
   goodInfo,
 } from '#/api/output/goodsInfo';
 import { useVbenForm } from '#/adapter/form';
-import { formSchema } from './data';
 
 const { closeCurrentTab } = useTabs();
 

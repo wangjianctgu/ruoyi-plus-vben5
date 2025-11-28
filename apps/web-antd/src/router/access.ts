@@ -32,6 +32,11 @@ const routeMetaMapping: Record<string, Omit<RouteMeta, 'title'>> = {
     requireHomeRedirect: true,
   },
 
+  '/system/menuRole/user-auth/role/:userId': {
+    activePath: '/system/menuRole/userRole',
+    requireHomeRedirect: true,
+  },
+
   '/system/workConfig/oss-config/index': {
     activePath: '/system/workConfig/oss',
     requireHomeRedirect: true,
