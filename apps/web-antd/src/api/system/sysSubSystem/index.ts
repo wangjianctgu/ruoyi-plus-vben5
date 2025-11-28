@@ -7,7 +7,7 @@ import { requestClient } from '#/api/request';
 enum Api {
   root = '/system/sysSubSystem',
   subSystemList = '/system/sysSubSystem/list',
-  subSystemTreeSelect = '/system/sysSubSystem/treeselect',
+  subSystemTreeSelect = '/system/sysSubSystem/tree',
 }
 
 /**
