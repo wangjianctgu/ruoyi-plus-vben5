@@ -166,6 +166,9 @@ async function afterEditOrAdd() {
           <a-button @click="setExpandOrCollapse(false)">
             {{ $t('pages.common.collapse') }}
           </a-button>
+          <a-button @click="setExpandOrCollapse(true)">
+            {{ $t('pages.common.expand') }}
+          </a-button>
           <a-button type="primary" @click="handleAdd">
             {{ $t('pages.common.add') }}
           </a-button>

@@ -9,7 +9,7 @@ import { useVbenForm } from '#/adapter/form';
 import {
   subSystemAdd,
   subSystemInfo,
-  subSystemList,
+  subSystemTreeSelect,
   subSystemUpdate,
 } from '#/api/system/sysSubSystem';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
@@ -52,20 +52,28 @@ const [BasicModal, modalApi] = useVbenModal({
     }
     modalApi.modalLoading(true);
 
-    const { id } = modalApi.getData() as {
-      id?: string;
+    const { id, update } = modalApi.getData() as {
+      id?: number | string;
+      update: boolean;
     };
-    isUpdate.value = !!id;
-    let record = {};
-    if (isUpdate.value && id) {
-      record = await subSystemInfo(id);
-      await formApi.setValues(record);
+    isUpdate.value = update;
+    if (id) {
+      await formApi.setFieldValue('parentId', id);
+      // 创建元组(不是数组 元素位置固定)
+      const promise = [
+        update ? subSystemInfo(id) : null,
+        setupDeptSelect(),
+      ] as const;
+      // 并行获取菜单树选择和菜单信息
+      const [record] = await Promise.all(promise);
+      if (record) {
+        await formApi.setValues(record);
+      }
+    } else {
+      // 加载菜单树选择
+      await setupDeptSelect();
     }
-    // 部门选择、初始密码及用户相关操作并行处理
-    const promises = [setupDeptSelect()];
-    // 并行处理 重构后会带来10-50ms的优化
-    await Promise.all(promises);
-    markInitialized();
+    await markInitialized();
     modalApi.modalLoading(false);
   },
 });
@@ -100,7 +108,7 @@ async function handleClosed() {
  */
 async function setupDeptSelect() {
   // updateSchema
-  const deptTree = await subSystemList();
+  const deptTree = await subSystemTreeSelect();
   // 选中后显示在输入框的值 即父节点 / 子节点
   addFullName(deptTree, 'label', ' / ');
   formApi.updateSchema([
@@ -130,7 +138,7 @@ async function setupDeptSelect() {
 </script>
 
 <template>
-  <BasicModal v-bind="$attrs" :title="title" class="w-[600px]">
+  <BasicModal v-bind="$attrs" :title="title" class="w-[1000px]">
     <BasicForm />
   </BasicModal>
 </template>
