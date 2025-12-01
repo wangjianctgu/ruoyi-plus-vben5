@@ -1,6 +1,8 @@
 import type { FormSchemaGetter } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { getPopupContainer } from '@vben/utils';
+
 export const columns: VxeGridProps['columns'] = [
   {
     title: '子系统名称',
@@ -58,9 +60,16 @@ export const modalSchema: FormSchemaGetter = () => [
   },
   {
     component: 'TreeSelect',
-    defaultValue: 0,
+    componentProps: {
+      getPopupContainer,
+    },
+    defaultValue: undefined,
     fieldName: 'parentId',
     label: '上级系统',
+    dependencies: {
+      show: (model) => model.parentId !== 0,
+      triggerFields: ['parentId'],
+    },
   },
   {
     component: 'Input',
