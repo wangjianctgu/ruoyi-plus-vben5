@@ -126,7 +126,7 @@ function handleDownloadExcel() {
 }
 const router = useRouter();
 function handleAssignSaler(record: Good) {
-  router.push(`/out/goods-saler/saler/${record.spbm}`);
+  router.push(`/output/goods-saler/saler/${record.spbm}`);
 }
 </script>
 
