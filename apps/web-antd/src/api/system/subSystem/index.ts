@@ -5,9 +5,9 @@ import type { ID, IDS } from '#/api/common';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  root = '/system/sysSubSystem',
-  subSystemList = '/system/sysSubSystem/list',
-  subSystemTreeSelect = '/system/sysSubSystem/tree',
+  root = '/system/subSystem',
+  subSystemList = '/system/subSystem/list',
+  subSystemTreeSelect = '/system/subSystem/tree',
 }
 
 /**

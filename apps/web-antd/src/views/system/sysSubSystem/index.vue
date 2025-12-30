@@ -2,7 +2,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { SysSubSystem } from '#/api/system/sysSubSystem/model';
+import type { SysSubSystem } from '#/api/system/subSystem/model';
 
 import { ref } from 'vue';
 
@@ -13,7 +13,7 @@ import { eachTree, getVxePopupContainer, listToTree } from '@vben/utils';
 import { Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { subSystemList, subSystemRemove } from '#/api/system/sysSubSystem';
+import { subSystemList, subSystemRemove } from '#/api/system/subSystem';
 
 import { columns } from './data';
 import sysSubSystemModal from './sysSubSystem-modal.vue';

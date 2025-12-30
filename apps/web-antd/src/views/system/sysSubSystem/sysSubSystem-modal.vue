@@ -11,7 +11,7 @@ import {
   subSystemInfo,
   subSystemTreeSelect,
   subSystemUpdate,
-} from '#/api/system/sysSubSystem';
+} from '#/api/system/subSystem';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
 import { modalSchema } from './data';
