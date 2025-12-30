@@ -189,7 +189,7 @@ async function handleSubmit() {
 async function handleReturn() {
   await closeCurrentTab();
   router.push({
-    path: '/out/goodsInfo',
+    path: '/output/goodsInfo',
   });
 }
 

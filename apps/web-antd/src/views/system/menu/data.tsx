@@ -72,7 +72,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     title: '图标',
     field: 'icon',
-    width: 80,
+    width: 70,
     slots: {
       default: ({ row }) => {
         if (row?.icon === '#') {
@@ -89,12 +89,12 @@ export const columns: VxeGridProps['columns'] = [
   {
     title: '排序',
     field: 'orderNum',
-    width: 120,
+    width: 60,
   },
   {
     title: '组件类型',
     field: 'menuType',
-    width: 150,
+    width: 90,
     slots: {
       default: ({ row }) => {
         const current = menuTypes[row.menuType as 'C' | 'F' | 'M'];
@@ -111,17 +111,24 @@ export const columns: VxeGridProps['columns'] = [
     },
   },
   {
+    title: '路由地址',
+    field: 'path',
+    width: 100,
+  },
+  {
     title: '权限标识',
     field: 'perms',
+    align: 'left',
   },
   {
     title: '组件路径',
     field: 'component',
+    align: 'left',
   },
   {
     title: '状态',
     field: 'status',
-    width: 100,
+    width: 90,
     slots: {
       default: ({ row }) => {
         return renderDict(row.status, DictEnum.SYS_NORMAL_DISABLE);
@@ -131,7 +138,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     title: '显示',
     field: 'visible',
-    width: 100,
+    width: 90,
     slots: {
       default: ({ row }) => {
         return renderDict(row.visible, DictEnum.SYS_SHOW_HIDE);
@@ -141,6 +148,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     title: '创建时间',
     field: 'createTime',
+    width: 120,
   },
   {
     field: 'action',
