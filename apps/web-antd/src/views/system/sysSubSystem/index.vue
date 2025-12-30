@@ -16,7 +16,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { subSystemList, subSystemRemove } from '#/api/system/subSystem';
 
 import { columns } from './data';
-import sysSubSystemModal from './sysSubSystem-modal.vue';
+import subSystemModal from './subSystem-modal.vue';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -107,8 +107,8 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   },
 });
 
-const [SysSubSystemModal, modalApi] = useVbenModal({
-  connectedComponent: sysSubSystemModal,
+const [SubSystemModal, modalApi] = useVbenModal({
+  connectedComponent: subSystemModal,
 });
 
 const sysSubSystemOptions = ref<SysSubSystem[]>([]);
@@ -196,6 +196,6 @@ async function afterEditOrAdd() {
       </template>
     </BasicTable>
 
-    <SysSubSystemModal @reload="afterEditOrAdd" />
+    <SubSystemModal @reload="afterEditOrAdd" />
   </Page>
 </template>
