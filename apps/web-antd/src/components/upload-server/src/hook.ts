@@ -296,6 +296,11 @@ export function useUpload(
         const percent = Math.trunc((e.loaded / e.total!) * 100);
         info.onProgress!({ percent });
       };
+      console.log('Props object:', props);
+      console.log('Props data value:', props.data);
+      console.log('Data type:', typeof props.data);
+      console.log('Data is undefined?', props.data === undefined);
+      console.log('Data is null?', props.data === null);
 
       const res = await api(
         info.file as File,

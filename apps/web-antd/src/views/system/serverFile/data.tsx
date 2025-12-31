@@ -73,3 +73,18 @@ export const columns: VxeGridProps['columns'] = [
     width: 'auto',
   },
 ];
+
+export const modalSchema: FormSchemaGetter = () => [
+  {
+    component: 'Input',
+    fieldName: 'ssId',
+    label: '子系统编码',
+    rules: 'required',
+  },
+  {
+    component: 'Input',
+    fieldName: 'fileName',
+    label: '文件名称',
+    rules: 'required',
+  },
+];

@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<FileUploadProps>(), {
   showSuccessMsg: true,
   removeConfirm: false,
   accept: defaultFileAcceptExts.join(','),
-  data: () => undefined,
+  data: undefined,
   maxCount: 1,
   maxSize: 5,
   disabled: false,
@@ -53,8 +53,8 @@ const CurrentUploadComponent = computed(() => {
   return Upload;
 });
 
-// 双向绑定 ossId
-const ossIdList = defineModel<string | string[]>('value', {
+// 双向绑定 serverFileId
+const serverFileIdList = defineModel<string | string[]>('value', {
   default: () => [],
 });
 
@@ -65,7 +65,7 @@ const {
   handleRemove,
   beforeUpload,
   innerFileList,
-} = useUpload(props, emit, ossIdList, 'file', props.uploadUrl);
+} = useUpload(props, emit, serverFileIdList, 'file', props.uploadUrl);
 </script>
 
 /* * Upload.Dragger只会影响样式 * 使用普通Upload也是支持拖拽上传的 */
