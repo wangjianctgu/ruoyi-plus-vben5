@@ -1,4 +1,4 @@
-import type { SysSubSystem, SysSubSystemQuery } from './model';
+import type { SubSystem, SubSystemQuery } from './model';
 
 import type { ID, IDS } from '#/api/common';
 
@@ -15,8 +15,8 @@ enum Api {
  * @param params 参数
  * @returns 列表
  */
-export function subSystemList(params?: SysSubSystemQuery) {
-  return requestClient.get<SysSubSystem[]>(Api.subSystemList, { params });
+export function subSystemList(params?: SubSystemQuery) {
+  return requestClient.get<SubSystem[]>(Api.subSystemList, { params });
 }
 
 /**
@@ -25,14 +25,14 @@ export function subSystemList(params?: SysSubSystemQuery) {
  * @returns 子系统详情
  */
 export function subSystemInfo(subId: ID) {
-  return requestClient.get<SysSubSystem>(`${Api.root}/${subId}`);
+  return requestClient.get<SubSystem>(`${Api.root}/${subId}`);
 }
 
 /**
  * 子系统新增
  * @param data 参数
  */
-export function subSystemAdd(data: Partial<SysSubSystem>) {
+export function subSystemAdd(data: Partial<SubSystem>) {
   return requestClient.postWithMsg<void>(Api.root, data);
 }
 
@@ -40,7 +40,7 @@ export function subSystemAdd(data: Partial<SysSubSystem>) {
  * 子系统更新
  * @param data 参数
  */
-export function subSystemUpdate(data: Partial<SysSubSystem>) {
+export function subSystemUpdate(data: Partial<SubSystem>) {
   return requestClient.putWithMsg<void>(Api.root, data);
 }
 
@@ -57,5 +57,5 @@ export function subSystemRemove(subIds: IDS) {
  * @returns []
  */
 export function subSystemTreeSelect() {
-  return requestClient.get<SysSubSystem[]>(Api.subSystemTreeSelect);
+  return requestClient.get<SubSystem[]>(Api.subSystemTreeSelect);
 }

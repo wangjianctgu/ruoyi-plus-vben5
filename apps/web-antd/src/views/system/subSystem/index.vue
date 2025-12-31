@@ -2,7 +2,7 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { SysSubSystem } from '#/api/system/subSystem/model';
+import type { SubSystem } from '#/api/system/subSystem/model';
 
 import { ref } from 'vue';
 
@@ -111,32 +111,32 @@ const [SubSystemModal, modalApi] = useVbenModal({
   connectedComponent: subSystemModal,
 });
 
-const sysSubSystemOptions = ref<SysSubSystem[]>([]);
+const subSystemOptions = ref<SubSystem[]>([]);
 function handleAdd() {
-  modalApi.setData({ sysSubSystemOptions: sysSubSystemOptions.value });
+  modalApi.setData({ subSystemOptions: subSystemOptions.value });
   modalApi.open();
 }
 
-function handleSubAdd(row: SysSubSystem) {
+function handleSubAdd(row: SubSystem) {
   const { subId } = row;
   modalApi.setData({
     id: subId,
     update: false,
-    sysSubSystemOptions: sysSubSystemOptions.value,
+    subSystemOptions: subSystemOptions.value,
   });
   modalApi.open();
 }
 
-async function handleEdit(record: SysSubSystem) {
+async function handleEdit(record: SubSystem) {
   modalApi.setData({
     id: record.subId,
     update: true,
-    sysSubSystemOptions: sysSubSystemOptions.value,
+    subSystemOptions: subSystemOptions.value,
   });
   modalApi.open();
 }
 
-async function handleDelete(row: SysSubSystem) {
+async function handleDelete(row: SubSystem) {
   await subSystemRemove([row.subId]);
   await tableApi.query();
 }
