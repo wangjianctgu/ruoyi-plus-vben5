@@ -1,3 +1,7 @@
+/**
+ * 客户端管理 - 数据定义
+ * 包含查询表单配置、表格列配置、新增/编辑表单配置
+ */
 import type { FormSchemaGetter } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
@@ -7,6 +11,9 @@ import { getPopupContainer } from '@vben/utils';
 import { getDictOptions } from '#/utils/dict';
 import { renderDict, renderDictTags } from '#/utils/render';
 
+/**
+ * 查询表单配置
+ */
 export const querySchema: FormSchemaGetter = () => [
   {
     component: 'Input',
@@ -28,6 +35,9 @@ export const querySchema: FormSchemaGetter = () => [
   },
 ];
 
+/**
+ * 表格列配置
+ */
 export const columns: VxeGridProps['columns'] = [
   { type: 'checkbox', width: 60 },
   {
@@ -100,6 +110,9 @@ export const columns: VxeGridProps['columns'] = [
   },
 ];
 
+/**
+ * 新增/编辑表单配置
+ */
 export const drawerSchema: FormSchemaGetter = () => [
   {
     component: 'Input',
