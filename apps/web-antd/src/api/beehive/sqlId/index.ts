@@ -2,6 +2,7 @@ import type { SqlId, SqlIdQuery } from './model';
 
 import type { ID } from '#/api/common';
 
+import { commonExport } from '#/api/helper';
 import { requestClient } from '#/api/request';
 
 enum Api {
@@ -59,8 +60,5 @@ export function delSqlId(sqlId: ID | ID[]) {
  * @returns blob
  */
 export function exportSqlId(params?: SqlIdQuery) {
-  return requestClient.get<Blob>(Api.export, {
-    params,
-    responseType: 'blob',
-  });
+  return commonExport(Api.export, params ?? {});
 }
