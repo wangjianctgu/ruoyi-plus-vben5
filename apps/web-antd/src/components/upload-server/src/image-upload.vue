@@ -50,6 +50,7 @@ const props = withDefaults(defineProps<ImageUploadProps>(), {
   enableDragUpload: false,
   abortOnUnmounted: true,
   withAnimation: false,
+  uploadUrl: () => '/system/serverFile/upload/file',
 });
 
 const emit = defineEmits<UploadEmits>();
@@ -66,7 +67,7 @@ const {
   beforeUpload,
   innerFileList,
   customRequest,
-} = useUpload(props, emit, ossIdList, 'image');
+} = useUpload(props, emit, ossIdList, 'image', props.uploadUrl);
 
 const { previewVisible, previewImage, handleCancel, handlePreview } =
   useImagePreview();
