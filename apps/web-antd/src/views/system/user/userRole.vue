@@ -8,36 +8,25 @@ import { ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 import { preferences } from '@vben/preferences';
-import { getVxePopupContainer } from '@vben/utils';
 
 import {
   Avatar,
-  Dropdown,
-  Menu,
-  MenuItem,
-  Modal,
-  Popconfirm,
   Space,
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
-  userExport,
   userList,
-  userRemove,
   userStatusChange,
 } from '#/api/system/user';
 import { TableSwitch } from '#/components/table';
-import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './user-role-data';
 import DeptTree from './dept-tree.vue';
 import userDrawer from './user-drawer.vue';
 import userImportModal from './user-import-modal.vue';
 import userInfoModal from './user-info-modal.vue';
-import userResetPwdModal from './user-reset-pwd-modal.vue';
 import {useRouter} from "vue-router";
 import type {Role} from "#/api/system/role/model";
 
@@ -135,11 +124,6 @@ const [UserDrawer, userDrawerApi] = useVbenDrawer({
   connectedComponent: userDrawer,
 });
 
-function handleAdd() {
-  userDrawerApi.setData({});
-  userDrawerApi.open();
-}
-
 const [UserInfoModal, userInfoModalApi] = useVbenModal({
   connectedComponent: userInfoModal,
 });
@@ -148,9 +132,6 @@ function handleUserInfo(row: User) {
   userInfoModalApi.open();
 }
 
-const [UserResetPwdModal, userResetPwdModalApi] = useVbenModal({
-  connectedComponent: userResetPwdModal,
-});
 const { hasAccessByCodes } = useAccess();
 
 const router = useRouter();
@@ -169,17 +150,6 @@ function handleAssignUserRole(record: User) {
         @select="() => tableApi.reload()"
       />
       <BasicTable class="flex-1 overflow-hidden" table-title="用户列表">
-        <template #toolbar-tools>
-          <Space>
-            <a-button
-              type="primary"
-              v-access:code="['system:user:add']"
-              @click="handleAdd"
-            >
-              {{ $t('pages.common.add') }}
-            </a-button>
-          </Space>
-        </template>
         <template #avatar="{ row }">
           <!-- 可能要判断空字符串情况 所以没有使用?? -->
           <Avatar :src="row.avatar || preferences.app.defaultAvatar" />
@@ -218,6 +188,5 @@ function handleAssignUserRole(record: User) {
     <UserImpotModal @reload="tableApi.query()" />
     <UserDrawer @reload="tableApi.query()" />
     <UserInfoModal />
-    <UserResetPwdModal />
   </Page>
 </template>
