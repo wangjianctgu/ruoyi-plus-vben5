@@ -119,7 +119,7 @@ async function handleDownload(row: ServerFile) {
     Authorization: `Bearer ${accessStore.accessToken}`,
   };
 
-  const downloadLink = `${apiURL}/resource/oss/download/${row.ssfId}?${stringify(params)}`;
+  const downloadLink = `${apiURL}/system/serverFile/download/${row.ssfId}?${stringify(params)}`;
   // fileName不设置也行 默认会取header里的名称
   downloadByUrl({ fileName: row.fileName, url: downloadLink });
 }
