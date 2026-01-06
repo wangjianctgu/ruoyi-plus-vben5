@@ -13,7 +13,6 @@ import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
-  roleAllocatedList,
   roleAuthCancel,
   roleAuthCancelAll,
 } from '#/api/system/role';
