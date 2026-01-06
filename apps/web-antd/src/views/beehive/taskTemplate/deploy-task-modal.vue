@@ -41,6 +41,8 @@ const [BasicForm, formApi] = useVbenForm({
       fieldName: 'isInitAuto',
       label: '自动跑批',
       componentProps: {
+        checkedValue: 'Y',
+        unCheckedValue: 'N',
         class: 'w-auto',
       },
     },
@@ -49,6 +51,8 @@ const [BasicForm, formApi] = useVbenForm({
       fieldName: 'isEtlStaus',
       label: '检查依赖状态',
       componentProps: {
+        checkedValue: 'Y',
+        unCheckedValue: 'N',
         class: 'w-auto',
       },
     },
@@ -93,26 +97,29 @@ const [BasicModal, modalApi] = useVbenModal({
       modalApi.setState({ confirmLoading: false });
     }
   },
+  onOpenChange: async (isOpen) => {
+    if (isOpen) {
+      setTimeout(async () => {
+        const data = modalApi.getData<any>();
+        if (data) {
+          await formApi.setValues({
+            ssId: 'R1104',
+            selectiveTaskStatus: 'INPUT',
+            inputStatus: 'UNINIT',
+            isInitAuto: 'N',
+            isEtlStaus: 'N',
+            ...data,
+          });
+        }
+      }, 150); // 缩短延迟，仅保留必要的挂载缓冲
+    }
+  },
   title: '任务下发',
 });
-
-async function onOpenChange(isOpen: boolean) {
-  if (isOpen) {
-    const data = modalApi.getData();
-    await formApi.setValues({
-      ssId: 'R1104',
-      ...data,
-      selectiveTaskStatus: 'INPUT',
-      inputStatus: 'UNINIT',
-      isInitAuto: false,
-      isEtlStaus: false,
-    });
-  }
-}
 </script>
 
 <template>
-  <BasicModal @open-change="onOpenChange">
+  <BasicModal>
     <BasicForm />
   </BasicModal>
 </template>

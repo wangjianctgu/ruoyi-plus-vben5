@@ -54,6 +54,9 @@ export function updateTaskTemplate(data: Partial<TaskTemplate>) {
 export function delTaskTemplate(ssId: string, taskTemplateId: string) {
   return requestClient.deleteWithMsg<void>(
     `${Api.root}/${ssId}/${taskTemplateId}`,
+    {
+      timeout: 120_000,
+    },
   );
 }
 
