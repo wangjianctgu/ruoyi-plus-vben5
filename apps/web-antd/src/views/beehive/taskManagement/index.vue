@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { TaskManagement } from '#/api/beehive/taskManagement/model';
+
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -13,7 +15,6 @@ import {
   getTaskInstances,
   getTaskTemplatesForCombo,
 } from '#/api/beehive/taskManagement';
-import type { TaskManagement } from '#/api/beehive/taskManagement/model';
 import DeployTaskModal from '#/views/beehive/taskTemplate/deploy-task-modal.vue';
 
 import { columns, querySchema } from './data';
@@ -258,7 +259,6 @@ const reload = () => {
           <a-button
             v-if="row.taskStatus === 'FINISH'"
             size="small"
-            type="link"
             @click="handleChangeStatus(row, 'INPUT', '重新填报')"
           >
             重新填报
@@ -266,7 +266,6 @@ const reload = () => {
           <a-button
             v-if="row.taskStatus === 'ETL' || row.taskStatus === 'INIT'"
             size="small"
-            type="link"
             @click="handleChangeStatus(row, 'CANCEL', '取消')"
           >
             取消
@@ -274,7 +273,6 @@ const reload = () => {
           <a-button
             v-if="row.taskStatus === 'CANCELED'"
             size="small"
-            type="link"
             @click="handleChangeStatus(row, 'READY', '重新下发')"
           >
             重新下发
@@ -282,7 +280,6 @@ const reload = () => {
           <a-button
             v-if="row.taskStatus === 'INPUT'"
             size="small"
-            type="link"
             @click="handleChangeStatus(row, 'LOCK', '锁定')"
           >
             锁定
@@ -290,7 +287,6 @@ const reload = () => {
           <a-button
             v-if="row.taskStatus === 'LOCK'"
             size="small"
-            type="link"
             @click="handleChangeStatus(row, 'FINISH', '完成')"
           >
             完成
@@ -299,7 +295,6 @@ const reload = () => {
             v-if="row.taskStatus !== 'ETL'"
             danger
             size="small"
-            type="link"
             @click="handleRowDelete(row)"
           >
             删除

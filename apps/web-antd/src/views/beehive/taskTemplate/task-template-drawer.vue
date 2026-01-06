@@ -5,6 +5,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { cloneDeep } from '@vben/utils';
 
 import { Alert, Input, Table, Tree } from 'ant-design-vue';
+import { SearchOutlined } from '@ant-design/icons-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -404,7 +405,12 @@ function onReportSelectChange(keys: any[]) {
               class="w-[300px]"
               @press-enter="onReportSearch"
             />
-            <a-button type="primary" @click="onReportSearch">搜索</a-button>
+            <a-button type="primary" @click="onReportSearch">
+              <template #icon>
+                <SearchOutlined />
+              </template>
+              搜索
+            </a-button>
           </div>
           <Table
             :columns="reportColumns"

@@ -40,7 +40,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'taskTemplateId',
     title: '任务模板ID',
-    minWidth: 120,
+    width: 120,
   },
   {
     field: 'taskTemplateName',
@@ -68,24 +68,24 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'offsetDays',
     title: '偏移天数',
-    width: 90,
+    width: 70,
   },
   {
     field: 'startTime',
     title: '下发时间',
-    width: 90,
+    width: 70,
   },
   {
     field: 'summaryTypeId',
     title: '汇总关系',
-    minWidth: 60,
+    width: 70,
   },
   {
     field: 'action',
     fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
-    minWidth: 400,
+    width: 580,
   },
 ];
 

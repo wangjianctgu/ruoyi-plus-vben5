@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 
 import { Alert, Table } from 'ant-design-vue';
+import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons-vue';
 
 import {
   getTemplateReportsByOrder,
@@ -102,6 +103,9 @@ const columns = [
               :disabled="index === 0"
               @click="moveUp(index)"
             >
+              <template #icon>
+                <ArrowUpOutlined />
+              </template>
               上移
             </a-button>
             <a-button
@@ -110,6 +114,9 @@ const columns = [
               :disabled="index === reportList.length - 1"
               @click="moveDown(index)"
             >
+              <template #icon>
+                <ArrowDownOutlined />
+              </template>
               下移
             </a-button>
           </div>

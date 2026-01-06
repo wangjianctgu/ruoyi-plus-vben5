@@ -8,6 +8,16 @@ import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { getVxePopupContainer } from '@vben/utils';
 
 import { Modal, Popconfirm, Space } from 'ant-design-vue';
+import {
+  CloudUploadOutlined,
+  ContainerOutlined,
+  DeleteOutlined,
+  DownloadOutlined,
+  EditOutlined,
+  OrderedListOutlined,
+  PlusOutlined,
+  UsergroupAddOutlined,
+} from '@ant-design/icons-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
@@ -156,6 +166,9 @@ function handleTaskManagement(_row: TaskTemplate) {
             v-access:code="['beehive:taskTemplate:export']"
             @click="handleExport"
           >
+            <template #icon>
+              <DownloadOutlined />
+            </template>
             导出
           </a-button>
           <a-button
@@ -165,6 +178,9 @@ function handleTaskManagement(_row: TaskTemplate) {
             v-access:code="['beehive:taskTemplate:remove']"
             @click="handleMultiDelete"
           >
+            <template #icon>
+              <DeleteOutlined />
+            </template>
             删除
           </a-button>
           <a-button
@@ -172,6 +188,9 @@ function handleTaskManagement(_row: TaskTemplate) {
             v-access:code="['beehive:taskTemplate:add']"
             @click="handleAdd"
           >
+            <template #icon>
+              <PlusOutlined />
+            </template>
             新增
           </a-button>
         </Space>
@@ -179,43 +198,58 @@ function handleTaskManagement(_row: TaskTemplate) {
       <template #action="{ row }">
         <Space>
           <a-button
-            type="link"
             size="small"
+            type="primary"
             v-access:code="['beehive:taskTemplate:edit']"
             @click.stop="handleDeploy(row)"
           >
+            <template #icon>
+              <CloudUploadOutlined />
+            </template>
             任务下发
           </a-button>
           <a-button
-            type="link"
             size="small"
+            type="primary"
             v-access:code="['beehive:taskTemplate:edit']"
             @click.stop="handleTaskManagement(row)"
           >
+            <template #icon>
+              <ContainerOutlined />
+            </template>
             任务管理
           </a-button>
           <a-button
-            type="link"
             size="small"
+            type="primary"
             v-access:code="['beehive:taskTemplate:edit']"
             @click.stop="handleEdit(row)"
           >
+            <template #icon>
+              <EditOutlined />
+            </template>
             编辑
           </a-button>
           <a-button
-            type="link"
             size="small"
+            type="primary"
             v-access:code="['beehive:taskTemplate:edit']"
             @click.stop="handleReportOrder(row)"
           >
+            <template #icon>
+              <OrderedListOutlined />
+            </template>
             报表顺序
           </a-button>
           <a-button
-            type="link"
             size="small"
+            type="primary"
             v-access:code="['beehive:taskTemplate:edit']"
             @click.stop="handleRoleSetting(row)"
           >
+            <template #icon>
+              <UsergroupAddOutlined />
+            </template>
             角色设置
           </a-button>
           <Popconfirm
@@ -225,12 +259,14 @@ function handleTaskManagement(_row: TaskTemplate) {
             @confirm="handleDelete(row)"
           >
             <a-button
-              type="link"
               danger
               size="small"
               v-access:code="['beehive:taskTemplate:remove']"
               @click.stop=""
             >
+              <template #icon>
+                <DeleteOutlined />
+              </template>
               删除
             </a-button>
           </Popconfirm>

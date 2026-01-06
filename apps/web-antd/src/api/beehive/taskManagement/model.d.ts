@@ -2,9 +2,9 @@ export namespace TaskManagement {
   /** 任务实例信息 */
   export interface TaskInstanceRecord {
     /** 任务实例ID (可能是 id 或 instanceId) */
-    taskInstanceId?: string | number;
+    taskInstanceId?: number | string;
     /** 任务模板ID */
-    taskTemplateId?: string | number;
+    taskTemplateId?: number | string;
     /** 任务模板名称 */
     taskTemplateName?: string;
     /** 数据日期 */
@@ -21,7 +21,7 @@ export namespace TaskManagement {
 
   /** 任务模板简要信息（下拉框使用） */
   export interface TaskTemplateCombo {
-    taskTemplateId: string | number;
+    taskTemplateId: number | string;
     taskTemplateName: string;
   }
 
@@ -29,7 +29,7 @@ export namespace TaskManagement {
   export interface QueryParams {
     pageNum?: number;
     pageSize?: number;
-    taskTemplateId?: string | number;
+    taskTemplateId?: number | string;
     ssId?: string;
     dataDate?: string;
     taskStatus?: string;
@@ -40,7 +40,7 @@ export namespace TaskManagement {
   /** 状态变更请求 */
   export interface ChangeStatusParams {
     ssId: string;
-    taskTemplateId: string | number;
+    taskTemplateId: number | string;
     dataDate: string;
     taskStatus: string;
   }
@@ -48,7 +48,7 @@ export namespace TaskManagement {
   /** 删除请求参数 */
   export interface DeleteParams {
     ssId: string;
-    taskTemplateId: string | number;
+    taskTemplateId: number | string;
     dataDate: string;
   }
 }
