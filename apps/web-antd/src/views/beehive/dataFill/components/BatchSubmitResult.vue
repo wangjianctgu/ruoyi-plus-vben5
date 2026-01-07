@@ -142,7 +142,9 @@ function getStatusTagColor(status: string) {
           <template #bodyCell="{ column, record, text }">
             <template v-if="column.key === 'instName'">
               <!-- eslint-disable vue/html-closing-bracket-newline -->
-              <span class="font-medium text-blue-500">[{{ record.bankId }}] {{ text }}</span>
+              <span class="font-medium text-blue-500"
+                >[{{ record.bankId }}] {{ text }}</span
+              >
               <!-- eslint-enable vue/html-closing-bracket-newline -->
             </template>
             <template v-else-if="column.key === 'submitStatus'">

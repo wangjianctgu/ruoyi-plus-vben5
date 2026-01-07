@@ -279,3 +279,18 @@ export function getReportStatusTree(params: {
     params,
   });
 }
+/**
+ * 综合查询报表数据
+ */
+export function queryReportFill(params: {
+  bankId: string;
+  dataDate: string;
+  reportFreqence?: string;
+  reportId: string;
+  ssId: string;
+  statisTerms?: string;
+}) {
+  return requestClient.get<string>('/beehive/dataFill/queryReportFill', {
+    params,
+  });
+}
