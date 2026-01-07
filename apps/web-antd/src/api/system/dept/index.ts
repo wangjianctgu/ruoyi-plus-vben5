@@ -74,3 +74,30 @@ export function deptRemove(deptId: ID) {
 export function lpInstList() {
   return requestClient.get<Dept[]>(Api.lpInstList);
 }
+
+/**
+ * 查询法人机构下拉树结构
+ * @param params
+ * @returns tree data
+ */
+export function lpInstTree(params?: { deptId?: number | string }) {
+  return requestClient.get<any[]>('/system/dept/lpInstTree', { params });
+}
+
+/**
+ * 查询机构部门详细+扩展详情
+ * @param deptId
+ * @returns dept with extension
+ */
+export function getInstDeptExt(deptId: number | string) {
+  return requestClient.get<any>(`/system/dept/instDeptExt/${deptId}`);
+}
+
+/**
+ * 查询机构扩展信息详细
+ * @param instId
+ * @returns inst extension
+ */
+export function getSysInstExt(instId: number | string) {
+  return requestClient.get<any>(`/system/sysInstExt/${instId}`);
+}
