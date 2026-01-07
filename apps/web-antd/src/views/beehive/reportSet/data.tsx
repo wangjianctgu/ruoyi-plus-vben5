@@ -82,7 +82,8 @@ export const columns: VxeGridProps['columns'] = [
     title: '统计口径名称',
     minWidth: 150,
     slots: {
-      default: ({ row }) => renderDict(row.fitechRangeName, 'beehive_fitech_range_name'),
+      default: ({ row }) =>
+        renderDict(row.fitechRangeName, 'beehive_fitech_range_name'),
     },
   },
   {

@@ -10,7 +10,11 @@ import { getVxePopupContainer } from '@vben/utils';
 import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import { delReportSet, exportReportSet, listReportSet } from '#/api/beehive/reportSet';
+import {
+  delReportSet,
+  exportReportSet,
+  listReportSet,
+} from '#/api/beehive/reportSet';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';
@@ -93,7 +97,11 @@ function handleMultiDelete() {
 }
 
 function handleExport() {
-  commonDownloadExcel(exportReportSet, '报文集定义', tableApi.formApi.form.values);
+  commonDownloadExcel(
+    exportReportSet,
+    '报文集定义',
+    tableApi.formApi.form.values,
+  );
 }
 </script>
 

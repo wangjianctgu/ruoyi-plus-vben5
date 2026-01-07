@@ -7,8 +7,8 @@ import { requestClient } from '#/api/request';
 enum Api {
   deptList = '/system/dept/list',
   deptNodeInfo = '/system/dept/list/exclude',
-  root = '/system/dept',
   lpInstList = '/system/dept/lpInstList',
+  root = '/system/dept',
 }
 
 /**

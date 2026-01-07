@@ -3,9 +3,9 @@ import type { ReportSet } from './model';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  root = '/beehive/reportSet',
-  list = '/beehive/reportSet/list',
   export = '/beehive/reportSet/export',
+  list = '/beehive/reportSet/list',
+  root = '/beehive/reportSet',
 }
 
 /**
@@ -41,7 +41,7 @@ export function updateReportSet(data: ReportSet.ReportSetRecord) {
  * 删除报文集定义
  * @param brsIds 主键串
  */
-export function delReportSet(brsIds: number | string | (number | string)[]) {
+export function delReportSet(brsIds: (number | string)[] | number | string) {
   const ids = Array.isArray(brsIds) ? brsIds.join(',') : brsIds;
   return requestClient.deleteWithMsg<void>(`${Api.root}/${ids}`);
 }

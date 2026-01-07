@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 import { cloneDeep } from '@vben/utils';
 
 import { useVbenForm } from '#/adapter/form';
-import { addReportSet, getReportSet, updateReportSet } from '#/api/beehive/reportSet';
+import {
+  addReportSet,
+  getReportSet,
+  updateReportSet,
+} from '#/api/beehive/reportSet';
 import { lpInstList } from '#/api/system/dept';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
@@ -66,7 +70,9 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
       // 后端 reportFreqence 是逗号分隔的字符串，前端多选需要数组
       const values = {
         ...record,
-        reportFreqence: record.reportFreqence ? record.reportFreqence.split(',') : [],
+        reportFreqence: record.reportFreqence
+          ? record.reportFreqence.split(',')
+          : [],
       };
       await formApi.setValues(values);
     }
