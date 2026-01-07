@@ -8,6 +8,7 @@ enum Api {
   deptList = '/system/dept/list',
   deptNodeInfo = '/system/dept/list/exclude',
   root = '/system/dept',
+  lpInstList = '/system/dept/lpInstList',
 }
 
 /**
@@ -64,4 +65,12 @@ export function deptUpdate(data: Partial<Dept>) {
  */
 export function deptRemove(deptId: ID) {
   return requestClient.deleteWithMsg<void>(`${Api.root}/${deptId}`);
+}
+
+/**
+ * 查询法人机构列表
+ * @returns list
+ */
+export function lpInstList() {
+  return requestClient.get<Dept[]>(Api.lpInstList);
 }
