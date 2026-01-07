@@ -4,6 +4,7 @@ import { ref, watch } from 'vue';
 import { TreeSelect } from 'ant-design-vue';
 
 import { getInstTree, getTaskTemplate } from '#/api/beehive/taskTemplate';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 interface Props {
   value?: string;
@@ -17,7 +18,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   value: undefined,
   taskTemplateId: undefined,
-  ssId: 'R1104',
+  ssId: getSsIdFromPath(),
   dataDate: undefined,
   placeholder: '请选择机构',
   width: '250px',

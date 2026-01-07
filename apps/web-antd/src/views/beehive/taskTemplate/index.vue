@@ -7,7 +7,6 @@ import type { TaskTemplate } from '#/api/beehive/taskTemplate/model';
 import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { getVxePopupContainer } from '@vben/utils';
 
-import { Modal, Popconfirm, Space } from 'ant-design-vue';
 import {
   CloudUploadOutlined,
   ContainerOutlined,
@@ -18,6 +17,7 @@ import {
   PlusOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons-vue';
+import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
@@ -26,6 +26,7 @@ import {
   listTaskTemplate,
 } from '#/api/beehive/taskTemplate';
 import { commonDownloadExcel } from '#/utils/file/download';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 import { columns, querySchema } from './data';
 import deployTaskModal from './deploy-task-modal.vue';
@@ -60,7 +61,7 @@ const gridOptions: VxeGridProps = {
         return await listTaskTemplate({
           pageNum: page.currentPage,
           pageSize: page.pageSize,
-          ssId: 'R1104',
+          ssId: getSsIdFromPath(),
           ...formValues,
         });
       },

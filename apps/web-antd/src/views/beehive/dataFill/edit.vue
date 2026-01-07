@@ -44,6 +44,7 @@ import {
   saveReportData,
   verifyReportData,
 } from '#/api/beehive/dataFill';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 import AdjustReasonDialog from './components/AdjustReasonDialog.vue';
 import BankTreeSelect from './components/BankTreeSelect.vue';
@@ -59,7 +60,7 @@ const reportId = ref(route.query.reportId as string);
 const bankId = ref(route.query.bankId as string);
 const taskTemplateId = ref(route.query.taskTemplateId as string);
 const dataDate = ref(route.query.dataDate as string);
-const ssId = ref((route.query.ssId as string) || 'R1104');
+const ssId = ref((route.query.ssId as string) || getSsIdFromPath());
 const editable = ref('Y');
 
 const loading = ref(false);
@@ -467,7 +468,7 @@ watch(
     bankId.value = route.query.bankId as string;
     taskTemplateId.value = route.query.taskTemplateId as string;
     dataDate.value = route.query.dataDate as string;
-    ssId.value = (route.query.ssId as string) || 'R1104';
+    ssId.value = (route.query.ssId as string) || getSsIdFromPath();
 
     if (oldBankId !== bankId.value) {
       await loadReportOptions();

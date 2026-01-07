@@ -42,8 +42,9 @@ import {
   getReportStatusTree,
   listForCombo,
 } from '#/api/beehive/dataFill';
+import { getSsIdFromPath } from '#/utils/ssid';
 
-const SSID = 'R1104';
+const SSID = getSsIdFromPath();
 
 // Task related state
 const taskOptions = ref<TaskInstanceVo[]>([]);

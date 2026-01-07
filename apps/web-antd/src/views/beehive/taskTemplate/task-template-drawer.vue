@@ -4,8 +4,8 @@ import { computed, ref } from 'vue';
 import { useVbenDrawer } from '@vben/common-ui';
 import { cloneDeep } from '@vben/utils';
 
-import { Alert, Input, Table, Tree } from 'ant-design-vue';
 import { SearchOutlined } from '@ant-design/icons-vue';
+import { Alert, Input, Table, Tree } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -20,6 +20,7 @@ import {
 import { listAllSummaryType } from '#/api/system/summaryType';
 import { listSysWorkCalendar } from '#/api/system/workCalendar';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 import { drawerSchema } from './data';
 
@@ -133,7 +134,7 @@ async function handleSummaryTypeChange(summaryTypeId: string) {
     const values = await formApi.getValues();
     const taskTemplateId = (values as any).taskTemplateId;
     const res = await getInstTree({
-      ssId: 'R1104',
+      ssId: getSsIdFromPath(),
       summaryTypeId,
       taskTemplateId: taskTemplateId || '',
     });
@@ -174,7 +175,7 @@ async function fetchReports(taskTemplateId?: string) {
     }
 
     const params = {
-      ssId: 'R1104',
+      ssId: getSsIdFromPath(),
       taskTemplateId: tid || '',
     };
     const res = await getCheckReport(params);
@@ -259,7 +260,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
         await fetchReports(taskTemplateId || '');
       } else {
         await formApi.setValues({
-          ssId: 'R1104',
+          ssId: getSsIdFromPath(),
           startMode: 'AUTO',
           offsetDays: 0,
           startTime: '05:00',
@@ -298,7 +299,7 @@ async function handleConfirm() {
 
     const values = await formApi.getValues();
     const data = cloneDeep(values);
-    data.ssId = data.ssId || 'R1104';
+    data.ssId = data.ssId || getSsIdFromPath();
     // Backwards compatibility for typo in old project
     data.needReday = data.needReady;
 

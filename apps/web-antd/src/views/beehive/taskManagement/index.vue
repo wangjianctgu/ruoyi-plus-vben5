@@ -15,11 +15,12 @@ import {
   getTaskInstances,
   getTaskTemplatesForCombo,
 } from '#/api/beehive/taskManagement';
+import { getSsIdFromPath } from '#/utils/ssid';
 import DeployTaskModal from '#/views/beehive/taskTemplate/deploy-task-modal.vue';
 
 import { columns, querySchema } from './data';
 
-const ssId = 'R1104';
+const ssId = getSsIdFromPath();
 const route = useRoute();
 const taskTemplates = ref<TaskManagement.TaskTemplateCombo[]>([]);
 

@@ -48,12 +48,13 @@ import {
   normalSubmit,
 } from '#/api/beehive/dataFill';
 import { getInstTree, getTaskTemplate } from '#/api/beehive/taskTemplate';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 import BatchSubmitResult from './components/BatchSubmitResult.vue';
 import { columns, querySchema } from './data';
 
 const router = useRouter();
-const ssId = ref('R1104');
+const ssId = ref(getSsIdFromPath());
 const loading = ref(false);
 
 const taskInstanceOptions = ref<TaskInstanceVo[]>([]);

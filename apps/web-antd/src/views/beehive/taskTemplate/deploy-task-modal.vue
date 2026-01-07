@@ -3,6 +3,7 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenForm } from '#/adapter/form';
 import { deployTask } from '#/api/beehive/taskTemplate';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 const emit = defineEmits<{ reload: [] }>();
 
@@ -103,7 +104,7 @@ const [BasicModal, modalApi] = useVbenModal({
         const data = modalApi.getData<any>();
         if (data) {
           await formApi.setValues({
-            ssId: 'R1104',
+            ssId: getSsIdFromPath(),
             selectiveTaskStatus: 'INPUT',
             inputStatus: 'UNINIT',
             isInitAuto: 'N',
