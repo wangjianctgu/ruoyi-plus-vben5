@@ -267,3 +267,15 @@ export function getCellExpandedData(
     },
   );
 }
+
+/**
+ * 获取报表状态树 (机构+报表树结构)
+ */
+export function getReportStatusTree(params: {
+  dataDate: string;
+  taskTemplateId: string;
+}) {
+  return requestClient.get<any[]>('/beehive/reportStatus/getReportListByTask', {
+    params,
+  });
+}
