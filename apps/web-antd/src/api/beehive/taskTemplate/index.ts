@@ -92,7 +92,7 @@ export function saveTaskTemplateBanks(data: any) {
  * 获取机构树
  */
 export function getInstTree(params: any) {
-  return requestClient.get<any[]>(Api.getInstTree, { params });
+  return requestClient.get<any>(Api.getInstTree, { params });
 }
 
 /**
