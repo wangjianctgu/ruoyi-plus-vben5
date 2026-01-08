@@ -3,12 +3,14 @@ import type { NotificationItem } from './types';
 
 import { Bell, MailCheck } from '@vben/icons';
 import { $t } from '@vben/locales';
+
 import {
   VbenButton,
   VbenIconButton,
   VbenPopover,
   VbenScrollbar,
 } from '@vben-core/shadcn-ui';
+
 import { useToggle } from '@vueuse/core';
 
 interface Props {

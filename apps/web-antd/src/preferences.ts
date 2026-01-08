@@ -89,4 +89,3 @@ export const overridesPreferences = defineOverridesPreferences({
     source: '/favicon.png',
   },
 });
-

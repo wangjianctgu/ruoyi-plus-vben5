@@ -93,7 +93,8 @@ async function initDeptUsers(deptId: number | string) {
       componentProps: {
         disabled: ret.length === 0,
         options,
-        placeholder: ret.length === 0 ? '该机构部门暂无用户' : '请选择机构部门负责人',
+        placeholder:
+          ret.length === 0 ? '该机构部门暂无用户' : '请选择机构部门负责人',
       },
       fieldName: 'leader',
     },

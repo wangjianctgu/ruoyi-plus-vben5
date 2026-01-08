@@ -3,8 +3,8 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Alert, Table } from 'ant-design-vue';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons-vue';
+import { Alert, Table } from 'ant-design-vue';
 
 import {
   getTemplateReportsByOrder,

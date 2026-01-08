@@ -120,7 +120,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="bg-background w-full rounded-lg border-[1px] p-[12px]">
+  <div class="w-full rounded-lg border-[1px] bg-background p-[12px]">
     <!-- <div class="flex flex-col gap-6 text-[13px]">
       <div>computedCheckedKeys {{ computedCheckedKeys }}</div>
       <div>checkedKeys {{ checkedKeys }}</div>

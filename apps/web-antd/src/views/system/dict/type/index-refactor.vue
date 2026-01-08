@@ -171,7 +171,7 @@ watch(searchValue, (value) => {
   <div
     :class="
       cn(
-        'bg-background flex max-h-[100vh] w-[360px] flex-col overflow-y-hidden',
+        'flex max-h-[100vh] w-[360px] flex-col overflow-y-hidden bg-background',
         'rounded-lg',
         'dict-type-card',
       )

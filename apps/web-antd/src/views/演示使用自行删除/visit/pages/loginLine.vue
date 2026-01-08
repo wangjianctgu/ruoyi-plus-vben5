@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts';
 
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
 // import * as echarts from 'echarts';
 import { onMounted, ref } from 'vue';
 
-import {
-  EchartsUI,
-  type EchartsUIType,
-  useEcharts,
-} from '@vben/plugins/echarts';
+import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { loginLine } from '../api';
 

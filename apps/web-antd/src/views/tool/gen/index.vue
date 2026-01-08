@@ -196,7 +196,7 @@ function handleImport() {
     <BasicTable table-title="代码生成列表">
       <template #toolbar-tools>
         <a
-          class="text-primary mr-2"
+          class="mr-2 text-primary"
           href="https://dapdap.top/other/template.html"
           target="_blank"
           >👉关于代码生成模板

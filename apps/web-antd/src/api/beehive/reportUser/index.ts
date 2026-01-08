@@ -3,8 +3,8 @@ import type { ReportUser } from './model';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  list = '/beehive/reportUsers/list',
   export = '/beehive/reportUsers/export',
+  list = '/beehive/reportUsers/list',
   root = '/beehive/reportUsers',
 }
 

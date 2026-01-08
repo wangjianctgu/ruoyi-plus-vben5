@@ -3,10 +3,10 @@ import type { ReportSetConfig } from './model';
 import { requestClient } from '#/api/request';
 
 enum Api {
+  batchAdd = '/beehive/reportSetConfig/batchAdd',
+  export = '/beehive/reportSetConfig/export',
   list = '/beehive/reportSetConfig/list',
   listAll = '/beehive/reportSetConfig/listAll',
-  export = '/beehive/reportSetConfig/export',
-  batchAdd = '/beehive/reportSetConfig/batchAdd',
   root = '/beehive/reportSetConfig',
 }
 
@@ -15,7 +15,9 @@ enum Api {
  * @param params
  */
 export function listReportSetConfig(params?: ReportSetConfig.QueryParams) {
-  return requestClient.get<ReportSetConfig.ConfigRecord[]>(Api.list, { params });
+  return requestClient.get<ReportSetConfig.ConfigRecord[]>(Api.list, {
+    params,
+  });
 }
 
 /**
@@ -23,7 +25,9 @@ export function listReportSetConfig(params?: ReportSetConfig.QueryParams) {
  * @param params
  */
 export function listAllReportSetConfig(params?: ReportSetConfig.QueryParams) {
-  return requestClient.get<ReportSetConfig.ConfigRecord[]>(Api.listAll, { params });
+  return requestClient.get<ReportSetConfig.ConfigRecord[]>(Api.listAll, {
+    params,
+  });
 }
 
 /**
@@ -31,14 +35,18 @@ export function listAllReportSetConfig(params?: ReportSetConfig.QueryParams) {
  * @param brscId
  */
 export function getReportSetConfig(brscId: number | string) {
-  return requestClient.get<ReportSetConfig.ConfigRecord>(`${Api.root}/${brscId}`);
+  return requestClient.get<ReportSetConfig.ConfigRecord>(
+    `${Api.root}/${brscId}`,
+  );
 }
 
 /**
  * 新增报文集配置
  * @param data
  */
-export function addReportSetConfig(data: Partial<ReportSetConfig.ConfigRecord>) {
+export function addReportSetConfig(
+  data: Partial<ReportSetConfig.ConfigRecord>,
+) {
   return requestClient.postWithMsg<void>(Api.root, data);
 }
 
@@ -47,7 +55,10 @@ export function addReportSetConfig(data: Partial<ReportSetConfig.ConfigRecord>) 
  * @param data
  * @param type
  */
-export function batchAddReportSetConfig(data: Partial<ReportSetConfig.ConfigRecord>[], type: string) {
+export function batchAddReportSetConfig(
+  data: Partial<ReportSetConfig.ConfigRecord>[],
+  type: string,
+) {
   return requestClient.postWithMsg<void>(`${Api.batchAdd}?type=${type}`, data);
 }
 
@@ -55,7 +66,9 @@ export function batchAddReportSetConfig(data: Partial<ReportSetConfig.ConfigReco
  * 修改报文集配置
  * @param data
  */
-export function updateReportSetConfig(data: Partial<ReportSetConfig.ConfigRecord>) {
+export function updateReportSetConfig(
+  data: Partial<ReportSetConfig.ConfigRecord>,
+) {
   return requestClient.putWithMsg<void>(Api.root, data);
 }
 

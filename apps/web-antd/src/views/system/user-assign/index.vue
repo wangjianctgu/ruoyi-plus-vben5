@@ -12,14 +12,8 @@ import { getVxePopupContainer } from '@vben/utils';
 import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import {
-  roleAuthCancel,
-  roleAuthCancelAll,
-} from '#/api/system/role';
-
-import {
-  getUserAuthRole
-} from '#/api/system/user';
+import { roleAuthCancel, roleAuthCancelAll } from '#/api/system/role';
+import { getUserAuthRole } from '#/api/system/user';
 
 import { columns, userSchema } from './data';
 

@@ -15,7 +15,7 @@ const activeKey = ref<number>(1);
 </script>
 <template>
   <div class="pt-[16px]">
-    <Tabs v-model:activeKey="activeKey" class="h-full" tab-position="left">
+    <Tabs v-model:active-key="activeKey" class="h-full" tab-position="left">
       <TabPane :key="1" tab="访问量数据"> <VisitMap /> </TabPane>
       <TabPane :key="2" tab="使用设备"><Device /></TabPane>
       <TabPane :key="3" tab="使用浏览器"><Browser /></TabPane>

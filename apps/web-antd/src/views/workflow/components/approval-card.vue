@@ -67,7 +67,7 @@ const diffUpdateTimeString = computed(() => {
       <div class="flex items-center gap-1 overflow-hidden whitespace-nowrap">
         <VbenAvatar
           :alt="info?.createByName"
-          class="bg-primary size-[24px] rounded-full text-[10px] text-white"
+          class="size-[24px] rounded-full bg-primary text-[10px] text-white"
           src=""
         />
         <span class="overflow-hidden text-ellipsis opacity-50">

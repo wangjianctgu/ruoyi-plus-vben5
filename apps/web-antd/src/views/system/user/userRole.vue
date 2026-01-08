@@ -5,30 +5,23 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { User } from '#/api/system/user/model';
 
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { preferences } from '@vben/preferences';
 
-import {
-  Avatar,
-  Space,
-} from 'ant-design-vue';
+import { Avatar, Space } from 'ant-design-vue';
 
-import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import {
-  userList,
-  userStatusChange,
-} from '#/api/system/user';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { userList, userStatusChange } from '#/api/system/user';
 import { TableSwitch } from '#/components/table';
 
-import { columns, querySchema } from './user-role-data';
 import DeptTree from './dept-tree.vue';
 import userDrawer from './user-drawer.vue';
 import userImportModal from './user-import-modal.vue';
 import userInfoModal from './user-info-modal.vue';
-import {useRouter} from "vue-router";
-import type {Role} from "#/api/system/role/model";
+import { columns, querySchema } from './user-role-data';
 
 /**
  * 导入

@@ -30,7 +30,7 @@ const props = withDefaults(
     api?: UploadApi;
     disabled?: boolean;
     helpText?: string;
-    // eslint-disable-next-line no-use-before-define
+
     listType?: ListType;
     // 最大数量的文件，Infinity不限制
     maxNumber?: number;
@@ -294,9 +294,9 @@ function getValue() {
       class="mt-2 flex flex-wrap items-center text-[14px]"
     >
       请上传不超过
-      <div class="text-primary mx-1 font-bold">{{ maxSize }}MB</div>
+      <div class="mx-1 font-bold text-primary">{{ maxSize }}MB</div>
       的
-      <div class="text-primary mx-1 font-bold">{{ accept.join('/') }}</div>
+      <div class="mx-1 font-bold text-primary">{{ accept.join('/') }}</div>
       格式文件
     </div>
     <Modal

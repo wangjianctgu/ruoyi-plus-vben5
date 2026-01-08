@@ -9,7 +9,7 @@ const query = route.query;
 
 <template>
   <Page>
-    <div class="bg-background rounded-lg p-4">
+    <div class="rounded-lg bg-background p-4">
       <span>当前参数:</span>
       <JsonPreview :data="query" />
     </div>

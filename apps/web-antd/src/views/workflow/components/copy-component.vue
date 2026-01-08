@@ -71,7 +71,7 @@ const displayedList = computed(() => {
         <div>
           <VbenAvatar
             :alt="user?.nickName ?? ''"
-            class="bg-primary size-[36px] cursor-pointer rounded-full border text-white"
+            class="size-[36px] cursor-pointer rounded-full border bg-primary text-white"
             src=""
           />
         </div>

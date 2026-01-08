@@ -12,10 +12,7 @@ import { getVxePopupContainer } from '@vben/utils';
 import { Card, Modal, Popconfirm, Space, Tree } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import {
-  delFitechRange,
-  listFitechRange,
-} from '#/api/beehive/fitechRange';
+import { delFitechRange, listFitechRange } from '#/api/beehive/fitechRange';
 import {
   deptInfo,
   getInstDeptExt,

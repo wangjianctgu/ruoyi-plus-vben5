@@ -180,6 +180,15 @@ export function getFunctions() {
 }
 
 /**
+ * 获取公式操作类型列表
+ */
+export function getOperationList() {
+  return requestClient.get<ReportDesign.OperationType[]>(
+    `${Api.root}/getOperationList`,
+  );
+}
+
+/**
  * 获取公式
  */
 export function getFormula(caliberId: string, rowId: string, colId: string) {

@@ -48,7 +48,7 @@ const poetrySrc = computed(() => {
           />
         </Tooltip>
         <div class="flex flex-col items-center gap-[8px]">
-          <span class="text-foreground text-xl font-bold">
+          <span class="text-xl font-bold text-foreground">
             {{ profile.user.nickName ?? '未知' }}
           </span>
           <!-- https://www.jinrishici.com/doc/#image -->

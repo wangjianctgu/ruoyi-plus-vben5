@@ -3,8 +3,8 @@ import type { ReportSetDetail } from './model';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  list = '/beehive/reportSetDetail/list',
   export = '/beehive/reportSetDetail/export',
+  list = '/beehive/reportSetDetail/list',
   root = '/beehive/reportSetDetail',
 }
 
@@ -13,7 +13,9 @@ enum Api {
  * @param params
  */
 export function listReportSetDetail(params?: ReportSetDetail.QueryParams) {
-  return requestClient.get<ReportSetDetail.DetailRecord[]>(Api.list, { params });
+  return requestClient.get<ReportSetDetail.DetailRecord[]>(Api.list, {
+    params,
+  });
 }
 
 /**
@@ -21,14 +23,18 @@ export function listReportSetDetail(params?: ReportSetDetail.QueryParams) {
  * @param brsdId
  */
 export function getReportSetDetail(brsdId: number | string) {
-  return requestClient.get<ReportSetDetail.DetailRecord>(`${Api.root}/${brsdId}`);
+  return requestClient.get<ReportSetDetail.DetailRecord>(
+    `${Api.root}/${brsdId}`,
+  );
 }
 
 /**
  * 新增报文集明细
  * @param data
  */
-export function addReportSetDetail(data: Partial<ReportSetDetail.DetailRecord>) {
+export function addReportSetDetail(
+  data: Partial<ReportSetDetail.DetailRecord>,
+) {
   return requestClient.postWithMsg<void>(Api.root, data);
 }
 
@@ -36,7 +42,9 @@ export function addReportSetDetail(data: Partial<ReportSetDetail.DetailRecord>) 
  * 修改报文集明细
  * @param data
  */
-export function updateReportSetDetail(data: Partial<ReportSetDetail.DetailRecord>) {
+export function updateReportSetDetail(
+  data: Partial<ReportSetDetail.DetailRecord>,
+) {
   return requestClient.putWithMsg<void>(Api.root, data);
 }
 

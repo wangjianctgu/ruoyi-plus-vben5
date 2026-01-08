@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ReportDesign } from '#/api/beehive/reportDesign/model';
 
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -44,6 +44,8 @@ import {
 import { getDictOptions } from '#/utils/dict';
 
 import CaliberSettingsModal from './modals/caliber-settings-modal.vue';
+import CellSettingsModal from './modals/cell-settings-modal.vue';
+import FormulaModal from './modals/formula-modal.vue';
 import ReportInfoModal from './modals/report-info-modal.vue';
 import RowColSettingsModal from './modals/row-col-settings-modal.vue';
 
@@ -66,7 +68,10 @@ const allRows = ref<ReportDesign.RowData[]>([]);
 const allCols = ref<ReportDesign.ColData[]>([]);
 
 // 选中的单元格
-// const selectedCells = ref<Set<string>>(new Set());
+const selectedCells = ref<Set<string>>(new Set());
+const lastSelectedCell = ref<null | { col: number; row: number }>(null);
+const isMultiSelectPressed = ref(false);
+const isShiftPressed = ref(false);
 
 // 频度映射
 const frequencyOptions = getDictOptions('beehive_report_freqence');
@@ -87,6 +92,12 @@ const [CaliberSettingsModalInstance, caliberSettingsModalApi] = useVbenModal({
 });
 const [RowColSettingsModalInstance, rowColSettingsModalApi] = useVbenModal({
   connectedComponent: RowColSettingsModal,
+});
+const [CellSettingsModalInstance, cellSettingsModalApi] = useVbenModal({
+  connectedComponent: CellSettingsModal,
+});
+const [FormulaModalInstance, formulaModalApi] = useVbenModal({
+  connectedComponent: FormulaModal,
 });
 
 // 加载报表信息
@@ -257,7 +268,7 @@ function handleStyleCommand(command: string) {
   }
   switch (command) {
     case 'cell': {
-      message.info('单元格设置功能开发中');
+      openCellSettings();
       break;
     }
     case 'col': {
@@ -283,6 +294,221 @@ function handleStyleCommand(command: string) {
   }
 }
 
+// 打开单元格设置弹窗
+function openCellSettings() {
+  if (selectedCells.value.size === 0) {
+    message.warning('请先点击选择单元格');
+    return;
+  }
+  cellSettingsModalApi.setData({
+    caliberId: selectedCaliberId.value,
+    selectedCells: selectedCells.value,
+    allRows: allRows.value,
+    allCols: allCols.value,
+  });
+  cellSettingsModalApi.open();
+}
+
+// 打开公式定义弹窗
+function openFormulaDialog() {
+  if (!selectedCaliberId.value) {
+    message.warning('请先选择口径');
+    return;
+  }
+  if (selectedCells.value.size === 0) {
+    message.warning('请先点击选择单元格');
+    return;
+  }
+  // 获取第一个选中单元格的行列信息
+  const firstCellKey = [...selectedCells.value][0]!;
+  const match = firstCellKey.match(/R(\d+)C(\d+)/);
+  if (!match) {
+    message.error('解析单元格ID失败');
+    return;
+  }
+  const rowNum = Number.parseInt(match[1]!, 10);
+  const colNum = Number.parseInt(match[2]!, 10);
+
+  const rowSetting = allRows.value.find((item) => item.realRowNum === rowNum);
+  const colSetting = allCols.value.find((item) => item.realColNum === colNum);
+
+  if (!rowSetting || !colSetting) {
+    message.error('无法获取单元格行列信息');
+    return;
+  }
+
+  formulaModalApi.setData({
+    caliberId: selectedCaliberId.value,
+    rowId: rowSetting.rowId,
+    colId: colSetting.colId,
+    rowName: rowSetting.rowName,
+    colName: colSetting.colName,
+  });
+  formulaModalApi.open();
+}
+
+// 键盘事件处理
+function handleKeyDown(e: KeyboardEvent) {
+  if (e.key === 'Meta' || e.key === 'Control') {
+    isMultiSelectPressed.value = true;
+  } else if (e.key === 'Shift') {
+    isShiftPressed.value = true;
+  }
+}
+
+function handleKeyUp(e: KeyboardEvent) {
+  if (e.key === 'Meta' || e.key === 'Control') {
+    isMultiSelectPressed.value = false;
+  } else if (e.key === 'Shift') {
+    isShiftPressed.value = false;
+  }
+}
+
+// 获取单元格位置信息
+function getCellPosition(cell: HTMLTableCellElement): {
+  col: number;
+  row: number;
+} {
+  const rowElement = cell.parentNode as HTMLTableRowElement | null;
+  const row = rowElement?.rowIndex ?? 0;
+  const colAttr = cell.getAttribute('c');
+  const col = colAttr ? Number.parseInt(colAttr, 10) : 0;
+  return { row, col };
+}
+
+// 获取单元格唯一标识
+function getCellId(row: number, col: number): string {
+  return `R${row}C${col}`;
+}
+
+// 检查是否是有效的单元格（在已定义的行列中）
+function isValidCell(row: number, col: number): boolean {
+  const validRow = allRows.value.some((item) => item.realRowNum === row);
+  const validCol = allCols.value.some((item) => item.realColNum === col);
+  return validRow && validCol;
+}
+
+// 更新选中单元格样式
+function updateSelectedCellsStyle() {
+  const reportContainer = document.querySelector('.report-html-container');
+  const table = reportContainer?.querySelector('table');
+  if (!table) return;
+
+  // 清除所有选中样式
+  table.querySelectorAll('td').forEach((td) => {
+    td.classList.remove('selected-cell');
+  });
+
+  // 添加选中样式
+  selectedCells.value.forEach((cellId) => {
+    const match = cellId.match(/R(\d+)C(\d+)/);
+    if (match) {
+      const [, row, col] = match;
+      const cell = table.rows[Number(row)]?.querySelector(`td[c='${col}']`);
+      if (cell) {
+        cell.classList.add('selected-cell');
+      }
+    }
+  });
+}
+
+// 显示选中单元格信息
+function showSelectedCellsInfo() {
+  if (selectedCells.value.size > 0) {
+    const cells = [...selectedCells.value].map((cellKey) => {
+      const match = cellKey.match(/R(\d+)C(\d+)/);
+      if (!match) return cellKey;
+      const rowNum = Number.parseInt(match[1]!, 10);
+      const colNum = Number.parseInt(match[2]!, 10);
+
+      const rowSetting = allRows.value.find(
+        (item) => item.realRowNum === rowNum,
+      );
+      const colSetting = allCols.value.find(
+        (item) => item.realColNum === colNum,
+      );
+
+      const rowId = rowSetting?.rowId || rowNum;
+      const colId = colSetting?.colId || colNum;
+
+      return `${rowId}-${colId}`;
+    });
+
+    const msg =
+      cells.length === 1
+        ? `选中单元格: ${cells[0]}`
+        : `已选中 ${cells.length} 个单元格: ${cells.join(', ')}`;
+    message.info(msg);
+  }
+}
+
+// 处理单元格点击
+function handleCellClick(event: MouseEvent) {
+  const target = event.target as HTMLElement;
+  const cell =
+    target.tagName === 'TD'
+      ? (target as HTMLTableCellElement)
+      : (target.closest('td') as HTMLTableCellElement | null);
+
+  if (!cell) return;
+
+  const { row, col } = getCellPosition(cell);
+  const cellId = getCellId(row, col);
+
+  if (isMultiSelectPressed.value) {
+    // Command/Ctrl + 点击：切换选中状态
+    if (selectedCells.value.has(cellId)) {
+      selectedCells.value.delete(cellId);
+    } else {
+      selectedCells.value.add(cellId);
+    }
+  } else if (isShiftPressed.value && lastSelectedCell.value) {
+    // Shift + 点击：选择范围
+    const lastPos = lastSelectedCell.value;
+    const startRow = Math.min(lastPos.row, row);
+    const endRow = Math.max(lastPos.row, row);
+    const startCol = Math.min(lastPos.col, col);
+    const endCol = Math.max(lastPos.col, col);
+
+    // 清除当前选中
+    selectedCells.value.clear();
+
+    // 只选中范围内的有效单元格
+    for (let r = startRow; r <= endRow; r++) {
+      for (let c = startCol; c <= endCol; c++) {
+        if (isValidCell(r, c)) {
+          selectedCells.value.add(getCellId(r, c));
+        }
+      }
+    }
+  } else {
+    // 普通点击：清除其他选中，只选中当前
+    selectedCells.value.clear();
+    selectedCells.value.add(cellId);
+  }
+
+  lastSelectedCell.value = { row, col };
+  updateSelectedCellsStyle();
+  showSelectedCellsInfo();
+}
+
+// 处理报表内容点击事件
+function handleReportClick(event: MouseEvent) {
+  const target = event.target as HTMLElement;
+
+  // 如果点击的是输入框，显示其值
+  if (target.tagName === 'INPUT') {
+    const value = (target as HTMLInputElement).value;
+    if (value) {
+      message.info(value);
+    }
+    return;
+  }
+
+  // 否则按单元格点击处理
+  handleCellClick(event);
+}
+
 // 打开报表定义弹窗
 function openReportInfoModal() {
   reportInfoModalApi.setData({ reportId: reportId.value });
@@ -292,7 +518,6 @@ function openReportInfoModal() {
 // 打开口径设置弹窗
 function openCaliberSettings() {
   caliberSettingsModalApi.setData({
-    caliberId: selectedCaliberId.value,
     reportId: reportId.value,
     caliberList: caliberList.value,
   });
@@ -332,6 +557,15 @@ onMounted(() => {
   if (reportId.value) {
     loadReportInfo();
   }
+  // 添加键盘事件监听
+  window.addEventListener('keydown', handleKeyDown);
+  window.addEventListener('keyup', handleKeyUp);
+});
+
+onBeforeUnmount(() => {
+  // 移除键盘事件监听
+  window.removeEventListener('keydown', handleKeyDown);
+  window.removeEventListener('keyup', handleKeyUp);
 });
 </script>
 
@@ -439,7 +673,7 @@ onMounted(() => {
 
               <!-- 公式定义 -->
               <Tooltip title="公式定义">
-                <Button @click="message.info('公式定义功能开发中')">
+                <Button @click="openFormulaDialog">
                   <template #icon><EditOutlined /></template>
                   公式定义
                 </Button>
@@ -464,7 +698,7 @@ onMounted(() => {
 
               <!-- 发布 -->
               <Tooltip title="发布报表">
-                <Button type="primary" danger @click="handleRelease">
+                <Button type="primary" @click="handleRelease">
                   <template #icon><SendOutlined /></template>
                   发布
                 </Button>
@@ -481,6 +715,7 @@ onMounted(() => {
               class="report-html-container overflow-auto"
               style="min-height: 500px"
               v-html="reportHTML"
+              @click="handleReportClick"
             ></div>
             <div
               v-else
@@ -512,6 +747,12 @@ onMounted(() => {
     <RowColSettingsModalInstance
       @save-success="loadReport(selectedCaliberId)"
     />
+
+    <!-- 单元格设置弹窗 -->
+    <CellSettingsModalInstance @save-success="loadReport(selectedCaliberId)" />
+
+    <!-- 公式定义弹窗 -->
+    <FormulaModalInstance @save-success="loadReport(selectedCaliberId)" />
   </Page>
 </template>
 
@@ -551,5 +792,34 @@ onMounted(() => {
 
 .report-html-container :deep(.selected-cell) {
   background-color: #bae0ff !important;
+}
+</style>
+
+<style>
+/* 暗黑模式适配 - 非scoped样式，仅影响本组件内的报表 */
+html.dark .report-html-container td,
+html.dark .report-html-container th {
+  color: rgb(255 255 255 / 85%);
+  border-color: #424242;
+}
+
+html.dark .report-html-container th {
+  background-color: #1f1f1f;
+}
+
+html.dark .report-html-container td {
+  background-color: #141414;
+}
+
+html.dark .report-html-container input {
+  color: rgb(255 255 255 / 85%);
+}
+
+html.dark .report-html-container input:focus {
+  background-color: rgb(24 144 255 / 20%);
+}
+
+html.dark .report-html-container .selected-cell {
+  background-color: rgb(24 144 255 / 30%) !important;
 }
 </style>

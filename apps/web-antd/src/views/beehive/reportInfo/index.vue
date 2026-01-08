@@ -96,7 +96,11 @@ function handleMultiDelete() {
 }
 
 function handleDownloadExcel() {
-  commonDownloadExcel(exportReportInfo, '报文信息', tableApi.formApi.form.values);
+  commonDownloadExcel(
+    exportReportInfo,
+    '报文信息',
+    tableApi.formApi.form.values,
+  );
 }
 </script>
 

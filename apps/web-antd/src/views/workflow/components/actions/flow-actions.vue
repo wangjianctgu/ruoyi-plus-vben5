@@ -292,7 +292,7 @@ const showMultiActions = computed(() => {
       cn(
         'absolute bottom-0 left-0',
         'border-t-solid border-t-[1px]',
-        'bg-background w-full p-3',
+        'w-full bg-background p-3',
       )
     "
   >

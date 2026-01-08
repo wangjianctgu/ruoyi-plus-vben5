@@ -13,13 +13,13 @@ defineOptions({
 <template>
   <div class="w-full sm:mx-auto md:max-w-md">
     <div class="my-4 flex items-center justify-between">
-      <span class="border-input w-[35%] border-b dark:border-gray-600"></span>
-      <span class="text-muted-foreground text-center text-xs uppercase">
+      <span class="w-[35%] border-b border-input dark:border-gray-600"></span>
+      <span class="text-center text-xs uppercase text-muted-foreground">
         {{ $t('authentication.thirdPartyLogin') }}
       </span>
-      <span class="border-input w-[35%] border-b dark:border-gray-600"></span>
+      <span class="w-[35%] border-b border-input dark:border-gray-600"></span>
     </div>
-    <Row class="enter-x flex items-center justify-evenly">
+    <Row class="flex items-center justify-evenly enter-x">
       <!-- todo 这里在点击登录时要disabled -->
       <Col
         v-for="item in accountBindList"

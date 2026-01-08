@@ -40,7 +40,7 @@ export const querySchema: FormSchemaGetter = () => [
 ];
 
 export const columns: VxeGridProps['columns'] = [
-  { type: 'checkbox', width: 60, fixed: 'left',},
+  { type: 'checkbox', width: 60, fixed: 'left' },
   {
     field: 'userName',
     fixed: 'left',

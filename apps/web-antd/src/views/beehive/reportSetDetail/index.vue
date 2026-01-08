@@ -68,7 +68,9 @@ async function handleDelete(row: ReportSetDetail.DetailRecord) {
 
 function handleMultiDelete() {
   const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: ReportSetDetail.DetailRecord) => String(row.brsdId));
+  const ids = rows.map((row: ReportSetDetail.DetailRecord) =>
+    String(row.brsdId),
+  );
   const names = rows.map((row: ReportSetDetail.DetailRecord) => row.reportName);
   Modal.confirm({
     title: '提示',

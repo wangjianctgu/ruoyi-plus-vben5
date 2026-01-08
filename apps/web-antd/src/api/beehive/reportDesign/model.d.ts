@@ -184,8 +184,27 @@ export namespace ReportDesign {
     calcType: string;
     groupId?: number;
     content: string;
+    contentDesc?: string;
     orderNo?: number;
     remark?: string;
+    enabled?: string;
+    systemFlag?: string;
+  }
+
+  /**
+   * 公式操作类型
+   */
+  export interface OperationType {
+    /** 操作ID */
+    operId: string;
+    /** 操作名称 */
+    operName: string;
+    /** 操作类型 */
+    operType: string;
+    /** 最大分组 */
+    maxGroup: number;
+    /** 起始分组 */
+    startGroup: number;
   }
 
   /**
@@ -247,7 +266,9 @@ export namespace ReportDesign {
    */
   export interface ExpressModel {
     name: string;
+    type?: string;
     description?: string;
+    usage?: string;
     params?: string[];
     example?: string;
   }

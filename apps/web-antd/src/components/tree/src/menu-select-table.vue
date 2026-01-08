@@ -364,7 +364,7 @@ defineExpose({
           <template #message>
             <div>
               已选中
-              <span class="text-primary mx-1 font-semibold">
+              <span class="mx-1 font-semibold text-primary">
                 {{ checkedNum }}
               </span>
               个节点

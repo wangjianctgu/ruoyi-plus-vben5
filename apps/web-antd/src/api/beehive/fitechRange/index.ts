@@ -3,9 +3,9 @@ import type { FitechRange } from './model';
 import { requestClient } from '#/api/request';
 
 enum Api {
+  export = '/beehive/fitechRange/export',
   list = '/beehive/fitechRange/list',
   listAll = '/beehive/fitechRange/listAll',
-  export = '/beehive/fitechRange/export',
   root = '/beehive/fitechRange',
 }
 

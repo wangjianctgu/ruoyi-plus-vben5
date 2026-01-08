@@ -5,10 +5,10 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { FitechRange } from '#/api/beehive/fitechRange/model';
 import type { ReportSetConfig } from '#/api/beehive/reportSetConfig/model';
 
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 
 import { Page } from '@vben/common-ui';
-import { getPopupContainer, getVxePopupContainer } from '@vben/utils';
+import { getVxePopupContainer } from '@vben/utils';
 
 import {
   Button,
@@ -28,6 +28,7 @@ import {
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import { listAllFitechRange } from '#/api/beehive/fitechRange';
 import { listReportAll } from '#/api/beehive/reportDesign';
+import { listReportSet } from '#/api/beehive/reportSet';
 import {
   batchAddReportSetConfig,
   delReportSetConfig,
@@ -35,18 +36,12 @@ import {
   listAllReportSetConfig,
   listReportSetConfig,
 } from '#/api/beehive/reportSetConfig';
-import { listReportSet } from '#/api/beehive/reportSet';
 import { lpInstList } from '#/api/system/dept';
 import { getDictOptions } from '#/utils/dict';
 import { commonDownloadExcel } from '#/utils/file/download';
 import { renderDict } from '#/utils/render';
 
-import {
-  columns,
-  fitechRangeColumns,
-  querySchema,
-  reportColumns,
-} from './data';
+import { columns, querySchema } from './data';
 
 // 头部筛选
 const lpInstListOptions = ref<any[]>([]);
@@ -169,7 +164,9 @@ async function handleReportSetChange(value: string) {
         const row = data.rows[0];
         rsForm.value = {
           ...row,
-          reportFreqence: row.reportFreqence ? row.reportFreqence.split(',') : [],
+          reportFreqence: row.reportFreqence
+            ? row.reportFreqence.split(',')
+            : [],
         };
         // 加载左侧口径列表和报表列表
         loadLeftFrList();
@@ -206,21 +203,32 @@ function clearAllTabsData() {
 // ============ Tab 切换 ============
 function handleTabChange(id: number) {
   selectedTab.value = id;
-  if (id === 1) {
-    leftRpCurrentRow.value = null;
-    rightFrList.value = [];
-    rightFrSelectKeys.value = [];
-  } else if (id === 2) {
-    leftFrSelectRow.value = null;
-    rightRpList.value = [];
-    rightRpSelectKeys.value = [];
-  } else if (id === 3) {
-    leftFrSelectRow.value = null;
-    rightRpList.value = [];
-    rightRpSelectKeys.value = [];
-    leftRpCurrentRow.value = null;
-    rightFrList.value = [];
-    rightFrSelectKeys.value = [];
+  switch (id) {
+    case 1: {
+      leftRpCurrentRow.value = null;
+      rightFrList.value = [];
+      rightFrSelectKeys.value = [];
+
+      break;
+    }
+    case 2: {
+      leftFrSelectRow.value = null;
+      rightRpList.value = [];
+      rightRpSelectKeys.value = [];
+
+      break;
+    }
+    case 3: {
+      leftFrSelectRow.value = null;
+      rightRpList.value = [];
+      rightRpSelectKeys.value = [];
+      leftRpCurrentRow.value = null;
+      rightFrList.value = [];
+      rightFrSelectKeys.value = [];
+
+      break;
+    }
+    // No default
   }
 }
 
@@ -249,7 +257,10 @@ async function handleLeftFrRowClick(row: FitechRange.RangeRecord) {
 }
 
 async function loadRightRpList() {
-  if (!rsForm.value.reportFreqence || rsForm.value.reportFreqence.length === 0) {
+  if (
+    !rsForm.value.reportFreqence ||
+    rsForm.value.reportFreqence.length === 0
+  ) {
     message.error('频度不能为空，请增加频度');
     return;
   }
@@ -268,9 +279,11 @@ async function loadRightRpList() {
       instNo: leftFrSelectRow.value.instNo,
       fitechRangeName: leftFrSelectRow.value.fitechRangeName,
     });
-    const configReportNos = (configData || []).map((c: any) => c.reportNo);
+    const configReportNos = new Set(
+      (configData || []).map((c: any) => c.reportNo),
+    );
     rightRpSelectKeys.value = rightRpList.value
-      .filter((r: any) => configReportNos.includes(r.reportId))
+      .filter((r: any) => configReportNos.has(r.reportId))
       .map((r: any) => r.reportId);
   } catch (error) {
     console.error('获取报表列表失败', error);
@@ -309,7 +322,10 @@ async function saveTab1() {
 
 // ============ Tab2: 报表组选 ============
 async function loadLeftRpList() {
-  if (!rsForm.value.reportFreqence || rsForm.value.reportFreqence.length === 0) {
+  if (
+    !rsForm.value.reportFreqence ||
+    rsForm.value.reportFreqence.length === 0
+  ) {
     message.error('频度不能为空，请增加频度');
     return;
   }
@@ -348,12 +364,14 @@ async function loadRightFrList() {
       reportSetNo: rsForm.value.reportSetNo,
       reportNo: leftRpCurrentRow.value?.reportId,
     });
-    const configKeys = (configData || []).map(
-      (c: any) => `${c.legalInstNo}_${c.instNo}_${c.fitechRangeName}`,
+    const configKeys = new Set(
+      (configData || []).map(
+        (c: any) => `${c.legalInstNo}_${c.instNo}_${c.fitechRangeName}`,
+      ),
     );
     rightFrSelectKeys.value = rightFrList.value
       .filter((r) =>
-        configKeys.includes(`${r.legalInstNo}_${r.instNo}_${r.fitechRangeName}`),
+        configKeys.has(`${r.legalInstNo}_${r.instNo}_${r.fitechRangeName}`),
       )
       .map((r) => `${r.legalInstNo}_${r.instNo}_${r.fitechRangeName}`);
   } catch (error) {
@@ -404,7 +422,9 @@ async function handleDelete(row: ReportSetConfig.ConfigRecord) {
 
 function handleMultiDelete() {
   const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: ReportSetConfig.ConfigRecord) => String(row.brscId));
+  const ids = rows.map((row: ReportSetConfig.ConfigRecord) =>
+    String(row.brscId),
+  );
   Modal.confirm({
     title: '提示',
     okType: 'danger',
@@ -497,7 +517,9 @@ watch(
         </Descriptions.Item>
         <Descriptions.Item label="统计口径名称">
           <component
-            :is="renderDict(rsForm.fitechRangeName, 'beehive_fitech_range_name')"
+            :is="
+              renderDict(rsForm.fitechRangeName, 'beehive_fitech_range_name')
+            "
           />
         </Descriptions.Item>
         <Descriptions.Item label="增加频度">
@@ -568,8 +590,9 @@ watch(
             "
             :loading="leftFrLoading"
             :pagination="false"
-            :row-key="(record: any) =>
-              `${record.legalInstNo}_${record.instNo}_${record.fitechRangeName}`
+            :row-key="
+              (record: any) =>
+                `${record.legalInstNo}_${record.instNo}_${record.fitechRangeName}`
             "
             :row-class-name="
               (record: any) =>
@@ -669,7 +692,8 @@ watch(
             :row-key="(record: any) => record.reportId"
             :row-class-name="
               (record: any) =>
-                leftRpCurrentRow && record.reportId === leftRpCurrentRow.reportId
+                leftRpCurrentRow &&
+                record.reportId === leftRpCurrentRow.reportId
                   ? 'ant-table-row-selected'
                   : ''
             "
@@ -716,8 +740,9 @@ watch(
             "
             :loading="rightFrLoading"
             :pagination="false"
-            :row-key="(record: any) =>
-              `${record.legalInstNo}_${record.instNo}_${record.fitechRangeName}`
+            :row-key="
+              (record: any) =>
+                `${record.legalInstNo}_${record.instNo}_${record.fitechRangeName}`
             "
             :row-selection="{
               selectedRowKeys: rightFrSelectKeys,
