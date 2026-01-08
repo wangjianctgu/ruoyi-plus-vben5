@@ -41,6 +41,7 @@ import {
   reportRelease,
   uploadQuick,
 } from '#/api/beehive/reportDesign';
+import { ReportDisplay } from '#/components/beehive';
 import { getDictOptions } from '#/utils/dict';
 
 import CaliberSettingsModal from './modals/caliber-settings-modal.vue';
@@ -77,7 +78,7 @@ const isShiftPressed = ref(false);
 const frequencyOptions = getDictOptions('beehive_report_freqence');
 const frequencyMap = computed(() => {
   const map: Record<string, string> = {};
-  frequencyOptions.forEach((opt) => {
+  frequencyOptions.forEach((opt: any) => {
     map[opt.value as string] = opt.label;
   });
   return map;
@@ -329,8 +330,12 @@ function openFormulaDialog() {
   const rowNum = Number.parseInt(match[1]!, 10);
   const colNum = Number.parseInt(match[2]!, 10);
 
-  const rowSetting = allRows.value.find((item) => item.realRowNum === rowNum);
-  const colSetting = allCols.value.find((item) => item.realColNum === colNum);
+  const rowSetting = allRows.value.find(
+    (item: ReportDesign.RowData) => item.realRowNum === rowNum,
+  );
+  const colSetting = allCols.value.find(
+    (item: ReportDesign.ColData) => item.realColNum === colNum,
+  );
 
   if (!rowSetting || !colSetting) {
     message.error('无法获取单元格行列信息');
@@ -364,18 +369,6 @@ function handleKeyUp(e: KeyboardEvent) {
   }
 }
 
-// 获取单元格位置信息
-function getCellPosition(cell: HTMLTableCellElement): {
-  col: number;
-  row: number;
-} {
-  const rowElement = cell.parentNode as HTMLTableRowElement | null;
-  const row = rowElement?.rowIndex ?? 0;
-  const colAttr = cell.getAttribute('c');
-  const col = colAttr ? Number.parseInt(colAttr, 10) : 0;
-  return { row, col };
-}
-
 // 获取单元格唯一标识
 function getCellId(row: number, col: number): string {
   return `R${row}C${col}`;
@@ -383,14 +376,19 @@ function getCellId(row: number, col: number): string {
 
 // 检查是否是有效的单元格（在已定义的行列中）
 function isValidCell(row: number, col: number): boolean {
-  const validRow = allRows.value.some((item) => item.realRowNum === row);
-  const validCol = allCols.value.some((item) => item.realColNum === col);
+  const validRow = allRows.value.some(
+    (item: ReportDesign.RowData) => item.realRowNum === row,
+  );
+  const validCol = allCols.value.some(
+    (item: ReportDesign.ColData) => item.realColNum === col,
+  );
   return validRow && validCol;
 }
 
 // 更新选中单元格样式
 function updateSelectedCellsStyle() {
-  const reportContainer = document.querySelector('.report-html-container');
+  // 查找 ReportDisplay 组件内的容器
+  const reportContainer = document.querySelector('.report-display-container');
   const table = reportContainer?.querySelector('table');
   if (!table) return;
 
@@ -400,7 +398,7 @@ function updateSelectedCellsStyle() {
   });
 
   // 添加选中样式
-  selectedCells.value.forEach((cellId) => {
+  selectedCells.value.forEach((cellId: string) => {
     const match = cellId.match(/R(\d+)C(\d+)/);
     if (match) {
       const [, row, col] = match;
@@ -422,10 +420,10 @@ function showSelectedCellsInfo() {
       const colNum = Number.parseInt(match[2]!, 10);
 
       const rowSetting = allRows.value.find(
-        (item) => item.realRowNum === rowNum,
+        (item: ReportDesign.RowData) => item.realRowNum === rowNum,
       );
       const colSetting = allCols.value.find(
-        (item) => item.realColNum === colNum,
+        (item: ReportDesign.ColData) => item.realColNum === colNum,
       );
 
       const rowId = rowSetting?.rowId || rowNum;
@@ -442,17 +440,26 @@ function showSelectedCellsInfo() {
   }
 }
 
-// 处理单元格点击
-function handleCellClick(event: MouseEvent) {
+// 处理 ReportDisplay 组件的容器点击事件（处理输入框点击）
+function onContainerClick(event: MouseEvent) {
   const target = event.target as HTMLElement;
-  const cell =
-    target.tagName === 'TD'
-      ? (target as HTMLTableCellElement)
-      : (target.closest('td') as HTMLTableCellElement | null);
 
-  if (!cell) return;
+  // 如果点击的是输入框，显示其值
+  if (target.tagName === 'INPUT') {
+    const value = (target as HTMLInputElement).value;
+    if (value) {
+      message.info(value);
+    }
+  }
+}
 
-  const { row, col } = getCellPosition(cell);
+// 处理 ReportDisplay 组件的单元格点击事件
+function onCellClick(data: {
+  cell: HTMLTableCellElement;
+  col: number;
+  row: number;
+}) {
+  const { row, col } = data;
   const cellId = getCellId(row, col);
 
   if (isMultiSelectPressed.value) {
@@ -490,23 +497,6 @@ function handleCellClick(event: MouseEvent) {
   lastSelectedCell.value = { row, col };
   updateSelectedCellsStyle();
   showSelectedCellsInfo();
-}
-
-// 处理报表内容点击事件
-function handleReportClick(event: MouseEvent) {
-  const target = event.target as HTMLElement;
-
-  // 如果点击的是输入框，显示其值
-  if (target.tagName === 'INPUT') {
-    const value = (target as HTMLInputElement).value;
-    if (value) {
-      message.info(value);
-    }
-    return;
-  }
-
-  // 否则按单元格点击处理
-  handleCellClick(event);
 }
 
 // 打开报表定义弹窗
@@ -594,7 +584,11 @@ onBeforeUnmount(() => {
                 style="width: 280px"
                 placeholder="请选择口径"
                 :options="
-                  caliberList.map((c) => ({
+                  caliberList.map((c: ReportDesign.Caliber) => ({
+                    value: c.caliberId,
+                    label: formatCaliberLabel(c),
+                  }))
+                "
                     value: c.caliberId,
                     label: formatCaliberLabel(c),
                   }))
@@ -624,8 +618,8 @@ onBeforeUnmount(() => {
                   <DownOutlined />
                 </Button>
                 <template #overlay>
-                  <Menu
-                    @click="({ key }) => handleImportCommand(key as string)"
+                   <Menu
+                    @click="({ key }: { key: string }) => handleImportCommand(key)"
                   >
                     <MenuItem key="template">模板导入</MenuItem>
                     <MenuItem key="style">样式导入</MenuItem>
@@ -644,7 +638,7 @@ onBeforeUnmount(() => {
                 </Button>
                 <template #overlay>
                   <Menu
-                    @click="({ key }) => handleExportCommand(key as string)"
+                    @click="({ key }: { key: string }) => handleExportCommand(key)"
                   >
                     <MenuItem key="template">模板导出</MenuItem>
                     <MenuItem key="style">样式导出</MenuItem>
@@ -662,7 +656,9 @@ onBeforeUnmount(() => {
                   <DownOutlined />
                 </Button>
                 <template #overlay>
-                  <Menu @click="({ key }) => handleStyleCommand(key as string)">
+                  <Menu
+                    @click="({ key }: { key: string }) => handleStyleCommand(key)"
+                  >
                     <MenuItem key="row">行设置</MenuItem>
                     <MenuItem key="col">列设置</MenuItem>
                     <MenuItem key="cell">单元格设置</MenuItem>
@@ -687,7 +683,9 @@ onBeforeUnmount(() => {
                   <DownOutlined />
                 </Button>
                 <template #overlay>
-                  <Menu @click="({ key }) => handleRenderType(key as string)">
+                  <Menu
+                    @click="({ key }: { key: string }) => handleRenderType(key)"
+                  >
                     <MenuItem key="template">模板视图</MenuItem>
                     <MenuItem key="viewFormula">公式视图</MenuItem>
                     <MenuItem key="getCellStyle">样式视图</MenuItem>
@@ -709,22 +707,43 @@ onBeforeUnmount(() => {
 
         <!-- 报表内容 -->
         <Card class="report-content">
-          <Spin :spinning="loading" tip="加载中...">
-            <div
-              v-if="reportHTML"
-              class="report-html-container overflow-auto"
-              style="min-height: 500px"
-              v-html="reportHTML"
-              @click="handleReportClick"
-            ></div>
-            <div
-              v-else
-              class="flex items-center justify-center"
-              style="min-height: 500px"
-            >
-              <span class="text-gray-400">暂无报表数据</span>
-            </div>
-          </Spin>
+          <ReportDisplay
+            :report-html="reportHTML"
+            :loading="loading"
+            loading-text="加载中..."
+            :show-toolbar="true"
+            :enable-zoom="true"
+            @container-click="onContainerClick"
+            @cell-click="onCellClick"
+          >
+            <template #toolbar-left>
+              <Tooltip title="单元格设置">
+                <Button
+                  size="small"
+                  :disabled="selectedCells.size === 0"
+                  @click="openCellSettings"
+                >
+                  <template #icon><EditOutlined /></template>
+                </Button>
+              </Tooltip>
+              <Tooltip title="公式定义">
+                <Button
+                  size="small"
+                  :disabled="selectedCells.size !== 1"
+                  @click="openFormulaDialog"
+                >
+                  <template #icon><HighlightOutlined /></template>
+                </Button>
+              </Tooltip>
+            </template>
+          </ReportDisplay>
+          <div
+            v-if="!reportHTML && !loading"
+            class="flex items-center justify-center"
+            style="min-height: 500px"
+          >
+            <span class="text-gray-400">暂无报表数据</span>
+          </div>
         </Card>
 
         <!-- 底部操作栏 -->
@@ -761,65 +780,9 @@ onBeforeUnmount(() => {
   padding: 16px;
 }
 
-.report-html-container :deep(table) {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.report-html-container :deep(td),
-.report-html-container :deep(th) {
-  padding: 4px 8px;
-  text-align: center;
-  border: 1px solid #d9d9d9;
-}
-
-.report-html-container :deep(th) {
-  font-weight: 500;
-  background-color: #fafafa;
-}
-
-.report-html-container :deep(input) {
-  width: 100%;
-  text-align: right;
-  outline: none;
-  background: transparent;
-  border: none;
-}
-
-.report-html-container :deep(input:focus) {
-  background-color: #e6f4ff;
-}
-
-.report-html-container :deep(.selected-cell) {
-  background-color: #bae0ff !important;
-}
+/* 报表容器样式现在由 ReportDisplay 组件处理 */
 </style>
 
 <style>
-/* 暗黑模式适配 - 非scoped样式，仅影响本组件内的报表 */
-html.dark .report-html-container td,
-html.dark .report-html-container th {
-  color: rgb(255 255 255 / 85%);
-  border-color: #424242;
-}
-
-html.dark .report-html-container th {
-  background-color: #1f1f1f;
-}
-
-html.dark .report-html-container td {
-  background-color: #141414;
-}
-
-html.dark .report-html-container input {
-  color: rgb(255 255 255 / 85%);
-}
-
-html.dark .report-html-container input:focus {
-  background-color: rgb(24 144 255 / 20%);
-}
-
-html.dark .report-html-container .selected-cell {
-  background-color: rgb(24 144 255 / 30%) !important;
-}
+/* 暗黑模式适配现在由 ReportDisplay 组件处理 */
 </style>
