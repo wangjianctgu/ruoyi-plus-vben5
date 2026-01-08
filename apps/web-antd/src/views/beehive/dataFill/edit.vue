@@ -12,11 +12,9 @@ import {
   DownOutlined,
   FileExcelOutlined,
   FileTextOutlined,
-  HistoryOutlined,
   InfoCircleOutlined,
   RollbackOutlined,
   SaveOutlined,
-  SearchOutlined,
   SendOutlined,
   SyncOutlined,
   UploadOutlined,
@@ -31,6 +29,7 @@ import {
   Menu,
   message,
   Modal,
+  notification,
   Result,
   Select,
   Tag,
@@ -39,6 +38,12 @@ import {
 import {
   calcReportData,
   export3Report,
+  getCellFillInstructionCellExpandedData,
+  getCellFillInstructionClickableCells,
+  getDataModHistoryCellExpandedData,
+  getDataModHistoryClickableCells,
+  getFormulaCellExpandedData,
+  getFormulaClickableCells,
   getReportFill,
   listReportsByTaskInstance,
   normalSubmit,
@@ -54,6 +59,8 @@ import BankTreeSelect from './components/BankTreeSelect.vue';
 import BatchSubmitResult from './components/BatchSubmitResult.vue';
 import DataModHistoryDrawer from './components/DataModHistoryDrawer.vue';
 import DataTraceDrawer from './components/DataTraceDrawer.vue';
+import ExtendedDropdown from './components/ExtendedDropdown.vue';
+import FillInstructionSidebar from './components/FillInstructionSidebar.vue';
 import FormulaTraceDrawer from './components/FormulaTraceDrawer.vue';
 import ImportDialog from './components/ImportDialog.vue';
 
@@ -105,14 +112,51 @@ const historyDrawerVisible = ref(false);
 const formulaDrawerVisible = ref(false);
 const batchResultVisible = ref(false);
 
-// Expansion modes & data (Placeholders for now, logic to be fully expanded if needed)
-const currentMode = ref<'formula' | 'history' | 'none'>('none');
-const expansionLoading = ref(false);
-const clickableCells = ref<string[]>([]);
-const currentCellInfo = ref<any>({});
-const traceParams = ref<any>({});
-const historyData = ref<any>({});
-const formulaTreeData = ref<any[]>([]);
+// Trace & Extended Features State
+const formulaTrace = ref({
+  active: false,
+  clickableCells: {} as Record<string, any>,
+  highlighted: [] as HTMLElement[],
+  loading: false,
+  treeData: [] as any[],
+  currentCell: { rowId: '', colId: '' },
+});
+
+const dataModHistory = ref({
+  active: false,
+  clickableCells: {} as Record<string, any>,
+  highlighted: [] as HTMLElement[],
+  loading: false,
+  historyData: {},
+  currentCell: { rowId: '', colId: '', rowName: '', colName: '', colValue: '' },
+});
+
+const cellFillInstruction = ref({
+  active: false,
+  clickableCells: {} as Record<string, any>,
+  highlighted: [] as HTMLElement[],
+  loading: false,
+  hoveredCell: null as any,
+  sidebarVisible: false,
+  tooltipContent: '',
+  currentCellInfo: null as any,
+});
+
+const extendedPermissions = ref({
+  auditQuery: true,
+  calcTrace: true,
+  instructions: true,
+  indicatorRelations: true,
+  dataAnalysis: true,
+  dependentReports: true,
+  detailTrace: true,
+  downloadOrgStatus: true,
+  externalLink: true,
+  historyChanges: true,
+  manualChangeHistory: true,
+  summaryTrace: true,
+});
+
 const batchResultData = ref<any>({});
 
 async function loadReport() {
@@ -207,7 +251,6 @@ function collectChangedData(): boolean {
   const container = getContainer();
   if (!container) return false;
   const inputs = container.querySelectorAll('input[type="text"]');
-  let modifiedCount = 0;
 
   inputs.forEach((input: any) => {
     const rowId = input.closest('tr')?.id;
@@ -231,7 +274,6 @@ function collectChangedData(): boolean {
 
     if (id && (currentValue !== originalValue || currentValue !== '0')) {
       changedData.value[id] = currentValue;
-      modifiedCount++;
     }
   });
 
@@ -265,6 +307,25 @@ function handleReportInitialized(container: HTMLElement) {
   reportContainer.value = container;
   setTimeout(() => {
     saveOriginalValues();
+
+    // Re-apply highlights if modes are active
+    if (formulaTrace.value.active) {
+      fetchFormulaClickableCells();
+    } else {
+      clearFormulaHighlights();
+    }
+
+    if (dataModHistory.value.active) {
+      fetchDataModHistoryClickableCells();
+    } else {
+      clearDataModHistoryHighlights();
+    }
+
+    if (cellFillInstruction.value.active) {
+      fetchCellFillInstructionClickableCells();
+    } else {
+      clearCellFillInstructionHighlights();
+    }
   }, 500);
 }
 
@@ -501,6 +562,530 @@ function handleReportChange(val: string) {
   loadReport();
 }
 
+// Helper to get column number from letter (A->4, B->5 etc. based on old logic)
+function getColumnNumber(colId: string) {
+  const colMap: Record<string, string> = {
+    A: '4',
+    B: '5',
+    C: '6',
+    D: '7',
+    E: '8',
+    F: '9',
+  };
+  return colMap[colId] || colId;
+}
+
+// Formula Trace Logic
+function enterFormulaTraceMode() {
+  if (dataModHistory.value.active) exitDataModHistoryMode();
+  if (cellFillInstruction.value.active) exitCellFillInstructionMode();
+
+  formulaTrace.value.active = true;
+  notification.success({
+    message: '公式追溯已启用',
+    description: '点击高亮的单元格查看公式计算详情',
+    duration: 3,
+  });
+  fetchFormulaClickableCells();
+}
+
+function exitFormulaTraceMode() {
+  formulaTrace.value.active = false;
+  clearFormulaHighlights();
+  formulaDrawerVisible.value = false;
+  notification.info({
+    message: '公式追溯已关闭',
+    description: '公式追溯模式已退出',
+    duration: 2,
+  });
+}
+
+function clearFormulaHighlights() {
+  formulaTrace.value.highlighted.forEach((cell: HTMLElement) => {
+    try {
+      cell.classList.remove('cell-formula-clickable', 'cell-b_orange');
+      cell.style.backgroundColor = '';
+      cell.style.border = '';
+      cell.style.cursor = '';
+      cell.title = '';
+      // Remove event listener if stored (needs proper handling or re-render)
+      // Since we can't easily remove anonymous listeners attached via addEventListener without reference,
+      // we rely on the fact that we might clone or refresh the report, OR we should store the handler.
+      // For now, simpler approach: rely on `loadReport` refresh to clear complex bindings if switching often,
+      // but for toggle, we just remove styles. The click handler will check `active` state or we store it.
+      // In Vue setup, storing the handler on the element is one way (like old code).
+      // @ts-ignore
+      if (cell.__formula_click_handler__) {
+        // @ts-ignore
+        cell.removeEventListener('click', cell.__formula_click_handler__);
+        // @ts-ignore
+        delete cell.__formula_click_handler__;
+      }
+    } catch {}
+  });
+  formulaTrace.value.highlighted = [];
+}
+
+async function fetchFormulaClickableCells() {
+  try {
+    const data = await getFormulaClickableCells({
+      bankId: bankId.value || '',
+      reportId: reportId.value || '',
+      dataDate: dataDate.value || '',
+    });
+
+    if (data) {
+      formulaTrace.value.clickableCells = data;
+      highlightFormulaCells();
+    } else {
+      message.warning('暂无公式追溯数据');
+    }
+  } catch (error: any) {
+    message.error(error.message || '获取可追溯单元格失败');
+  }
+}
+
+function findCell(
+  container: HTMLElement,
+  key: string,
+  info: any,
+): HTMLElement | null {
+  if (!container || !key) return null;
+
+  const parts = key.split('#');
+  if (parts.length < 2) return null;
+  const rowId = parts[0];
+  const colId = parts[parts.length - 1] || '';
+
+  // 1. Try finding input by cid
+  const inputSelector = `tr[id="${rowId}"] input[cid="${colId}"]`;
+  const input = container.querySelector(inputSelector);
+  if (input) return input.closest('td') as HTMLElement;
+
+  // 2. Try finding cell using table realRowNum/realColNum if available
+  if (info && info.row && info.col) {
+    const realRow = info.row.realRowNum;
+    const realCol = info.col.realColNum;
+    if (typeof realRow === 'number' && typeof realCol === 'number') {
+      const table = container.querySelector('table');
+      if (table) {
+        const row = table.rows[realRow];
+        if (row) {
+          const cell = row.cells[realCol];
+          if (cell) return cell as HTMLElement;
+        }
+      }
+    }
+  }
+
+  // 3. Fallback: Try finding td by c attribute
+  let cell = container.querySelector(
+    `tr[id="${rowId}"] td[c="${colId}"]`,
+  ) as HTMLElement;
+  if (cell) return cell;
+
+  // 4. Fallback: Helper map
+  const colNumber = getColumnNumber(colId);
+  if (colNumber && colNumber !== colId) {
+    cell = container.querySelector(
+      `tr[id="${rowId}"] td[c="${colNumber}"]`,
+    ) as HTMLElement;
+    if (cell) return cell;
+  }
+
+  return null;
+}
+
+function highlightFormulaCells() {
+  clearFormulaHighlights();
+  const container = getContainer();
+  if (!container) return;
+
+  Object.keys(formulaTrace.value.clickableCells || {}).forEach((key) => {
+    const info = formulaTrace.value.clickableCells[key] || {};
+    const parts = key.split('#');
+    const rowId = parts[0];
+    const colId = parts[parts.length - 1];
+
+    const cell = findCell(container, key, info);
+
+    if (cell) {
+      cell.classList.remove(
+        'cell-red',
+        'cell-yellow',
+        'cell-green',
+        'cell-blue',
+        'cell-warning',
+      );
+      cell.classList.add('cell-formula-clickable', 'cell-b_orange');
+      // Style
+      Object.assign(cell.style, {
+        backgroundColor: 'rgba(255, 159, 67, 0.25)',
+        border: '2px solid #ff9f43',
+        position: 'relative',
+        cursor: 'pointer',
+      });
+      cell.title = '公式追溯';
+
+      const handler = (evt: Event) => {
+        evt.preventDefault();
+        evt.stopPropagation();
+        onFormulaCellClick(rowId, colId);
+      };
+      // @ts-ignore
+      cell.__formula_click_handler__ = handler;
+      cell.addEventListener('click', handler);
+      formulaTrace.value.highlighted.push(cell);
+    }
+  });
+}
+
+async function onFormulaCellClick(rowId: string, colId: string) {
+  formulaTrace.value.currentCell = { rowId, colId };
+  formulaDrawerVisible.value = true;
+  formulaTrace.value.loading = true;
+  try {
+    const data = await getFormulaCellExpandedData({
+      dataDate: dataDate.value || '',
+      rowId,
+      colId,
+      reportId: reportId.value || '',
+      bankId: bankId.value || '',
+    });
+    if (data) {
+      formulaTrace.value.treeData = Array.isArray(data) ? data : [];
+    } else {
+      formulaTrace.value.treeData = [];
+      message.warning('暂无数据');
+    }
+  } catch (error: any) {
+    formulaTrace.value.treeData = [];
+    message.error(error.message || '加载追溯数据失败');
+  } finally {
+    formulaTrace.value.loading = false;
+  }
+}
+
+// Data Mod History Logic
+function enterDataModHistoryMode() {
+  if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (cellFillInstruction.value.active) exitCellFillInstructionMode();
+
+  dataModHistory.value.active = true;
+  notification.success({
+    message: '修改历史已启用',
+    description: '点击高亮的单元格查看数据修改历史',
+    duration: 3,
+  });
+  fetchDataModHistoryClickableCells();
+}
+
+function exitDataModHistoryMode() {
+  dataModHistory.value.active = false;
+  clearDataModHistoryHighlights();
+  historyDrawerVisible.value = false;
+}
+
+function clearDataModHistoryHighlights() {
+  if (!dataModHistory.value.highlighted) return;
+  dataModHistory.value.highlighted.forEach((cell: HTMLElement) => {
+    try {
+      cell.classList.remove('cell-data-mod-history-clickable', 'cell-b_orange');
+      cell.style.backgroundColor = '';
+      cell.style.border = '';
+      cell.style.cursor = '';
+      cell.title = '';
+      // @ts-ignore
+      if (cell.__data_mod_history_click_handler__) {
+        // @ts-ignore
+        cell.removeEventListener(
+          'click',
+          // @ts-ignore
+          cell.__data_mod_history_click_handler__,
+        );
+        // @ts-ignore
+        delete cell.__data_mod_history_click_handler__;
+      }
+    } catch {}
+  });
+  dataModHistory.value.highlighted = [];
+}
+
+async function fetchDataModHistoryClickableCells() {
+  try {
+    const data = await getDataModHistoryClickableCells({
+      bankId: bankId.value,
+      reportId: reportId.value,
+      dataDate: dataDate.value,
+    });
+    if (data) {
+      dataModHistory.value.clickableCells = data;
+      highlightDataModHistoryCells();
+    } else {
+      message.warning('暂无修改历史数据');
+    }
+  } catch (error: any) {
+    message.error(error.message || '获取可追溯单元格失败');
+  }
+}
+
+function highlightDataModHistoryCells() {
+  clearDataModHistoryHighlights();
+  const container = getContainer();
+  if (!container) return;
+
+  Object.keys(dataModHistory.value.clickableCells || {}).forEach((key) => {
+    const info = dataModHistory.value.clickableCells[key] || {};
+    const parts = key.split('#');
+    const rId = parts[0];
+    const cId = parts.length > 1 ? parts[parts.length - 1] : '';
+
+    const cell = findCell(container, key, info);
+
+    if (cell) {
+      cell.classList.remove(
+        'cell-red',
+        'cell-yellow',
+        'cell-green',
+        'cell-blue',
+        'cell-warning',
+      );
+      cell.classList.add('cell-data-mod-history-clickable', 'cell-b_orange');
+      Object.assign(cell.style, {
+        backgroundColor: 'rgba(255, 159, 67, 0.25)',
+        border: '2px solid #ff9f43',
+        position: 'relative',
+        cursor: 'pointer',
+      });
+      cell.title = '数据修改历史';
+
+      const handler = (evt: Event) => {
+        evt.preventDefault();
+        evt.stopPropagation();
+        onDataModHistoryCellClick(rId, cId, info);
+      };
+      // @ts-ignore
+      cell.__data_mod_history_click_handler__ = handler;
+      cell.addEventListener('click', handler);
+      dataModHistory.value.highlighted.push(cell);
+    }
+  });
+}
+
+async function onDataModHistoryCellClick(
+  rowId: string,
+  colId: string,
+  cellInfo: any,
+) {
+  dataModHistory.value.currentCell = {
+    rowId,
+    colId,
+    rowName: cellInfo.row?.rowName || rowId,
+    colName: cellInfo.col?.colName || colId,
+    colValue: cellInfo.value || '0',
+  };
+  historyDrawerVisible.value = true;
+  dataModHistory.value.loading = true;
+
+  try {
+    const data = await getDataModHistoryCellExpandedData({
+      dataDate: dataDate.value || '',
+      rowId,
+      colId,
+      reportId: reportId.value || '',
+      bankId: bankId.value || '',
+      start: '1',
+      limit: '100',
+    });
+
+    if (data) {
+      dataModHistory.value.historyData = data;
+    } else {
+      dataModHistory.value.historyData = {};
+      message.warning(data.msg || '暂无数据');
+    }
+  } catch (error: any) {
+    dataModHistory.value.historyData = {};
+    message.error(error.message || '加载历史数据失败');
+  } finally {
+    dataModHistory.value.loading = false;
+  }
+}
+
+// Fill Instructions Logic
+function enterCellFillInstructionMode() {
+  if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (dataModHistory.value.active) exitDataModHistoryMode();
+
+  cellFillInstruction.value.active = true;
+  cellFillInstruction.value.sidebarVisible = true;
+  notification.success({
+    message: '填报说明已启用',
+    description: '点击高亮的单元格查看填报说明',
+    duration: 3,
+  });
+  fetchCellFillInstructionClickableCells();
+}
+
+function exitCellFillInstructionMode() {
+  cellFillInstruction.value.active = false;
+  cellFillInstruction.value.sidebarVisible = false;
+  clearCellFillInstructionHighlights();
+  cellFillInstruction.value.currentCellInfo = null;
+  cellFillInstruction.value.tooltipContent = '';
+  notification.info({
+    message: '填报说明已关闭',
+    description: '填报说明模式已退出',
+  });
+}
+
+function clearCellFillInstructionHighlights() {
+  if (!cellFillInstruction.value.highlighted) return;
+  cellFillInstruction.value.highlighted.forEach((cell: HTMLElement) => {
+    try {
+      cell.classList.remove('cell-fill-instruction-clickable', 'cell-b_orange');
+      cell.style.backgroundColor = '';
+      cell.style.border = '';
+      cell.style.cursor = '';
+      cell.title = '';
+      // @ts-ignore
+      if (cell.__fill_instruction_click_handler__) {
+        // @ts-ignore
+        cell.removeEventListener(
+          'click',
+          // @ts-ignore
+          cell.__fill_instruction_click_handler__,
+        );
+        // @ts-ignore
+        delete cell.__fill_instruction_click_handler__;
+      }
+    } catch {}
+  });
+  cellFillInstruction.value.highlighted = [];
+}
+
+async function fetchCellFillInstructionClickableCells() {
+  try {
+    const data = await getCellFillInstructionClickableCells({
+      bankId: bankId.value,
+      reportId: reportId.value,
+      dataDate: dataDate.value,
+    });
+    if (data) {
+      cellFillInstruction.value.clickableCells = data;
+      highlightCellFillInstructionCells();
+    } else {
+      message.warning('暂无填报说明数据');
+    }
+  } catch (error: any) {
+    message.error(error.message || '获取可追溯单元格失败');
+  }
+}
+
+function highlightCellFillInstructionCells() {
+  clearCellFillInstructionHighlights();
+  const container = getContainer();
+  if (!container) return;
+
+  Object.keys(cellFillInstruction.value.clickableCells || {}).forEach((key) => {
+    const info = cellFillInstruction.value.clickableCells[key] || {};
+    const parts = key.split('#');
+    const rowId = parts[0];
+    const colId = parts[parts.length - 1];
+
+    const cell = findCell(container, key, info);
+
+    if (cell) {
+      cell.classList.remove(
+        'cell-red',
+        'cell-yellow',
+        'cell-green',
+        'cell-blue',
+        'cell-warning',
+      );
+      cell.classList.add('cell-fill-instruction-clickable', 'cell-b_orange');
+      Object.assign(cell.style, {
+        backgroundColor: 'rgba(255, 159, 67, 0.25)',
+        border: '2px solid #ff9f43',
+        position: 'relative',
+        cursor: 'help',
+      });
+      cell.title = '填报说明';
+
+      const handler = (evt: Event) => {
+        evt.preventDefault();
+        evt.stopPropagation();
+        onCellFillInstructionClick(rowId, colId, info);
+      };
+      // @ts-ignore
+      cell.__fill_instruction_click_handler__ = handler;
+      cell.addEventListener('click', handler);
+      cellFillInstruction.value.highlighted.push(cell);
+    }
+  });
+}
+
+async function onCellFillInstructionClick(
+  rowId: string,
+  colId: string,
+  cellInfo: any,
+) {
+  cellFillInstruction.value.sidebarVisible = true;
+  cellFillInstruction.value.loading = true;
+  cellFillInstruction.value.currentCellInfo = {
+    rowId,
+    colId,
+    rowName: cellInfo.row?.rowName || rowId,
+    colName: cellInfo.col?.colName || colId,
+    value: cellInfo.value || '0',
+  };
+
+  try {
+    const data = await getCellFillInstructionCellExpandedData({
+      dataDate: dataDate.value || '',
+      rowId,
+      colId,
+      reportId: reportId.value || '',
+      bankId: bankId.value || '',
+    });
+
+    cellFillInstruction.value.tooltipContent = data
+      ? data.jgtbsm || '暂无填报说明'
+      : '暂无填报说明';
+  } catch {
+    cellFillInstruction.value.tooltipContent = '加载填报说明失败';
+  } finally {
+    cellFillInstruction.value.loading = false;
+  }
+}
+
+// Handle Operations form ExtendedDropdown
+function handleExtendedOperation(command: string) {
+  switch (command) {
+    case 'dataModHistory': {
+      dataModHistory.value.active
+        ? exitDataModHistoryMode()
+        : enterDataModHistoryMode();
+      break;
+    }
+    case 'formulaTrace': {
+      formulaTrace.value.active
+        ? exitFormulaTraceMode()
+        : enterFormulaTraceMode();
+      break;
+    }
+    case 'instructions': {
+      cellFillInstruction.value.active
+        ? exitCellFillInstructionMode()
+        : enterCellFillInstructionMode();
+      break;
+    }
+    default: {
+      message.info('功能开发中');
+    }
+  }
+}
+
 function handleOperation(key: string) {
   switch (key) {
     case 'adjustReason': {
@@ -514,9 +1099,8 @@ function handleOperation(key: string) {
       break;
     }
     case 'history': {
-      currentMode.value = 'history';
-      historyDrawerVisible.value = true;
-
+      // Fallback if triggered from old menu, currently mapped to dataModHistory in extended
+      enterDataModHistoryMode();
       break;
     }
     case 'import': {
@@ -525,9 +1109,7 @@ function handleOperation(key: string) {
       break;
     }
     case 'trace': {
-      currentMode.value = 'formula';
-      formulaDrawerVisible.value = true;
-
+      enterFormulaTraceMode();
       break;
     }
     default: {
@@ -719,21 +1301,16 @@ onMounted(() => {
               高级比对
             </Button>
 
-            <Dropdown>
-              <Button> 更多操作 <DownOutlined /> </Button>
-              <template #overlay>
-                <Menu @click="(e: any) => handleOperation(e.key as string)">
-                  <Menu.Item key="trace">
-                    <template #icon><SearchOutlined /></template>
-                    公式追溯
-                  </Menu.Item>
-                  <Menu.Item key="history">
-                    <template #icon><HistoryOutlined /></template>
-                    修改历史
-                  </Menu.Item>
-                </Menu>
-              </template>
-            </Dropdown>
+            <ExtendedDropdown
+              :formula-trace="formulaTrace"
+              :data-mod-history="dataModHistory"
+              :cell-fill-instruction="cellFillInstruction"
+              :permissions="extendedPermissions"
+              @command="handleExtendedOperation"
+              @exit-formula-trace="exitFormulaTraceMode"
+              @exit-data-mod-history="exitDataModHistoryMode"
+              @exit-instructions="exitCellFillInstructionMode"
+            />
           </div>
         </div>
 
@@ -782,7 +1359,7 @@ onMounted(() => {
             </Tag>
           </div>
           <div class="flex items-center gap-1">
-            <span class="text-xs text-gray-500">提示状态:</span>
+            <span class="text-xs text-gray-500">预警状态:</span>
             <Tag
               :color="
                 warningStatus === 'PASS'
@@ -843,8 +1420,30 @@ onMounted(() => {
       :bank-id="bankId"
     />
     <DataTraceDrawer v-model:visible="dataTraceVisible" />
-    <FormulaTraceDrawer v-model:visible="formulaDrawerVisible" />
-    <DataModHistoryDrawer v-model:visible="historyDrawerVisible" />
+    <FormulaTraceDrawer
+      v-if="formulaDrawerVisible"
+      v-model:visible="formulaDrawerVisible"
+      :loading="formulaTrace.loading"
+      :tree-data="formulaTrace.treeData"
+      :cell-info="formulaTrace.currentCell"
+    />
+
+    <DataModHistoryDrawer
+      v-if="historyDrawerVisible"
+      v-model:visible="historyDrawerVisible"
+      :loading="dataModHistory.loading"
+      :history-data="dataModHistory.historyData"
+      :cell-info="dataModHistory.currentCell"
+      @close="historyDrawerVisible = false"
+    />
+
+    <FillInstructionSidebar
+      :visible="cellFillInstruction.sidebarVisible"
+      :loading="cellFillInstruction.loading"
+      :current-cell-info="cellFillInstruction.currentCellInfo"
+      :instruction-content="cellFillInstruction.tooltipContent"
+      @close="exitCellFillInstructionMode"
+    />
     <BatchSubmitResult
       v-model:visible="batchResultVisible"
       :result-data="batchResultData"

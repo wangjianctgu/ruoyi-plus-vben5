@@ -256,6 +256,7 @@ export function getClickableCells(
 /**
  * 获取扩展功能的单元格数据
  */
+
 export function getCellExpandedData(
   type: string,
   params: Record<string, string>,
@@ -266,6 +267,30 @@ export function getCellExpandedData(
       params,
     },
   );
+}
+
+export function getFormulaClickableCells(params: any) {
+  return getClickableCells('formulaCalcTrace', params);
+}
+
+export function getFormulaCellExpandedData(params: any) {
+  return getCellExpandedData('formulaCalcTrace', params);
+}
+
+export function getDataModHistoryClickableCells(params: any) {
+  return getClickableCells('dataHistory', params);
+}
+
+export function getDataModHistoryCellExpandedData(params: any) {
+  return getCellExpandedData('dataHistory', params);
+}
+
+export function getCellFillInstructionClickableCells(params: any) {
+  return getClickableCells('cellFillInstruction', params);
+}
+
+export function getCellFillInstructionCellExpandedData(params: any) {
+  return getCellExpandedData('cellFillInstruction', params);
 }
 
 /**

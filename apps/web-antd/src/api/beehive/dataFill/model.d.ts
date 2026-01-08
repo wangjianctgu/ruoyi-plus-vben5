@@ -9,7 +9,9 @@ export interface BeehiveReportStatus {
   forceSubmit?: string;
   forceDesc?: string;
   verifyStatus?: string;
+  totalVerifyStatus?: string;
   totalVeriftStatus?: string;
+
   warningStatus?: string;
   warningDesc?: string;
   submitUser?: string;
@@ -66,6 +68,7 @@ export interface ReportStatusParams {
 export interface DataFillTableVo {
   beforeContent?: string;
   content?: string;
+  reportName?: string;
 }
 
 export interface ExportReportParams {
