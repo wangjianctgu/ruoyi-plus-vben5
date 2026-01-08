@@ -12,18 +12,15 @@ import {
   SyncOutlined,
 } from '@ant-design/icons-vue';
 import {
-  Affix,
   Button,
   Card,
   Dropdown,
   Form,
-  Layout,
   Menu,
   message,
   Result,
   Select,
   Space,
-  Spin,
   Tag,
 } from 'ant-design-vue';
 
@@ -33,6 +30,7 @@ import {
   getReportFill,
   listReportsByTaskInstance,
 } from '#/api/beehive/dataFill';
+import { ReportDisplay } from '#/components/beehive';
 import { getSsIdFromPath } from '#/utils/ssid';
 
 import BankTreeSelect from './components/BankTreeSelect.vue';
@@ -55,6 +53,9 @@ const reportHtml = ref('');
 const beforeContent = ref('');
 const reportOptions = ref<any[]>([]);
 const reportStatus = ref<any>(null);
+
+// Report Display Ref
+const reportDisplayRef = ref();
 
 // Drawer visibility
 const dataTraceVisible = ref(false);
@@ -87,13 +88,17 @@ async function loadReport() {
       beforeContent.value = res.beforeContent || '';
 
       const report = reportOptions.value.find(
-        (r) => r.reportId === reportId.value,
+        (r: any) => r.reportId === reportId.value,
       );
       if (report) {
         reportStatus.value = report;
       }
 
-      attachListeners();
+      // Clear highlights when loading new report
+      if (currentMode.value !== 'none') {
+        currentMode.value = 'none';
+        clickableCells.value = [];
+      }
     }
   } catch (error) {
     console.error(error);
@@ -119,19 +124,6 @@ async function loadReportOptions() {
   } catch (error) {
     console.error('加载报表列表失败', error);
   }
-}
-
-function attachListeners() {
-  setTimeout(() => {
-    const container = document.querySelector('#report-detail-container');
-    if (!container) return;
-
-    const cells = container.querySelectorAll('td');
-    cells.forEach((cell: any) => {
-      cell.addEventListener('dblclick', handleCellDoubleClick);
-      cell.addEventListener('click', handleCellClick);
-    });
-  }, 500);
 }
 
 function handleOperation(type: string) {
@@ -172,10 +164,10 @@ async function toggleMode(mode: 'formula' | 'history') {
 
 function highlightClickableCells() {
   clearHighlights();
-  const container = document.querySelector('#report-detail-container');
+  const container = reportDisplayRef.value?.getReportContainer();
   if (!container) return;
 
-  clickableCells.value.forEach((cellId) => {
+  clickableCells.value.forEach((cellId: string) => {
     const [rowId, colId] = cellId.split('#');
     const tr = container.querySelector(`tr#${rowId}`);
     if (tr) {
@@ -188,21 +180,25 @@ function highlightClickableCells() {
 }
 
 function clearHighlights() {
-  const container = document.querySelector('#report-detail-container');
+  const container = reportDisplayRef.value?.getReportContainer();
   if (!container) return;
-  container.querySelectorAll('.expansion-clickable').forEach((el) => {
+  container.querySelectorAll('.expansion-clickable').forEach((el: Element) => {
     el.classList.remove('expansion-clickable');
   });
 }
 
-async function handleCellClick(e: Event) {
+async function handleCellClick(data: {
+  cell: HTMLTableCellElement;
+  col: number;
+  row: number;
+}) {
   if (currentMode.value === 'none') return;
+  const { cell } = data;
 
-  const td = (e.target as HTMLElement).closest('td');
-  if (!td || !td.classList.contains('expansion-clickable')) return;
+  if (!cell || !cell.classList.contains('expansion-clickable')) return;
 
-  const rowId = td.closest('tr')?.id;
-  const colId = td.getAttribute('cid');
+  const rowId = cell.closest('tr')?.id;
+  const colId = cell.getAttribute('cid');
   if (!rowId || !colId) return;
 
   try {
@@ -220,14 +216,16 @@ async function handleCellClick(e: Event) {
       rowId,
       colId,
       rowName: (
-        td.closest('tr')?.querySelector('td:first-child') as HTMLElement
+        cell.closest('tr')?.querySelector('td:first-child') as HTMLElement
       )?.innerText,
       colName: (
-        document.querySelector(
-          `table thead th:nth-child(${(td as any).cellIndex + 1})`,
-        ) as HTMLElement
+        reportDisplayRef.value
+          ?.getReportContainer()
+          ?.querySelector(
+            `table thead th:nth-child(${(cell as any).cellIndex + 1})`,
+          ) as HTMLElement
       )?.innerText,
-      colValue: td.innerText,
+      colValue: cell.innerText,
     };
 
     if (currentMode.value === 'history') {
@@ -244,25 +242,32 @@ async function handleCellClick(e: Event) {
   }
 }
 
-async function handleCellDoubleClick(e: Event) {
-  const td = (e.target as HTMLElement).closest('td');
-  if (!td) return;
+async function handleCellDoubleClick(data: {
+  cell: HTMLTableCellElement;
+  col: number;
+  row: number;
+}) {
+  const { cell } = data;
+  if (!cell) return;
 
-  const rowId = td.closest('tr')?.id;
-  const colId = td.getAttribute('cid');
+  const rowId = cell.closest('tr')?.id;
+  const colId = cell.getAttribute('cid');
   if (!rowId || !colId) return;
 
   currentCellInfo.value = {
     rowId,
     colId,
-    rowName: (td.closest('tr')?.querySelector('td:first-child') as HTMLElement)
-      ?.innerText,
-    colName: (
-      document.querySelector(
-        `table thead th:nth-child(${(td as any).cellIndex + 1})`,
-      ) as HTMLElement
+    rowName: (
+      cell.closest('tr')?.querySelector('td:first-child') as HTMLElement
     )?.innerText,
-    colValue: td.innerText,
+    colName: (
+      reportDisplayRef.value
+        ?.getReportContainer()
+        ?.querySelector(
+          `table thead th:nth-child(${(cell as any).cellIndex + 1})`,
+        ) as HTMLElement
+    )?.innerText,
+    colValue: cell.innerText,
   };
 
   traceParams.value = {
@@ -340,7 +345,7 @@ watch(
       </div>
     </template>
 
-    <Layout class="h-full border-none bg-transparent">
+    <div class="h-full border-none bg-transparent">
       <Card class="report-switch-header mb-4 shadow-sm">
         <Form layout="inline" size="small">
           <Form.Item label="机构">
@@ -382,7 +387,7 @@ watch(
 
       <Affix :offset-top="0">
         <div
-          class="z-10 flex items-center justify-between rounded-t-lg border-b bg-white p-4 shadow-sm"
+          class="z-10 flex items-center justify-between rounded-t-lg border-b bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-[#1f1f1f]"
         >
           <div class="flex items-center gap-2">
             <span class="font-medium text-gray-500">报表查看：</span>
@@ -406,7 +411,7 @@ watch(
             <Dropdown>
               <Button> 辅助查询 <DownOutlined /> </Button>
               <template #overlay>
-                <Menu @click="(e) => handleOperation(e.key as string)">
+                <Menu @click="(e: any) => handleOperation(e.key as string)">
                   <Menu.Item key="trace">
                     <template #icon><SearchOutlined /></template>
                     公式追溯
@@ -422,29 +427,31 @@ watch(
         </div>
       </Affix>
 
-      <Layout.Content class="overflow-auto rounded-b-lg bg-white p-4">
-        <Spin :spinning="loading">
-          <Card :bordered="false" class="report-card">
-            <div
-              v-if="beforeContent"
-              v-html="beforeContent"
-              class="report-header-content"
-            ></div>
-            <div
-              id="report-detail-container"
-              class="report-body-content"
-              v-html="reportHtml"
-            ></div>
-            <div
-              v-if="!reportHtml && !loading"
-              class="flex justify-center p-10"
-            >
-              <Result status="404" title="暂无报表数据" />
-            </div>
-          </Card>
-        </Spin>
-      </Layout.Content>
-    </Layout>
+      <div class="rounded-b-lg bg-white p-4 dark:bg-[#1f1f1f]">
+        <div
+          v-if="beforeContent"
+          v-html="beforeContent"
+          class="report-header-content mb-4"
+        ></div>
+
+        <div class="relative min-h-[500px]">
+          <ReportDisplay
+            ref="reportDisplayRef"
+            :report-html="reportHtml"
+            :loading="loading"
+            :show-toolbar="true"
+            @cell-click="handleCellClick"
+            @cell-dbl-click="handleCellDoubleClick"
+          />
+          <div
+            v-if="!reportHtml && !loading"
+            class="absolute inset-0 z-10 flex items-center justify-center bg-white/50"
+          >
+            <Result status="404" title="暂无报表数据" />
+          </div>
+        </div>
+      </div>
+    </div>
 
     <DataTraceDrawer
       v-model:visible="dataTraceVisible"
@@ -468,27 +475,8 @@ watch(
 </template>
 
 <style scoped>
-.report-card {
-  min-height: 600px;
-}
-
 .report-switch-header {
   border-radius: 8px;
-}
-
-:deep(.report-body-content table) {
-  width: auto;
-  min-width: 100%;
-  margin: 0 auto 20px;
-  border-collapse: collapse;
-  background-color: #fff;
-}
-
-:deep(.report-body-content table td),
-:deep(.report-body-content table th) {
-  padding: 8px;
-  text-align: center;
-  border: 1px solid #dcdfe6;
 }
 
 :deep(.expansion-clickable) {
@@ -502,12 +490,6 @@ watch(
 }
 
 .report-header-content {
-  margin-bottom: 20px;
   overflow: auto;
-}
-
-:deep(.report-body-content table th) {
-  font-weight: bold;
-  background-color: #f8f9fa;
 }
 </style>

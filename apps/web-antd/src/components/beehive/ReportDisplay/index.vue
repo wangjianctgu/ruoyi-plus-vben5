@@ -51,6 +51,10 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   /** 单元格点击 */
   cellClick: [data: { cell: HTMLTableCellElement; col: number; row: number }];
+  /** 单元格双击 */
+  cellDblClick: [
+    data: { cell: HTMLTableCellElement; col: number; row: number },
+  ];
   /** 容器点击事件 */
   containerClick: [event: MouseEvent];
   /** 输入框值变化 */
@@ -67,12 +71,12 @@ const emit = defineEmits<{
   inputsAttached: [inputs: NodeListOf<HTMLInputElement>];
   /** 报表内容初始化完成 */
   reportInitialized: [container: HTMLElement];
+  /** 调节完成 */
+  resizeComplete: [];
   /** 工具栏切换 */
   toolbarToggle: [visible: boolean];
   /** 缩放级别变化 */
   zoomChange: [level: number];
-  /** 调节完成 */
-  resizeComplete: [];
 }>();
 
 // Slots
@@ -95,7 +99,7 @@ const initialMouseY = ref(0);
 
 // 调节相关
 const isResizing = ref(false);
-const resizeType = ref<'col' | 'row' | ''>('');
+const resizeType = ref<'' | 'col' | 'row'>('');
 const resizeIndex = ref(-1);
 const resizeStartPos = ref(0);
 const resizeStartSize = ref(0);
@@ -257,6 +261,24 @@ function handleContainerClick(event: MouseEvent): void {
     const col = colAttr ? Number.parseInt(colAttr, 10) : cell.cellIndex;
 
     emit('cellClick', { cell, row, col });
+  }
+}
+
+// 处理容器双击
+function handleContainerDblClick(event: MouseEvent): void {
+  const target = event.target as HTMLElement;
+  const cell =
+    target.tagName === 'TD'
+      ? (target as HTMLTableCellElement)
+      : (target.closest('td') as HTMLTableCellElement | null);
+
+  if (cell) {
+    const rowElement = cell.parentNode as HTMLTableRowElement | null;
+    const row = rowElement?.rowIndex ?? 0;
+    const colAttr = cell.getAttribute('c');
+    const col = colAttr ? Number.parseInt(colAttr, 10) : cell.cellIndex;
+
+    emit('cellDblClick', { cell, row, col });
   }
 }
 
@@ -471,7 +493,7 @@ function addColumnResizeHandle(cell: HTMLElement, colIndex: number) {
   const handle = document.createElement('div');
   handle.className = 'col-resize-handle';
   handle.title = '拖拽调节列宽';
-  
+
   Object.assign(handle.style, {
     position: 'absolute',
     right: '-3px',
@@ -481,7 +503,7 @@ function addColumnResizeHandle(cell: HTMLElement, colIndex: number) {
     background: 'transparent',
     cursor: 'col-resize',
     zIndex: '10',
-    borderRight: '2px solid transparent'
+    borderRight: '2px solid transparent',
   });
 
   handle.addEventListener('mouseenter', () => {
@@ -501,7 +523,7 @@ function addColumnResizeHandle(cell: HTMLElement, colIndex: number) {
   if (getComputedStyle(cell).position === 'static') {
     cell.style.position = 'relative';
   }
-  cell.appendChild(handle);
+  cell.append(handle);
 }
 
 // 添加行调节手柄
@@ -519,7 +541,7 @@ function addRowResizeHandle(cell: HTMLElement, rowIndex: number) {
     background: 'transparent',
     cursor: 'row-resize',
     zIndex: '10',
-    borderBottom: '2px solid transparent'
+    borderBottom: '2px solid transparent',
   });
 
   handle.addEventListener('mouseenter', () => {
@@ -539,7 +561,7 @@ function addRowResizeHandle(cell: HTMLElement, rowIndex: number) {
   if (getComputedStyle(cell).position === 'static') {
     cell.style.position = 'relative';
   }
-  cell.appendChild(handle);
+  cell.append(handle);
 }
 
 // 开始列调节
@@ -615,7 +637,9 @@ function stopTableResize() {
   document.body.style.userSelect = '';
 
   // 清除手柄悬停样式
-  const handles = reportContainer.value?.querySelectorAll('.col-resize-handle, .row-resize-handle');
+  const handles = reportContainer.value?.querySelectorAll(
+    '.col-resize-handle, .row-resize-handle',
+  );
   handles?.forEach((el: Element) => {
     const handle = el as HTMLElement;
     handle.style.borderRight = '2px solid transparent';
@@ -655,7 +679,8 @@ function setColumnWidth(colIndex: number, width: number) {
     }
   });
 
-  const currentTableWidth = parseFloat(table.style.width) || table.getBoundingClientRect().width;
+  const currentTableWidth =
+    Number.parseFloat(table.style.width) || table.getBoundingClientRect().width;
   table.style.width = `${currentTableWidth + widthDelta}px`;
 }
 
@@ -684,7 +709,7 @@ function setRowHeight(rowIndex: number, height: number) {
       cell.style.height = `${height}px`;
       cell.style.minHeight = `${height}px`;
       cell.style.verticalAlign = 'middle';
-      
+
       const input = cell.querySelector('input');
       if (input) {
         const inputHeight = Math.max(height - 6, 12);
@@ -692,10 +717,8 @@ function setRowHeight(rowIndex: number, height: number) {
         input.style.lineHeight = `${inputHeight}px`;
       }
     });
-
   }
 }
-
 
 // 暴露方法给父组件
 defineExpose({
@@ -763,9 +786,7 @@ defineExpose({
                 >
                   <template #icon><MinusOutlined /></template>
                 </Button>
-                <span class="zoom-text" @dblclick="resetZoom" title="双击重置"
-                  >{{ zoomLevel }}%</span
-                >
+                <span class="zoom-text" @dblclick="resetZoom" title="双击重置">{{ zoomLevel }}%</span>
                 <Button
                   type="text"
                   class="toolbar-btn"
@@ -801,6 +822,7 @@ defineExpose({
             }"
             v-html="reportHtml"
             @click="handleContainerClick"
+            @dblclick="handleContainerDblClick"
           ></div>
         </div>
       </Spin>
@@ -838,22 +860,46 @@ defineExpose({
 }
 
 .report-content {
-  min-height: 200px;
-  overflow: auto;
   display: flex;
+  min-height: 200px;
   padding: 40px;
-  background-color: #f5f5f5;
+  overflow: auto;
+
+  /* 现代渐变背景 - 提供玻璃质感的底色 */
+  background-color: #f0f4f8;
+  background-image:
+    radial-gradient(
+      circle at 0% 0%,
+      rgb(200 220 255 / 40%) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      rgb(220 240 255 / 40%) 0%,
+      transparent 50%
+    );
 }
 
 .report-content-inner {
+  padding: 24px;
   margin: auto;
-  animation: fade-in 0.5s ease-out;
-  background-color: #fff;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-  padding: 20px;
-  border-radius: 4px;
+
+  /* 亚克力/毛玻璃效果 */
+  background: rgb(255 255 255 / 75%);
+
+  /* 细腻的边框和阴影 */
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 12px;
+  box-shadow:
+    0 20px 40px -10px rgb(0 50 100 / 10%),
+    0 5px 15px -5px rgb(0 0 0 / 5%),
+    inset 0 0 0 1px rgb(255 255 255 / 50%);
+  backdrop-filter: blur(20px) saturate(120%);
+  backdrop-filter: blur(20px) saturate(120%);
+
   /* 确保缩放时以中心点为基准，改为 top center 配合 flex 居中更自然 */
-  transform-origin: top center !important; 
+  transform-origin: top center !important;
+  animation: fade-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* ================== 全新悬浮工具栏样式 ================== */
@@ -1021,67 +1067,111 @@ defineExpose({
 }
 
 /* 报表内容样式 */
+
+/* 报表内容样式 - 美化版 */
 :deep(table) {
   width: 100%;
+  font-variant-numeric: tabular-nums;
   border-collapse: collapse;
+  background-color: transparent;
 }
 
 :deep(td),
 :deep(th) {
-  padding: 4px 8px;
-  text-align: center;
-  border: 1px solid #d9d9d9;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #e5e7eb; /* Gray-200 */
+}
+
+/* 文本单元格（无input）增加padding */
+:deep(td:not(:has(input))),
+:deep(th) {
+  padding: 6px 12px;
+  vertical-align: middle;
 }
 
 :deep(th) {
-  font-weight: 500;
-  background-color: #fafafa;
+  font-weight: 600;
+  color: #374151; /* Gray-700 */
+  text-align: center;
+  background-color: #f1f5f9; /* Slate-100 */
+}
+
+/* 带有input的单元格 */
+:deep(td:has(input)) {
+  background-color: #fff;
+  transition: background-color 0.2s;
 }
 
 :deep(input) {
+  display: block;
   width: 100%;
+  height: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #1f2937;
   text-align: right;
   outline: none;
   background: transparent;
-  border: none;
+  border: 2px solid transparent; /* 预留边框位置 */
+  border-radius: 0;
+  transition: all 0.2s;
 }
 
+/* 输入框悬停效果 */
+:deep(td:has(input):hover input) {
+  background-color: #f9fafb;
+}
+
+/* 输入框聚焦效果 */
 :deep(input:focus) {
-  background-color: #e6f4ff;
+  z-index: 2;
+  background-color: #fff;
+  border-color: #3b82f6; /* Blue-500 */
+  box-shadow: 0 0 0 2px rgb(59 130 246 / 10%);
 }
 
 :deep(.selected-cell) {
-  background-color: #bae0ff !important;
+  background-color: #e0f2fe !important;
 }
 
 :deep(.cell-changed) {
-  background-color: #fffbe6 !important;
+  position: relative;
+  background-color: #fff !important; /* 保持白色背景，只用角标提示 */
+}
+
+/* 修改标记 - 右上角红色小三角 */
+:deep(.cell-changed)::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  content: '';
+  border-top: 6px solid #ef4444;
+  border-left: 6px solid transparent;
 }
 
 :deep(.cell-error) {
-  background-color: #fff2f0 !important;
+  background-color: #fef2f2 !important;
+}
+
+:deep(.cell-error input) {
+  color: #dc2626;
 }
 
 :deep(.cell-warning) {
-  background-color: #fffbe6 !important;
+  background-color: #fffbeb !important;
 }
 
-/* 表格调节样式 */
-:deep(table.excel-resizable) {
-  border-collapse: separate; 
-  border-spacing: 0;
-}
-
+/* 表格调节样式适配 */
 :deep(table.excel-resizable td),
 :deep(table.excel-resizable th) {
-  box-sizing: border-box;
   position: relative;
-  overflow: hidden;
-}
-
-:deep(table.excel-resizable td:not(.resizing)),
-:deep(table.excel-resizable th:not(.resizing)) {
-  transition: width 0.15s ease, height 0.15s ease;
 }
 
 :deep(table.excel-resizable.resizing td),
@@ -1093,9 +1183,6 @@ defineExpose({
 :deep(table) {
   background-color: transparent !important;
 }
-
-
-
 </style>
 
 <style>
@@ -1116,8 +1203,8 @@ html.dark .zoom-text {
 
 html.dark .toolbar-toggle:hover,
 html.dark .toolbar-btn:hover {
-  background-color: rgb(255 255 255 / 10%) !important;
   color: #fff !important;
+  background-color: rgb(255 255 255 / 10%) !important;
 }
 
 html.dark .toolbar-divider {
@@ -1127,9 +1214,9 @@ html.dark .toolbar-divider {
 html.dark .report-display-container table td,
 html.dark .report-display-container table th,
 html.dark .report-display-container table tr {
-  border-color: #424242;
   color: rgb(255 255 255 / 85%);
   background-color: #1f1f1f !important;
+  border-color: #424242;
 }
 
 html.dark .report-display-container table input {
@@ -1150,7 +1237,6 @@ html.dark .report-content {
 
 html.dark .report-content-inner {
   background-color: #1f1f1f;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 60%);
 }
 </style>
-
