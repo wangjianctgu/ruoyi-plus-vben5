@@ -101,21 +101,21 @@ onMounted(async () => {
       componentProps: (prev: any) => ({
         ...prev,
         options,
-        onChange: () => gridApi.reload(),
+        onChange: () => gridApi.reload(gridApi.formApi.form.values),
       }),
     },
     {
       fieldName: 'dataDate',
       componentProps: (prev: any) => ({
         ...prev,
-        onChange: () => gridApi.reload(),
+        onChange: () => gridApi.reload(gridApi.formApi.form.values),
       }),
     },
     {
       fieldName: 'taskStatus',
       componentProps: (prev: any) => ({
         ...prev,
-        onChange: () => gridApi.reload(),
+        onChange: () => gridApi.reload(gridApi.formApi.form.values),
       }),
     },
   ]);

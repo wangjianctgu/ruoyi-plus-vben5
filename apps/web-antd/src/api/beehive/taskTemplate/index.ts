@@ -78,7 +78,9 @@ export function saveTaskTemplateReports(data: any) {
  * 发布任务
  */
 export function deployTask(data: any) {
-  return requestClient.postWithMsg<void>(Api.deployTask, data);
+  return requestClient.postWithMsg<void>(Api.deployTask, data, {
+    timeout: 300_000,
+  });
 }
 
 /**
