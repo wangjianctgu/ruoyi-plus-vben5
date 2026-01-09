@@ -186,6 +186,19 @@ function createRequestClient(baseURL: string) {
       }
 
       const { isReturnNativeResponse, isTransformResponse } = response.config;
+      
+      // 二进制数据则直接返回
+      if (
+        (response.config.responseType as any) === 'blob' ||
+        (response.config.responseType as any) === 'arraybuffer'
+      ) {
+        // 如果请求配置中有isReturnNativeResponse标记，返回完整响应对象
+        if (isReturnNativeResponse) {
+          return response;
+        }
+        return response.data;
+      }
+      
       // 是否返回原生响应 比如：需要获取响应时使用该属性
       if (isReturnNativeResponse) {
         return response;
@@ -217,7 +230,7 @@ function createRequestClient(baseURL: string) {
            * 需要判断下载二进制的情况 正常是返回二进制 报错会返回json
            * 当type为blob且content-type为application/json时 则判断已经下载出错
            */
-          if (response.config.responseType === 'blob') {
+          if ((response.config.responseType as any) === 'blob') {
             // 这时候的data为blob类型
             const blob = response.data as unknown as Blob;
             // 拿到字符串转json对象
