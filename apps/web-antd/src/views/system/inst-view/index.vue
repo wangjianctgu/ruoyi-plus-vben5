@@ -13,7 +13,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deptList } from '#/api/system/dept';
 
 import { columns, querySchema } from './data';
-import deptViewModal from './dept-view-modal.vue';
+import instViewModal from './inst-view-modal.vue';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -90,8 +90,8 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   },
 });
 
-const [DeptViewModal, modalApi] = useVbenModal({
-  connectedComponent: deptViewModal,
+const [InstViewModal, modalApi] = useVbenModal({
+  connectedComponent: instViewModal,
 });
 
 function handleView(record: Dept) {
@@ -133,6 +133,6 @@ function setExpandOrCollapse(expand: boolean) {
         </Space>
       </template>
     </BasicTable>
-    <DeptViewModal />
+    <InstViewModal />
   </Page>
 </template>
