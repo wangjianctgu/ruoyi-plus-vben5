@@ -187,26 +187,6 @@ const [BasicModal, modalApi] = useVbenModal({
       :column="2"
       bordered
       :colon="false"
-      class="mb-5"
-      :label-style="{ width: '16.6%', minWidth: '150px' }"
-      :content-style="{ width: '33.4%' }"
-    >
-      <DescriptionsItem label="是否总部特有部门">
-        <component :is="renderDict(currentDept.ifHead, DictEnum.SYS_IF_HEAD)" />
-      </DescriptionsItem>
-      <DescriptionsItem label="是否管理机构特有部门">
-        <component
-          :is="renderDict(currentDept.ifManage, DictEnum.SYS_IF_MANAGE)"
-        />
-      </DescriptionsItem>
-    </Descriptions>
-
-    <Descriptions
-      v-if="currentDept"
-      size="small"
-      :column="2"
-      bordered
-      :colon="false"
       :label-style="{ width: '16.6%', minWidth: '150px' }"
       :content-style="{ width: '33.4%' }"
     >
