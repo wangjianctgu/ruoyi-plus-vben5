@@ -91,7 +91,10 @@ const [BasicModal, modalApi] = useVbenModal({
     const values = await formApi.getValues();
     modalApi.setState({ confirmLoading: true });
     try {
-      await deployTask(values);
+      await deployTask({
+        ssId: getSsIdFromPath(),
+        ...values,
+      });
       emit('reload');
       modalApi.close();
     } finally {
