@@ -186,7 +186,7 @@ function createRequestClient(baseURL: string) {
       }
 
       const { isReturnNativeResponse, isTransformResponse } = response.config;
-      
+
       // 二进制数据则直接返回
       if (
         (response.config.responseType as any) === 'blob' ||
@@ -198,7 +198,7 @@ function createRequestClient(baseURL: string) {
         }
         return response.data;
       }
-      
+
       // 是否返回原生响应 比如：需要获取响应时使用该属性
       if (isReturnNativeResponse) {
         return response;
