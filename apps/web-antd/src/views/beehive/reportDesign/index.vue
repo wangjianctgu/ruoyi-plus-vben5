@@ -4,7 +4,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { ReportDesign } from '#/api/beehive/reportDesign/model';
 
-import { ref } from 'vue';
+import { h, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -23,6 +23,7 @@ import {
   SettingOutlined,
 } from '@ant-design/icons-vue';
 import {
+  Checkbox,
   Dropdown,
   Menu,
   MenuItem,
@@ -39,7 +40,6 @@ import {
   batchReportRelease,
   deleteReport,
   listReport,
-  SUBSYSTEM_ID,
 } from '#/api/beehive/reportDesign';
 
 import { columns, querySchema } from './data';
@@ -49,6 +49,7 @@ import HistoryImportModal from './modals/history-import-modal.vue';
 import LogViewModal from './modals/log-view-modal.vue';
 import MakeBeeModal from './modals/make-bee-modal.vue';
 import TemplateImportModal from './modals/template-import-modal.vue';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 const router = useRouter();
 
@@ -83,7 +84,7 @@ const gridOptions: VxeGridProps = {
         const params = {
           pageNum: page.currentPage,
           pageSize: page.pageSize,
-          ssId: SUBSYSTEM_ID,
+          ssId: getSsIdFromPath(),
           ...formValues,
         };
         return await listReport(params);
@@ -144,32 +145,40 @@ function handleEdit(row: ReportDesign.ReportRecord) {
 }
 
 // 删除报表
-async function handleDelete(row: ReportDesign.ReportRecord) {
+function handleDelete(row: ReportDesign.ReportRecord) {
+  const deletePhysicalTable = ref(false);
+
   Modal.confirm({
     title: '删除确认',
-    content: `确认删除报表编号为"${row.reportId}"的数据项?`,
+    content: () =>
+      h('div', {}, [
+        h('p', {}, `确认删除报表编号为"${row.reportId}"的数据项?`),
+        h(
+          'div',
+          { style: { marginTop: '15px' } },
+          h(Checkbox, {
+            checked: deletePhysicalTable.value,
+            'onUpdate:checked': (val: boolean) => {
+              deletePhysicalTable.value = val;
+            },
+          }, () => '同时删除物理表'),
+        ),
+      ]),
     okType: 'danger',
+    okText: '确定',
+    cancelText: '取消',
     onOk: async () => {
-      await deleteReport(row.reportId);
-      message.success('删除成功');
-      await tableApi.query();
+      try {
+        await deleteReport(row.reportId, deletePhysicalTable.value ? 'Y' : 'N');
+        message.success('删除成功');
+        await tableApi.query();
+      } catch (error) {
+        message.error('删除失败');
+        throw error;
+      }
     },
   });
 }
-
-// 删除报表（含物理表）
-// function handleDeleteWithPhysical(row: ReportDesign.ReportRecord) {
-//   Modal.confirm({
-//     title: '删除确认',
-//     content: `确认删除报表编号为"${row.reportId}"的数据项？（同时删除物理表）`,
-//     okType: 'danger',
-//     onOk: async () => {
-//       await deleteReport(row.reportId, 'Y');
-//       message.success('删除成功');
-//       await tableApi.query();
-//     },
-//   });
-// }
 
 // 制度升级
 function handleLevelSettings() {
@@ -223,7 +232,7 @@ async function handleNonSystemExport() {
       const reportIds = selections.value.map((report) => report.reportId);
       const hide = message.loading('正在导出公式，请稍候...', 0);
       try {
-        const response = await batchExportFormula(SUBSYSTEM_ID, reportIds);
+        const response = await batchExportFormula(getSsIdFromPath(), reportIds);
         // 创建下载链接
         const blob = new Blob([response as any], { type: 'application/zip' });
         const link = document.createElement('a');
@@ -233,7 +242,7 @@ async function handleNonSystemExport() {
           today.getFullYear() +
           String(today.getMonth() + 1).padStart(2, '0') +
           String(today.getDate()).padStart(2, '0');
-        link.download = `${SUBSYSTEM_ID}_formula_${dateStr}.zip`;
+        link.download = `${getSsIdFromPath()}_formula_${dateStr}.zip`;
         link.click();
         window.URL.revokeObjectURL(link.href);
         message.success('非制度公式导出成功');
@@ -266,7 +275,7 @@ async function handleOneClickPublish() {
       const reportIds = selections.value.map((report) => report.reportId);
       const hide = message.loading('正在发布报表，请稍候...', 0);
       try {
-        const threadId = await batchReportRelease(SUBSYSTEM_ID, reportIds);
+        const threadId = await batchReportRelease(getSsIdFromPath(), reportIds);
         hide();
         message.success('报表开始发布，请稍后查看日志');
         if (threadId) {
@@ -348,7 +357,7 @@ function handleBatchCommand(_event: { key: string }) {
   <Page :auto-content-height="true">
     <BasicTable table-title="报表定制">
       <template #toolbar-tools>
-        <Space>
+        <Space wrap>
           <!-- 新建 -->
           <a-button
             type="primary"

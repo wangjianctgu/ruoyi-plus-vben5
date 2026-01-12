@@ -17,7 +17,8 @@ import {
   Upload,
 } from 'ant-design-vue';
 
-import { SUBSYSTEM_ID, uploadFormulas } from '#/api/beehive/reportDesign';
+import { uploadFormulas } from '#/api/beehive/reportDesign';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 const emit = defineEmits<{
   success: [threadId: string, type: string, name: string];
@@ -80,7 +81,7 @@ async function handleSubmit() {
   try {
     const formData = new FormData();
     formData.append('file', form.value.file);
-    formData.append('ssId', SUBSYSTEM_ID);
+    formData.append('ssId', getSsIdFromPath());
     formData.append('flag', form.value.flag);
 
     const threadId = await uploadFormulas(formData);

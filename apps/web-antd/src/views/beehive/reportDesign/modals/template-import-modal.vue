@@ -18,7 +18,8 @@ import {
 } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
-import { SUBSYSTEM_ID, uploadReportTemplate } from '#/api/beehive/reportDesign';
+import { uploadReportTemplate } from '#/api/beehive/reportDesign';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 const emit = defineEmits<{
   reload: [];
@@ -95,7 +96,7 @@ async function handleSubmit() {
       'startDate',
       form.value.startDate?.format('YYYY-MM-DD') || '2000-01-01',
     );
-    formData.append('ssId', SUBSYSTEM_ID);
+    formData.append('ssId', getSsIdFromPath());
 
     await uploadReportTemplate(formData);
     message.success('模板导入成功');
