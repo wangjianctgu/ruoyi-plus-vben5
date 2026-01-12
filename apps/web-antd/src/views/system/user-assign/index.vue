@@ -3,19 +3,41 @@ import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { Role } from '#/api/system/role/model';
+import type { User } from '#/api/system/user/model';
 
+import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { roleList } from '#/api/system/role';
-import { getUserAuthRole, userAuthRoleUpdate } from '#/api/system/user';
+import {
+  findUserInfo,
+  getUserAuthRole,
+  userAuthRoleUpdate,
+} from '#/api/system/user';
 
-import { columns, userSchema } from './data';
+import { columns, querySchema } from './data';
 
 const route = useRoute();
 const userId = route.params.userId as string;
+
+// 当前用户信息
+const currentUser = ref<null | User>(null);
+
+// 获取当前用户信息
+async function loadUserInfo() {
+  try {
+    const userInfo = await findUserInfo(userId);
+    currentUser.value = userInfo.user;
+  } catch (error) {
+    console.error('获取用户信息失败:', error);
+  }
+}
+
+// 页面加载时获取用户信息
+loadUserInfo();
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -24,7 +46,7 @@ const formOptions: VbenFormProps = {
       allowClear: true,
     },
   },
-  schema: userSchema(),
+  schema: querySchema(),
   wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
 };
 
@@ -125,11 +147,6 @@ async function handleSave() {
   const records = tableApi.grid.getCheckboxRecords();
   const roleIds = records.map((item: Role) => item.roleId);
 
-  console.log('保存用户角色分配:', {
-    userId: currentUserId,
-    roleIds: roleIds,
-  });
-
   // 调用 API 保存用户角色分配
   // 后端接口接收 Long userId 和 Long[] roleIds
   await userAuthRoleUpdate(currentUserId, roleIds);
@@ -140,14 +157,20 @@ async function handleSave() {
 </script>
 <template>
   <Page :auto-content-height="true">
-    <BasicTable table-title="分配角色列表">
+    <BasicTable
+      :table-title="
+        currentUser
+          ? `分配角色列表 [用户名:${currentUser.userName} 昵称:${currentUser.nickName} 用户ID:${currentUser.userId}]`
+          : '分配角色列表'
+      "
+    >
       <template #toolbar-tools>
         <a-button
           type="primary"
           v-access:code="['system:user:edit']"
           @click="handleSave"
         >
-          保存
+          分配角色
         </a-button>
       </template>
     </BasicTable>
