@@ -7,9 +7,6 @@ enum Api {
   root = '/beehive/reportDesign',
 }
 
-/** 子系统ID常量 */
-export const SUBSYSTEM_ID = 'R1104';
-
 // ================== 报表列表相关 ==================
 
 /**
