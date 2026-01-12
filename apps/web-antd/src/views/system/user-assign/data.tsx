@@ -3,18 +3,21 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { Tag } from 'ant-design-vue';
 
+import { DictEnum } from '@vben/constants';
+import { getDictOptions } from '#/utils/dict';
+
 import { authScopeOptions } from '#/views/system/role/data';
 
-export const userSchema: FormSchemaGetter = () => [
+export const querySchema: FormSchemaGetter = () => [
   {
     component: 'Input',
-    fieldName: 'userName',
-    label: '用户账号',
+    fieldName: 'roleName',
+    label: '角色名称',
   },
   {
     component: 'Input',
-    fieldName: 'nickName',
-    label: '用户昵称',
+    fieldName: 'roleKey',
+    label: '权限字符',
   },
 ];
 
@@ -47,13 +50,5 @@ export const columns: VxeGridProps['columns'] = [
         return <Tag>{row.dataScope}</Tag>;
       },
     },
-  },
-  {
-    field: 'action',
-    fixed: 'right',
-    slots: { default: 'action' },
-    title: '操作',
-    resizable: false,
-    width: 'auto',
   },
 ];

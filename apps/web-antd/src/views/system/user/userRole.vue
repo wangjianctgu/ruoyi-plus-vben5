@@ -8,7 +8,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
-import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 import { preferences } from '@vben/preferences';
 
 import { Avatar, Space } from 'ant-design-vue';
@@ -18,21 +18,8 @@ import { userList, userStatusChange } from '#/api/system/user';
 import { TableSwitch } from '#/components/table';
 
 import DeptTree from './dept-tree.vue';
-import userDrawer from './user-drawer.vue';
-import userImportModal from './user-import-modal.vue';
 import userInfoModal from './user-info-modal.vue';
 import { columns, querySchema } from './user-role-data';
-
-/**
- * 导入
- */
-const [UserImpotModal, userImportModalApi] = useVbenModal({
-  connectedComponent: userImportModal,
-});
-
-function handleImport() {
-  userImportModalApi.open();
-}
 
 // 左边部门用
 const selectDeptId = ref<string[]>([]);
@@ -108,26 +95,25 @@ const gridOptions: VxeGridProps = {
   },
   id: 'system-user-index',
 };
+
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
 });
 
-const [UserDrawer, userDrawerApi] = useVbenDrawer({
-  connectedComponent: userDrawer,
-});
-
 const [UserInfoModal, userInfoModalApi] = useVbenModal({
   connectedComponent: userInfoModal,
 });
+
+const { hasAccessByCodes } = useAccess();
+
+const router = useRouter();
+
 function handleUserInfo(row: User) {
   userInfoModalApi.setData({ userId: row.userId });
   userInfoModalApi.open();
 }
 
-const { hasAccessByCodes } = useAccess();
-
-const router = useRouter();
 function handleAssignUserRole(record: User) {
   router.push(`/system/menuRole/user-auth/role/${record.userId}`);
 }
@@ -178,8 +164,6 @@ function handleAssignUserRole(record: User) {
         </template>
       </BasicTable>
     </div>
-    <UserImpotModal @reload="tableApi.query()" />
-    <UserDrawer @reload="tableApi.query()" />
     <UserInfoModal />
   </Page>
 </template>

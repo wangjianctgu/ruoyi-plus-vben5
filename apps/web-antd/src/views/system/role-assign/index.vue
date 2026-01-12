@@ -3,7 +3,9 @@ import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { User } from '#/api/system/user/model';
+import type { Role } from '#/api/system/role/model';
 
+import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
@@ -16,6 +18,7 @@ import {
   roleAllocatedList,
   roleAuthCancel,
   roleAuthCancelAll,
+  roleInfo,
 } from '#/api/system/role';
 
 import { columns, querySchema } from './data';
@@ -23,6 +26,22 @@ import roleAssignDrawer from './role-assign-drawer.vue';
 
 const route = useRoute();
 const roleId = route.params.roleId as string;
+
+// 当前角色信息
+const currentRole = ref<Role | null>(null);
+
+// 获取当前角色信息
+async function loadRoleInfo() {
+  try {
+    const roleInfoData = await roleInfo(roleId);
+    currentRole.value = roleInfoData;
+  } catch (error) {
+    console.error('获取角色信息失败:', error);
+  }
+}
+
+// 页面加载时获取角色信息
+loadRoleInfo();
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -109,7 +128,13 @@ function handleMultipleAuthCancel() {
 
 <template>
   <Page :auto-content-height="true">
-    <BasicTable table-title="已分配的用户列表">
+    <BasicTable
+      :table-title="
+        currentRole
+          ? `已分配的用户列表 [角色名称:${currentRole.roleName} 权限字符:${currentRole.roleKey} 角色ID:${currentRole.roleId}]`
+          : '已分配的用户列表'
+      "
+    >
       <template #toolbar-tools>
         <Space>
           <a-button
