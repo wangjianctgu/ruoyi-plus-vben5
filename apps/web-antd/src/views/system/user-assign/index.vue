@@ -2,23 +2,20 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { User } from '#/api/system/user/model';
+import type { Role } from '#/api/system/role/model';
 
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { getVxePopupContainer } from '@vben/utils';
 
-import { Modal, Popconfirm, Space } from 'ant-design-vue';
-
-import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import { roleAuthCancel, roleAuthCancelAll } from '#/api/system/role';
-import { getUserAuthRole } from '#/api/system/user';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { roleList } from '#/api/system/role';
+import { getUserAuthRole, userAuthRoleUpdate } from '#/api/system/user';
 
 import { columns, userSchema } from './data';
 
 const route = useRoute();
-const roleId = route.params.roleId as string;
+const userId = route.params.userId as string;
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -39,6 +36,10 @@ const gridOptions: VxeGridProps = {
     reserve: true,
     // 点击行选中
     trigger: 'row',
+    // 禁用超级管理员角色的选中
+    checkMethod: ({ row }) => {
+      return !row.superAdmin;
+    },
   },
   columns,
   height: 'auto',
@@ -47,14 +48,65 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues = {}) => {
-        return await getUserAuthRole(userId);
+        // 动态获取当前路由的 userId
+        const currentUserId = route.params.userId as string;
+
+        console.log('查询角色列表，当前 userId:', currentUserId);
+
+        // 查询所有角色列表
+        return await roleList({
+          pageNum: page.currentPage,
+          pageSize: page.pageSize,
+          ...formValues,
+        });
+      },
+      querySuccess: async () => {
+        // 动态获取当前路由的 userId
+        const currentUserId = route.params.userId as string;
+
+        console.log('设置选中状态，当前 userId:', currentUserId);
+
+        // 查询该用户的所有角色（包含已分配和未分配的）
+        const authRoles = await getUserAuthRole(currentUserId);
+
+        console.log('用户userId的对象:', authRoles);
+
+        // 从 authRoles.roles 中提取角色列表
+        const rolesArray = authRoles.roles || [];
+
+        console.log('用户的所有角色:', rolesArray);
+
+        // 根据 role.flag 判断是否已分配，flag=true 表示已分配
+        const authRoleIds = new Set(
+          rolesArray
+            .filter((role: Role) => role.flag === true)
+            .map((role: Role) => role.roleId),
+        );
+
+        console.log('已分配的角色ID集合:', authRoleIds);
+
+        // 清除所有选中状态
+        tableApi.grid.clearCheckboxRow();
+
+        // 设置已分配的角色为选中状态
+        const tableData = tableApi.grid.getData();
+        console.log('表格数据:', tableData);
+
+        if (tableData && tableData.length > 0) {
+          tableData.forEach((row: Role) => {
+            if (authRoleIds.has(row.roleId)) {
+              console.log(`勾选角色: ${row.roleName} (ID: ${row.roleId})`);
+              tableApi.grid.setCheckboxRow(row, true);
+            }
+          });
+        }
       },
     },
   },
   rowConfig: {
-    keyField: 'userId',
+    keyField: 'roleId',
   },
-  id: 'system-role-assign-index',
+  id: 'system-user-assign-index',
 };
 
 const [BasicTable, tableApi] = useVbenVxeGrid({
@@ -63,64 +115,40 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
 });
 
 /**
- * 取消授权 一条记录
+ * 保存用户角色分配
  */
-async function handleAuthCancel(record: User) {
-  await roleAuthCancel({ userId: record.userId, roleId });
+async function handleSave() {
+  // 动态获取当前路由的 userId
+  const currentUserId = route.params.userId as string;
+
+  // 获取所有勾选的角色
+  const records = tableApi.grid.getCheckboxRecords();
+  const roleIds = records.map((item: Role) => item.roleId);
+
+  console.log('保存用户角色分配:', {
+    userId: currentUserId,
+    roleIds: roleIds,
+  });
+
+  // 调用 API 保存用户角色分配
+  // 后端接口接收 Long userId 和 Long[] roleIds
+  await userAuthRoleUpdate(currentUserId, roleIds);
+
+  // 刷新页面数据
   await tableApi.query();
 }
-
-/**
- * 批量取消授权
- */
-function handleMultipleAuthCancel() {
-  const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: User) => row.userId);
-  Modal.confirm({
-    title: '提示',
-    okType: 'danger',
-    content: `确认取消选中的${ids.length}条授权记录吗？`,
-    onOk: async () => {
-      await roleAuthCancelAll(roleId, ids);
-      await tableApi.query();
-      tableApi.grid.clearCheckboxRow();
-    },
-  });
-}
 </script>
-
 <template>
   <Page :auto-content-height="true">
     <BasicTable table-title="分配角色列表">
       <template #toolbar-tools>
-        <Space>
-          <a-button
-            :disabled="!vxeCheckboxChecked(tableApi)"
-            danger
-            type="primary"
-            v-access:code="['system:role:remove']"
-            @click="handleMultipleAuthCancel"
-          >
-            取消授权
-          </a-button>
-        </Space>
-      </template>
-
-      <template #action="{ row }">
-        <Popconfirm
-          :get-popup-container="getVxePopupContainer"
-          :title="`是否取消授权用户[${row.userName} - ${row.nickName}]?`"
-          placement="left"
-          @confirm="handleAuthCancel(row)"
+        <a-button
+          type="primary"
+          v-access:code="['system:user:edit']"
+          @click="handleSave"
         >
-          <ghost-button
-            danger
-            v-access:code="['system:role:remove']"
-            @click.stop=""
-          >
-            取消授权
-          </ghost-button>
-        </Popconfirm>
+          保存
+        </a-button>
       </template>
     </BasicTable>
   </Page>
