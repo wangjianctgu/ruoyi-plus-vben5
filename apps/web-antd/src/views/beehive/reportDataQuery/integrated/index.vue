@@ -3,6 +3,8 @@ import { onMounted, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
+import ReportDisplay from '#/components/beehive/ReportDisplay/index.vue';
+
 import {
   ArrowDownOutlined,
   CheckOutlined,
@@ -20,8 +22,6 @@ import {
   Menu,
   message,
   Select,
-  Space,
-  Spin,
 } from 'ant-design-vue';
 
 import { queryReportFill } from '#/api/beehive/dataFill';
@@ -237,8 +237,8 @@ onMounted(() => {
 
 <template>
   <Page auto-content-height>
-    <div class="p-4">
-      <Card class="mb-4 shadow-sm">
+    <div class="page-container">
+      <Card class="query-card shadow-sm">
         <Form layout="inline" class="gap-y-4">
           <Form.Item label="频度报表">
             <Cascader
@@ -275,7 +275,7 @@ onMounted(() => {
             />
           </Form.Item>
           <Form.Item>
-            <Space>
+            <div class="flex gap-2">
               <Button type="primary" @click="handleQuery" :loading="loading">
                 <template #icon><SearchOutlined /></template>
                 查询
@@ -284,19 +284,30 @@ onMounted(() => {
                 <template #icon><SyncOutlined /></template>
                 重置
               </Button>
-            </Space>
+            </div>
           </Form.Item>
         </Form>
       </Card>
 
       <!-- 结果展示 -->
-      <Card v-if="queryResult" class="min-h-[500px] shadow-sm">
+      <Card v-if="queryResult" class="shadow-sm report-result-card">
         <template #title>
           <div class="flex items-center gap-4">
             <span>查询结果</span>
-            <Space>
+          </div>
+        </template>
+
+        <div class="report-display-wrapper">
+          <ReportDisplay
+            :report-html="queryResult"
+            :loading="loading"
+            :show-toolbar="true"
+            :enable-zoom="true"
+            :enable-resize="true"
+          >
+            <template #toolbar-right>
               <Dropdown>
-                <Button size="small" type="primary">
+                <Button size="small" type="text" class="toolbar-btn">
                   导出 <ArrowDownOutlined />
                 </Button>
                 <template #overlay>
@@ -310,33 +321,20 @@ onMounted(() => {
                   </Menu>
                 </template>
               </Dropdown>
-              <Button size="small">
+              <Button size="small" type="text" class="toolbar-btn">
                 <template #icon><CheckOutlined /></template>
                 校验
               </Button>
-              <Button size="small">
+              <Button size="small" type="text" class="toolbar-btn">
                 <template #icon><SearchOutlined /></template>
                 数据追溯
               </Button>
-            </Space>
-          </div>
-        </template>
-
-        <Spin :spinning="loading">
-          <div
-            class="report-container overflow-auto rounded border bg-white p-4"
-          >
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <div
-              id="report-display-content"
-              class="report-body"
-              v-html="queryResult"
-            ></div>
-          </div>
-        </Spin>
+            </template>
+          </ReportDisplay>
+        </div>
       </Card>
 
-      <Card v-else-if="!hasQueried" class="py-20 text-center shadow-sm">
+      <Card v-else-if="!hasQueried" class="result-placeholder-card py-20 text-center shadow-sm">
         <Empty description="请选择查询条件进行报表数据查询">
           <template #image>
             <SearchOutlined style="font-size: 64px; color: #bfbfbf" />
@@ -344,7 +342,7 @@ onMounted(() => {
         </Empty>
       </Card>
 
-      <Card v-else class="py-20 shadow-sm">
+      <Card v-else class="result-placeholder-card py-20 shadow-sm">
         <Empty description="暂无查询结果" />
       </Card>
     </div>
@@ -352,26 +350,52 @@ onMounted(() => {
 </template>
 
 <style scoped>
-:deep(.report-body table) {
-  width: auto;
-  min-width: 100%;
-  margin: 0 auto;
-  border-collapse: collapse;
+/* 页面容器 - 使用 flex 布局铺满整个页面 */
+.page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 16px;
+  padding: 16px;
 }
 
-:deep(.report-body table td),
-:deep(.report-body table th) {
-  padding: 8px;
-  text-align: center;
-  border: 1px solid #dcdfe6;
+/* 查询卡片 - 自适应高度 */
+.query-card {
+  flex-shrink: 0;
 }
 
-:deep(.report-body table th) {
-  font-weight: bold;
-  background-color: #f8f9fa;
+/* 查询结果 Card - 占据剩余空间 */
+.report-result-card,
+.result-placeholder-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0; /* 重要：允许 flex 子元素缩小 */
 }
 
-.report-container {
-  min-height: 400px;
+/* 确保 Card 内容区域也使用 flex 布局 */
+.report-result-card :deep(.ant-card-body),
+.result-placeholder-card :deep(.ant-card-body) {
+  flex: 1;
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 占位符卡片的内容居中 */
+.result-placeholder-card :deep(.ant-card-body) {
+  padding: 20px;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 报表显示容器 - 填充剩余空间并可滚动 */
+.report-display-wrapper {
+  flex: 1;
+  overflow: auto;
+  min-height: 0; /* 重要：允许 flex 子元素缩小 */
 }
 </style>
+

@@ -25,7 +25,8 @@ import {
   Upload,
 } from 'ant-design-vue';
 
-import { beeUpload, SUBSYSTEM_ID } from '#/api/beehive/reportDesign';
+import { beeUpload } from '#/api/beehive/reportDesign';
+import { getSsIdFromPath } from '#/utils/ssid';
 import { getDictOptions } from '#/utils/dict';
 
 const emit = defineEmits<{
@@ -103,7 +104,7 @@ async function handleSubmit() {
   try {
     const formData = new FormData();
     formData.append('file', form.value.file);
-    formData.append('ssId', SUBSYSTEM_ID);
+    formData.append('ssId', getSsIdFromPath());
     formData.append('initValue', String(form.value.initValue));
     formData.append('precisionNum', String(form.value.precisionNum));
     formData.append('baseUnit', form.value.baseUnit);

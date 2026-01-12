@@ -18,7 +18,7 @@ import {
   updateTaskTemplate,
 } from '#/api/beehive/taskTemplate';
 import { listAllSummaryType } from '#/api/system/summaryType';
-import { listSysWorkCalendar } from '#/api/system/workCalendar';
+import { workCalendarList } from '#/api/system/workCalendar';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 import { getSsIdFromPath } from '#/utils/ssid';
 
@@ -92,7 +92,7 @@ async function fetchOptions() {
       value: item.summaryTypeId,
     }));
 
-    const calendars = await listSysWorkCalendar({ pageNum: 1, pageSize: 100 });
+    const calendars = await workCalendarList({ pageNum: 1, pageSize: 100 });
     workCalendarOptions.value = (calendars.rows || []).map((item: any) => ({
       label: item.calendarName,
       value: item.calendarId,

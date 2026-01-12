@@ -18,7 +18,8 @@ import {
   Upload,
 } from 'ant-design-vue';
 
-import { makeBee, SUBSYSTEM_ID } from '#/api/beehive/reportDesign';
+import { makeBee } from '#/api/beehive/reportDesign';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 const [Modal, modalApi] = useVbenModal({
   onOpenChange(isOpen) {
@@ -103,7 +104,7 @@ async function handleSubmit() {
     }
     formData.append('bankName', form.value.bankName);
     formData.append('makeType', form.value.makeType);
-    formData.append('ssId', SUBSYSTEM_ID);
+    formData.append('ssId', getSsIdFromPath());
 
     const reportIds = selections.value.map((r) => r.reportId).join(',');
     formData.append('reportIds', reportIds);
@@ -115,7 +116,7 @@ async function handleSubmit() {
     const link = document.createElement('a');
     link.href = window.URL.createObjectURL(blob);
     const yyyymmdd = new Date().toISOString().slice(0, 10).replaceAll('-', '');
-    link.download = `${SUBSYSTEM_ID}_${yyyymmdd}.beehive`;
+    link.download = `${getSsIdFromPath()}_${yyyymmdd}.beehive`;
     link.click();
     window.URL.revokeObjectURL(link.href);
 

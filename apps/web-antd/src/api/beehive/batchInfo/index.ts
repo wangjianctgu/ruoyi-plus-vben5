@@ -3,11 +3,6 @@ import type { BatchInfo } from './model';
 import { requestClient } from '#/api/request';
 
 /**
- * 获取子系统ID
- */
-export const SUBSYSTEM_ID = 'R1104';
-
-/**
  * 查询批处理信息列表
  */
 export function listBatchInfo(params: BatchInfo.QueryParams) {

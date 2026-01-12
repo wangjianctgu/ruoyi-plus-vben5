@@ -31,8 +31,8 @@ import dayjs from 'dayjs';
 import {
   deleteCaliber,
   setCaliber,
-  SUBSYSTEM_ID,
 } from '#/api/beehive/reportDesign';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 const emit = defineEmits<{
   saveSuccess: [];
@@ -168,7 +168,7 @@ function handleDelete(record: ReportDesign.Caliber) {
           )[0];
 
         await deleteCaliber({
-          ssid: SUBSYSTEM_ID,
+          ssid: getSsIdFromPath(),
           caliberId: record.caliberId,
           lastCaliberId: latestCaliber?.caliberId || '',
           lastEndDate: latestCaliber?.endDate || '2099-12-31',
