@@ -62,8 +62,27 @@ async function loadTree() {
 
   const ret = await props.api();
 
-  deptTreeArray.value = ret;
+  // 修改 label 显示格式为"机构部门名称[机构部门编号]"
+  deptTreeArray.value = formatDeptTreeLabel(ret);
   showTreeSkeleton.value = false;
+}
+
+/**
+ * 格式化部门树数据的 label，显示为"机构部门名称[机构部门编号]"
+ */
+function formatDeptTreeLabel(data: DeptTree[]): DeptTree[] {
+  return data.map((item) => {
+    const newItem = { ...item };
+    // 如果有 deptNo，则修改 label 显示格式
+    if (newItem.deptNo) {
+      newItem.label = `${newItem.label}[${newItem.deptNo}]`;
+    }
+    // 如果有子节点，递归处理
+    if (newItem.children && newItem.children.length > 0) {
+      newItem.children = formatDeptTreeLabel(newItem.children);
+    }
+    return newItem;
+  });
 }
 
 async function handleReload() {
