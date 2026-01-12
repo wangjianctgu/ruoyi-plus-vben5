@@ -7,6 +7,7 @@ import { requestClient } from '#/api/request';
 enum Api {
   deptList = '/system/dept/list',
   deptNodeInfo = '/system/dept/list/exclude',
+  deptIncludeInfo = '/system/dept/list/include',
   lpInstList = '/system/dept/lpInstList',
   root = '/system/dept',
 }
@@ -31,6 +32,15 @@ export function deptList(params?: {
  */
 export function deptNodeList(deptId: ID) {
   return requestClient.get<Dept[]>(`${Api.deptNodeInfo}/${deptId}`);
+}
+
+/**
+ * 查询部门列表（包含节点及其子节点）
+ * @param deptId 部门ID
+ * @returns 部门列表
+ */
+export function deptIncludeList(deptId: ID) {
+  return requestClient.get<Dept[]>(`${Api.deptIncludeInfo}/${deptId}`);
 }
 
 /**

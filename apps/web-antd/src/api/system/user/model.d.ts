@@ -110,6 +110,7 @@ export interface DeptTree {
   label: string;
   weight: number;
   deptType: string;
+  deptNo?: string;
   children?: DeptTree[];
 }
 

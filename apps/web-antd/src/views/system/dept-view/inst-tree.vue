@@ -79,6 +79,10 @@ function filterDeptTree(data: DeptTree[]): DeptTree[] {
   return data
     .map((item) => {
       const newItem = { ...item };
+      // 修改 label 显示格式为"机构名称[机构编号]"
+      if (newItem.deptNo) {
+        newItem.label = `${newItem.label}[${newItem.deptNo}]`;
+      }
       // 如果有子节点，递归过滤
       if (newItem.children && newItem.children.length > 0) {
         newItem.children = filterDeptTree(newItem.children);

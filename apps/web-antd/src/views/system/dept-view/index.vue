@@ -7,10 +7,10 @@ import type { Dept } from '#/api/system/dept/model';
 import { nextTick, ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
-import { eachTree, getVxePopupContainer } from '@vben/utils';
+import { eachTree } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deptList } from '#/api/system/dept';
+import { deptList, deptIncludeList } from '#/api/system/dept';
 
 import { columns, querySchema } from './data';
 import deptViewModal from './dept-view-modal.vue';
@@ -52,21 +52,23 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async (_, formValues = {}) => {
-        const resp = await deptList({
-          ...formValues,
-        });
+        let resp: Dept[];
 
-        // 过滤掉类型为机构的数据（deptType = '0'），只显示部门
-        let filteredData = resp.filter((item: Dept) => item.deptType !== '0');
-
-        // 如果选择了机构，则只显示该机构下的部门
+        // 如果选择了机构，则查询该机构下的所有部门（包括所有子孙部门）
         if (selectDeptId.value.length === 1) {
           const selectedInstId = selectDeptId.value[0];
-          filteredData = filteredData.filter((item: Dept) => {
-            // 递归检查部门是否属于选中的机构
-            return isDeptUnderInst(item, selectedInstId);
+          console.log('选中的机构ID=', selectedInstId);
+          // 使用 deptIncludeList 接口查询该机构及其子节点的所有部门
+          resp = await deptIncludeList(selectedInstId);
+        } else {
+          // 未选择机构时，查询所有部门
+          resp = await deptList({
+            ...formValues,
           });
         }
+
+        // 过滤掉类型为机构的数据（deptType = '0'），只显示部门
+        const filteredData = resp.filter((item: Dept) => item.deptType !== '0');
 
         return { rows: filteredData };
       },
@@ -93,27 +95,6 @@ const gridOptions: VxeGridProps = {
   },
   id: 'system-dept-view-index',
 };
-
-/**
- * 检查部门是否属于指定的机构
- * @param dept 部门对象
- * @param instId 机构ID
- */
-function isDeptUnderInst(dept: Dept, instId: string): boolean {
-  // 如果部门的parentId等于机构ID，则直接返回true
-  if (String(dept.parentId) === instId) {
-    return true;
-  }
-
-  // 如果部门有父级，递归检查
-  if (dept.parentId) {
-    // 需要从完整数据中查找父级
-    // 这里简化处理，实际可能需要构建父子映射关系
-    return String(dept.parentId) === instId;
-  }
-
-  return false;
-}
 
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
