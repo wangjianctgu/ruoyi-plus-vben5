@@ -41,6 +41,7 @@ import {
   deleteReport,
   listReport,
 } from '#/api/beehive/reportDesign';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 import { columns, querySchema } from './data';
 import BeeUploadModal from './modals/bee-upload-modal.vue';
@@ -49,7 +50,6 @@ import HistoryImportModal from './modals/history-import-modal.vue';
 import LogViewModal from './modals/log-view-modal.vue';
 import MakeBeeModal from './modals/make-bee-modal.vue';
 import TemplateImportModal from './modals/template-import-modal.vue';
-import { getSsIdFromPath } from '#/utils/ssid';
 
 const router = useRouter();
 
@@ -156,12 +156,16 @@ function handleDelete(row: ReportDesign.ReportRecord) {
         h(
           'div',
           { style: { marginTop: '15px' } },
-          h(Checkbox, {
-            checked: deletePhysicalTable.value,
-            'onUpdate:checked': (val: boolean) => {
-              deletePhysicalTable.value = val;
+          h(
+            Checkbox,
+            {
+              checked: deletePhysicalTable.value,
+              'onUpdate:checked': (val: boolean) => {
+                deletePhysicalTable.value = val;
+              },
             },
-          }, () => '同时删除物理表'),
+            () => '同时删除物理表',
+          ),
         ),
       ]),
     okType: 'danger',

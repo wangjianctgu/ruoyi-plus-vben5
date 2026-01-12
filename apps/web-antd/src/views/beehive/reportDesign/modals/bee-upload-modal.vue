@@ -26,8 +26,8 @@ import {
 } from 'ant-design-vue';
 
 import { beeUpload } from '#/api/beehive/reportDesign';
-import { getSsIdFromPath } from '#/utils/ssid';
 import { getDictOptions } from '#/utils/dict';
+import { getSsIdFromPath } from '#/utils/ssid';
 
 const emit = defineEmits<{
   success: [threadId: string, type: string, name: string];

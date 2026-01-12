@@ -28,10 +28,7 @@ import {
 } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
-import {
-  deleteCaliber,
-  setCaliber,
-} from '#/api/beehive/reportDesign';
+import { deleteCaliber, setCaliber } from '#/api/beehive/reportDesign';
 import { getSsIdFromPath } from '#/utils/ssid';
 
 const emit = defineEmits<{
