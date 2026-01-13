@@ -83,15 +83,25 @@ export const columns: VxeGridProps['columns'] = [
   {
     title: '排序',
     field: 'roleSort',
+    width: 70,
   },
   {
     title: '状态',
     field: 'status',
     slots: { default: 'status' },
+    width: 100,
   },
   {
     title: '创建时间',
     field: 'createTime',
+  },
+  {
+    field: 'permission',
+    fixed: 'right',
+    slots: { default: 'permission' },
+    title: '权限分配',
+    resizable: false,
+    width: 'auto',
   },
   {
     field: 'action',

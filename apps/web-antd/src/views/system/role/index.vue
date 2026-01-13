@@ -26,6 +26,7 @@ import { commonDownloadExcel } from '#/utils/file/download';
 import { columns, querySchema } from './data';
 import roleAuthModal from './role-auth-modal.vue';
 import roleDrawer from './role-drawer.vue';
+import roleResScopeModal from './role-res-scope-modal.vue';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -128,9 +129,22 @@ const [RoleAuthModal, authModalApi] = useVbenModal({
   connectedComponent: roleAuthModal,
 });
 
+const [RoleResScopeModal, resScopeModalApi] = useVbenModal({
+  connectedComponent: roleResScopeModal,
+});
+
 function handleAuthEdit(record: Role) {
   authModalApi.setData({ id: record.roleId });
   authModalApi.open();
+}
+
+function handleResScope(record: Role) {
+  resScopeModalApi.setData({
+    id: record.roleId,
+    roleName: record.roleName,
+    roleKey: record.roleKey,
+  });
+  resScopeModalApi.open();
 }
 
 const router = useRouter();
@@ -180,6 +194,34 @@ function handleAssignRole(record: Role) {
           @reload="tableApi.query()"
         />
       </template>
+      <template #permission="{ row }">
+        <!-- 租户管理员不可修改admin角色 防止误操作 -->
+        <!-- 超级管理员可通过租户切换来操作租户管理员角色 -->
+        <template
+          v-if="!row.superAdmin && (row.roleKey !== 'admin' || isSuperAdmin)"
+        >
+          <Space>
+            <ghost-button
+              v-access:code="['system:role:edit']"
+              @click.stop="handleAuthEdit(row)"
+            >
+              数据权限
+            </ghost-button>
+            <ghost-button
+              v-access:code="['system:role:edit']"
+              @click.stop="handleResScope(row)"
+            >
+              资源权限
+            </ghost-button>
+            <ghost-button
+              v-access:code="['system:role:edit']"
+              @click.stop="handleAssignRole(row)"
+            >
+              分配用户
+            </ghost-button>
+          </Space>
+        </template>
+      </template>
       <template #action="{ row }">
         <!-- 租户管理员不可修改admin角色 防止误操作 -->
         <!-- 超级管理员可通过租户切换来操作租户管理员角色 -->
@@ -192,18 +234,6 @@ function handleAssignRole(record: Role) {
               @click.stop="handleEdit(row)"
             >
               {{ $t('pages.common.edit') }}
-            </ghost-button>
-            <ghost-button
-              v-access:code="['system:role:edit']"
-              @click.stop="handleAuthEdit(row)"
-            >
-              数据权限
-            </ghost-button>
-            <ghost-button
-              v-access:code="['system:role:edit']"
-              @click.stop="handleAssignRole(row)"
-            >
-              分配用户
             </ghost-button>
             <Popconfirm
               :get-popup-container="getVxePopupContainer"
@@ -225,5 +255,6 @@ function handleAssignRole(record: Role) {
     </BasicTable>
     <RoleDrawer @reload="tableApi.query()" />
     <RoleAuthModal @reload="tableApi.query()" />
+    <RoleResScopeModal />
   </Page>
 </template>
