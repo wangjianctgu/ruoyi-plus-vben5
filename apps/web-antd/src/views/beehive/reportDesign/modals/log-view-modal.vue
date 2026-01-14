@@ -373,8 +373,8 @@ onUnmounted(() => {
   gap: 6px;
   align-items: center;
   padding: 4px 10px;
-  background-color: #e6f4ff;
-  border: 1px solid #91caff;
+  background-color: rgb(22 119 255 / 10%);
+  border: 1px solid rgb(22 119 255 / 30%);
   border-radius: 4px;
   animation: pulse 1.5s infinite;
 }
@@ -394,26 +394,33 @@ onUnmounted(() => {
 }
 
 .log-content {
-  height: 400px;
-  padding: 12px;
+  height: 480px;
+  padding: 16px;
   overflow-y: auto;
   font-family: Consolas, Monaco, 'Courier New', monospace;
   font-size: 13px;
   line-height: 1.6;
-  background-color: #fafafa;
-  border: 1px solid #d9d9d9;
-  border-radius: 6px;
+  color: #333;
+  background-color: #f8f9fa;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
+  transition: all 0.3s ease;
 }
 
-/* 暗黑模式适配 */
-:deep(.dark) .log-content {
-  background-color: #1f1f1f;
-  border-color: #424242;
+/* 暗黑模式适配 - 使用 :global 确保能够匹配 html.dark 或 [data-theme='dark'] */
+:global(.dark) .log-content {
+  color: #e0e0e0;
+  background-color: #141414;
+  border-color: #303030;
 }
 
 .log-content :deep(span[style*='color:blue']) {
   font-weight: 500;
-  color: #1677ff !important;
+  color: #1890ff !important;
+}
+
+:global(.dark) .log-content :deep(span[style*='color:blue']) {
+  color: #3a96ff !important;
 }
 
 .log-content :deep(span[style*='color:red']) {
@@ -428,6 +435,6 @@ onUnmounted(() => {
 
 .log-content :deep(br) {
   display: block;
-  margin: 2px 0;
+  margin: 4px 0;
 }
 </style>
