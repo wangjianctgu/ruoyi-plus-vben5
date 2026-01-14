@@ -279,9 +279,9 @@ onUnmounted(() => {
               手动刷新
             </a-button>
           </a-button-group>
-          <span v-if="autoRefreshing" class="refresh-status">
+          <span v-if="autoRefreshing" class="beehive-refresh-status">
             <span class="refresh-dot"></span>
-            <span class="refresh-text">{{ countdown }}秒后刷新</span>
+            <span class="beehive-refresh-text">{{ countdown }}秒后刷新</span>
           </span>
         </div>
       </div>
@@ -309,7 +309,7 @@ onUnmounted(() => {
         <!-- 日志内容 -->
         <div
           ref="logContentRef"
-          class="log-content"
+          class="beehive-log-content h-[480px] overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-4 font-mono text-[13px] transition-all dark:border-[#303030] dark:bg-[#141414] dark:text-[#e0e0e0]"
           v-html="
             logHtml || '<span style=\'color: #999;\'>等待日志数据...</span>'
           "
@@ -368,7 +368,7 @@ onUnmounted(() => {
   align-items: center;
 }
 
-.refresh-status {
+.beehive-refresh-status {
   display: flex;
   gap: 6px;
   align-items: center;
@@ -387,53 +387,41 @@ onUnmounted(() => {
   animation: blink 1s infinite;
 }
 
-.refresh-text {
+.beehive-refresh-text {
   font-size: 12px;
   font-weight: 500;
   color: #1677ff;
 }
 
-.log-content {
-  height: 480px;
-  padding: 16px;
-  overflow-y: auto;
-  font-family: Consolas, Monaco, 'Courier New', monospace;
-  font-size: 13px;
+.beehive-log-content {
   line-height: 1.6;
-  color: #333;
-  background-color: #f8f9fa;
-  border: 1px solid #dcdfe6;
-  border-radius: 8px;
-  transition: all 0.3s ease;
+  --log-blue: #1890ff;
+  --log-red: #ff4d4f;
+  --log-green: #52c41a;
 }
 
-/* 暗黑模式适配 - 使用 :global 确保能够匹配 html.dark 或 [data-theme='dark'] */
-:global(.dark) .log-content {
-  color: #e0e0e0;
-  background-color: #141414;
-  border-color: #303030;
+:global(html.dark) .beehive-log-content {
+  --log-blue: #3a96ff;
+  --log-red: #ff5a5c;
+  --log-green: #67c23a;
 }
 
-.log-content :deep(span[style*='color:blue']) {
+.beehive-log-content :deep(span[style*='color:blue']) {
   font-weight: 500;
-  color: #1890ff !important;
+  color: var(--log-blue) !important;
 }
 
-:global(.dark) .log-content :deep(span[style*='color:blue']) {
-  color: #3a96ff !important;
-}
-
-.log-content :deep(span[style*='color:red']) {
+.beehive-log-content :deep(span[style*='color:red']) {
   font-weight: 500;
-  color: #ff4d4f !important;
+  color: var(--log-red) !important;
 }
 
-.log-content :deep(span[style*='color:green']) {
+.beehive-log-content :deep(span[style*='color:green']) {
   font-weight: 500;
-  color: #52c41a !important;
+  color: var(--log-green) !important;
 }
 
-.log-content :deep(br) {
+.beehive-log-content :deep(br) {
   display: block;
   margin: 4px 0;
 }
