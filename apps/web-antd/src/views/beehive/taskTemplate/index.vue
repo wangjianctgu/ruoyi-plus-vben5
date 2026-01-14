@@ -4,6 +4,8 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { TaskTemplate } from '#/api/beehive/taskTemplate/model';
 
+import { useRouter } from 'vue-router';
+
 import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { getVxePopupContainer } from '@vben/utils';
 
@@ -33,6 +35,8 @@ import deployTaskModal from './deploy-task-modal.vue';
 import reportOrderModal from './report-order-modal.vue';
 import roleSettingModal from './role-setting-modal.vue';
 import taskTemplateDrawer from './task-template-drawer.vue';
+
+const router = useRouter();
 
 const formOptions: VbenFormProps = {
   schema: querySchema(),
@@ -151,10 +155,13 @@ function handleRoleSetting(row: TaskTemplate) {
   roleSettingModalApi.open();
 }
 
-function handleTaskManagement(_row: TaskTemplate) {
-  // Navigation or specialized modal for task management
-  // For now, just a placeholder or message
-  Modal.info({ title: '提醒', content: '任务管理功能开发中...' });
+function handleTaskManagement(row: TaskTemplate) {
+  router.push({
+    path: 'taskManagement',
+    query: {
+      taskTemplateId: row.taskTemplateId,
+    },
+  });
 }
 </script>
 

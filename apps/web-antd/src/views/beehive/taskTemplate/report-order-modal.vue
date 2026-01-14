@@ -197,5 +197,3 @@ const columns = [
     </Table>
   </BasicModal>
 </template>
-
-
