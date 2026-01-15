@@ -10,7 +10,7 @@ import dayjs from 'dayjs';
 
 interface Props {
   workDays: SysWorkDays[];
-  swcId: number;
+  swcId: String;
 }
 
 const props = defineProps<Props>();

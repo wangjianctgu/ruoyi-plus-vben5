@@ -154,6 +154,9 @@ const gridOptions: VxeGridProps = {
   columns,
   height: 'auto',
   keepSource: true,
+  pagerConfig: {
+    enabled: false,
+  },
   proxyConfig: {
     ajax: {
       query: async () => {

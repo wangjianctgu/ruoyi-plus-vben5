@@ -279,9 +279,9 @@ onUnmounted(() => {
               手动刷新
             </a-button>
           </a-button-group>
-          <span v-if="autoRefreshing" class="refresh-status">
+          <span v-if="autoRefreshing" class="beehive-refresh-status">
             <span class="refresh-dot"></span>
-            <span class="refresh-text">{{ countdown }}秒后刷新</span>
+            <span class="beehive-refresh-text">{{ countdown }}秒后刷新</span>
           </span>
         </div>
       </div>
@@ -309,7 +309,7 @@ onUnmounted(() => {
         <!-- 日志内容 -->
         <div
           ref="logContentRef"
-          class="log-content"
+          class="beehive-log-content h-[480px] overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-4 font-mono text-[13px] transition-all dark:border-[#303030] dark:bg-[#141414] dark:text-[#e0e0e0]"
           v-html="
             logHtml || '<span style=\'color: #999;\'>等待日志数据...</span>'
           "
@@ -368,13 +368,13 @@ onUnmounted(() => {
   align-items: center;
 }
 
-.refresh-status {
+.beehive-refresh-status {
   display: flex;
   gap: 6px;
   align-items: center;
   padding: 4px 10px;
-  background-color: #e6f4ff;
-  border: 1px solid #91caff;
+  background-color: rgb(22 119 255 / 10%);
+  border: 1px solid rgb(22 119 255 / 30%);
   border-radius: 4px;
   animation: pulse 1.5s infinite;
 }
@@ -387,47 +387,42 @@ onUnmounted(() => {
   animation: blink 1s infinite;
 }
 
-.refresh-text {
+.beehive-refresh-text {
   font-size: 12px;
   font-weight: 500;
   color: #1677ff;
 }
 
-.log-content {
-  height: 400px;
-  padding: 12px;
-  overflow-y: auto;
-  font-family: Consolas, Monaco, 'Courier New', monospace;
-  font-size: 13px;
+.beehive-log-content {
   line-height: 1.6;
-  background-color: #fafafa;
-  border: 1px solid #d9d9d9;
-  border-radius: 6px;
+  --log-blue: #1890ff;
+  --log-red: #ff4d4f;
+  --log-green: #52c41a;
 }
 
-/* 暗黑模式适配 */
-:deep(.dark) .log-content {
-  background-color: #1f1f1f;
-  border-color: #424242;
+:global(html.dark) .beehive-log-content {
+  --log-blue: #3a96ff;
+  --log-red: #ff5a5c;
+  --log-green: #67c23a;
 }
 
-.log-content :deep(span[style*='color:blue']) {
+.beehive-log-content :deep(span[style*='color:blue']) {
   font-weight: 500;
-  color: #1677ff !important;
+  color: var(--log-blue) !important;
 }
 
-.log-content :deep(span[style*='color:red']) {
+.beehive-log-content :deep(span[style*='color:red']) {
   font-weight: 500;
-  color: #ff4d4f !important;
+  color: var(--log-red) !important;
 }
 
-.log-content :deep(span[style*='color:green']) {
+.beehive-log-content :deep(span[style*='color:green']) {
   font-weight: 500;
-  color: #52c41a !important;
+  color: var(--log-green) !important;
 }
 
-.log-content :deep(br) {
+.beehive-log-content :deep(br) {
   display: block;
-  margin: 2px 0;
+  margin: 4px 0;
 }
 </style>
