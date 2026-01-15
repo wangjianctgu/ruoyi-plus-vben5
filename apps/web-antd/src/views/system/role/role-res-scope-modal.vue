@@ -2,10 +2,24 @@
 import { computed, nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { message } from 'ant-design-vue';
+import { Button, ButtonGroup, Input, message, Select, Table } from 'ant-design-vue';
 
 import { listOwlTimedTaskAll } from '#/api/owl/timedTask';
 import { batchAddRoleTask, listRoleTaskByRoleId } from '#/api/system/roleTask';
+import { getDictOptions } from '#/utils/dict';
+
+const AInputSearch = Input.Search;
+const AButton = Button;
+const AButtonGroup = ButtonGroup;
+const ASelect = Select;
+const ATable = Table;
+
+// 字典选项
+const runFreqOptions = getDictOptions('owl_run_freq');
+const autoRegFlagOptions = getDictOptions('owl_auto_reg_flag');
+const calendarFlagOptions = getDictOptions('owl_calendar_flag');
+const serverNodeOptions = getDictOptions('server_node');
+const taskTypeOptions = getDictOptions('owl_task_type');
 
 // 定义资源类型
 interface ResourceType {
@@ -20,6 +34,27 @@ interface Task {
   taskId: string;
   taskName: string;
   runFreq: string;
+  dayOffset?: number;
+  timeOffset?: string;
+  autoRegFlag?: string;
+  calendarId?: string;
+  calendarFlag?: string;
+  serverNode?: string;
+  taskType?: string;
+  checkFlagType?: string;
+  remark?: string;
+}
+
+/**
+ * 获取字典标签
+ * @param options 字典选项
+ * @param value 字典值
+ * @returns 字典标签
+ */
+function getDictLabel(options: any[], value: string | undefined): string {
+  if (!value) return '';
+  const option = options.find((item) => item.value === value);
+  return option?.label || value;
 }
 
 // 定义定时流程
@@ -106,6 +141,9 @@ const taskMultiple = ref(true);
 const taskQueryParams = ref({
   taskId: '',
   taskName: '',
+  runFreq: '',
+  autoRegFlag: '',
+  taskType: '',
 });
 const assignedTaskIds = ref<string[]>([]);
 const taskTableRef = ref();
@@ -188,6 +226,30 @@ const filteredTaskList = computed(() => {
       !item.taskName
         .toLowerCase()
         .includes(taskQueryParams.value.taskName.toLowerCase())
+    ) {
+      return false;
+    }
+
+    // 频度过滤
+    if (
+      taskQueryParams.value.runFreq &&
+      item.runFreq !== taskQueryParams.value.runFreq
+    ) {
+      return false;
+    }
+
+    // 自动运行过滤
+    if (
+      taskQueryParams.value.autoRegFlag &&
+      item.autoRegFlag !== taskQueryParams.value.autoRegFlag
+    ) {
+      return false;
+    }
+
+    // 任务类型过滤
+    if (
+      taskQueryParams.value.taskType &&
+      item.taskType !== taskQueryParams.value.taskType
     ) {
       return false;
     }
@@ -374,11 +436,6 @@ function loadRoleTaskList() {
 }
 
 function updateTaskTableSelection() {
-  // 清空当前选择
-  if (taskTableRef.value) {
-    taskTableRef.value.clearSelectedRowKeys();
-  }
-
   // 根据已分配的定时任务ID设置选中状态
   const selectedKeys: string[] = [];
   filteredTaskList.value.forEach((row) => {
@@ -581,8 +638,8 @@ function handleCancel() {
         <label class="mb-2 block text-sm font-medium text-gray-700"
           >资源权限</label
         >
-        <a-button-group>
-          <a-button
+        <AButtonGroup>
+          <AButton
             v-for="resource in resourceTypes"
             :key="resource.id"
             :type="selectedResourceId === resource.id ? 'primary' : 'default'"
@@ -593,8 +650,8 @@ function handleCancel() {
               <component :is="resource.icon" />
             </template>
             {{ resource.label }}
-          </a-button>
-        </a-button-group>
+          </AButton>
+        </AButtonGroup>
       </div>
 
       <!-- 资源列表区域 -->
@@ -603,40 +660,103 @@ function handleCancel() {
         <template v-if="selectedResourceId === 0">
           <!-- 操作和查询 -->
           <div class="mb-4 flex items-center gap-2">
-            <a-button
+            <AButton
               type="primary"
               :disabled="taskMultiple"
               @click="handleTaskAuth"
             >
               分配任务权限
-            </a-button>
+            </AButton>
             <div class="flex-1">
               <template v-if="taskShowSearch">
-                <a-input-search
+                <AInputSearch
                   v-model:value="taskQueryParams.taskId"
                   placeholder="请输入任务编号"
-                  style="width: 140px"
+                  style="width: 120px"
                 />
-                <a-input-search
+                <AInputSearch
                   v-model:value="taskQueryParams.taskName"
                   placeholder="请输入任务名称"
-                  style="width: 140px"
+                  style="width: 120px"
                 />
-                <a-button @click="taskShowSearch = false">隐藏搜索</a-button>
+                <ASelect
+                  v-model:value="taskQueryParams.runFreq"
+                  placeholder="请选择频度"
+                  allowClear
+                  style="width: 120px"
+                  :options="runFreqOptions"
+                  :field-names="{ label: 'label', value: 'value' }"
+                />
+                <ASelect
+                  v-model:value="taskQueryParams.autoRegFlag"
+                  placeholder="请选择自动运行"
+                  allowClear
+                  style="width: 120px"
+                  :options="autoRegFlagOptions"
+                  :field-names="{ label: 'label', value: 'value' }"
+                />
+                <ASelect
+                  v-model:value="taskQueryParams.taskType"
+                  placeholder="请选择任务类型"
+                  allowClear
+                  style="width: 120px"
+                  :options="taskTypeOptions"
+                  :field-names="{ label: 'label', value: 'value' }"
+                />
+                <AButton @click="taskShowSearch = false">隐藏搜索</AButton>
               </template>
               <template v-else>
-                <a-button @click="taskShowSearch = true">显示搜索</a-button>
+                <AButton @click="taskShowSearch = true">显示搜索</AButton>
               </template>
             </div>
           </div>
 
           <!-- 定时任务列表表格 -->
-          <a-table
+          <ATable
             ref="taskTableRef"
             :columns="[
-              { title: '任务编号', dataIndex: 'taskId', key: 'taskId' },
-              { title: '任务名称', dataIndex: 'taskName', key: 'taskName' },
-              { title: '频度', dataIndex: 'runFreq', key: 'runFreq' },
+              { title: '任务编号', dataIndex: 'taskId', key: 'taskId', width: 150 },
+              { title: '任务名称', dataIndex: 'taskName', key: 'taskName', width: 200 },
+              {
+                title: '频度',
+                dataIndex: 'runFreq',
+                key: 'runFreq',
+                width: 100,
+                customRender: ({ record }) => getDictLabel(runFreqOptions, record.runFreq)
+              },
+              { title: '偏移天数', dataIndex: 'dayOffset', key: 'dayOffset', width: 100 },
+              { title: '开始时间', dataIndex: 'timeOffset', key: 'timeOffset', width: 120 },
+              {
+                title: '自动运行',
+                dataIndex: 'autoRegFlag',
+                key: 'autoRegFlag',
+                width: 100,
+                customRender: ({ record }) => getDictLabel(autoRegFlagOptions, record.autoRegFlag)
+              },
+              { title: '工作日历编号', dataIndex: 'calendarId', key: 'calendarId', width: 150 },
+              {
+                title: '节假日逻辑',
+                dataIndex: 'calendarFlag',
+                key: 'calendarFlag',
+                width: 120,
+                customRender: ({ record }) => getDictLabel(calendarFlagOptions, record.calendarFlag)
+              },
+              {
+                title: '服务器节点',
+                dataIndex: 'serverNode',
+                key: 'serverNode',
+                width: 120,
+                customRender: ({ record }) => getDictLabel(serverNodeOptions, record.serverNode)
+              },
+              {
+                title: '任务类型',
+                dataIndex: 'taskType',
+                key: 'taskType',
+                width: 120,
+                customRender: ({ record }) => getDictLabel(taskTypeOptions, record.taskType)
+              },
+              { title: 'ok文件标识类型', dataIndex: 'checkFlagType', key: 'checkFlagType', width: 150 },
+              { title: '备注', dataIndex: 'remark', key: 'remark', width: 200 },
             ]"
             :data-source="filteredTaskList"
             :loading="taskLoading"
@@ -646,6 +766,7 @@ function handleCancel() {
             }"
             :scroll="{ y: 400 }"
             row-key="taskId"
+            size="small"
           />
         </template>
 
@@ -653,35 +774,35 @@ function handleCancel() {
         <template v-else-if="selectedResourceId === 1">
           <!-- 操作和查询 -->
           <div class="mb-4 flex items-center gap-2">
-            <a-button
+            <AButton
               type="primary"
               :disabled="jobMultiple"
               @click="handleJobAuth"
             >
               分配权限
-            </a-button>
+            </AButton>
             <div class="flex-1">
               <template v-if="jobShowSearch">
-                <a-input-search
+                <AInputSearch
                   v-model:value="jobQueryParams.jobId"
                   placeholder="请输入流程编号"
                   style="width: 140px"
                 />
-                <a-input-search
+                <AInputSearch
                   v-model:value="jobQueryParams.jobName"
                   placeholder="请输入流程名称"
                   style="width: 140px"
                 />
-                <a-button @click="jobShowSearch = false">隐藏搜索</a-button>
+                <AButton @click="jobShowSearch = false">隐藏搜索</AButton>
               </template>
               <template v-else>
-                <a-button @click="jobShowSearch = true">显示搜索</a-button>
+                <AButton @click="jobShowSearch = true">显示搜索</AButton>
               </template>
             </div>
           </div>
 
           <!-- 定时流程列表表格 -->
-          <a-table
+          <ATable
             :columns="[
               { title: '流程编号', dataIndex: 'jobId', key: 'jobId' },
               { title: '流程名称', dataIndex: 'jobName', key: 'jobName' },
@@ -702,35 +823,35 @@ function handleCancel() {
         <template v-else-if="selectedResourceId === 2">
           <!-- 操作和查询 -->
           <div class="mb-4 flex items-center gap-2">
-            <a-button
+            <AButton
               type="primary"
               :disabled="reportMultiple"
               @click="handleReportAuth"
             >
               分配报表权限
-            </a-button>
+            </AButton>
             <div class="flex-1">
               <template v-if="reportShowSearch">
-                <a-input-search
+                <AInputSearch
                   v-model:value="reportQueryParams.reportId"
                   placeholder="请输入报表编号"
                   style="width: 140px"
                 />
-                <a-input-search
+                <AInputSearch
                   v-model:value="reportQueryParams.reportName"
                   placeholder="请输入报表名称"
                   style="width: 140px"
                 />
-                <a-button @click="reportShowSearch = false">隐藏搜索</a-button>
+                <AButton @click="reportShowSearch = false">隐藏搜索</AButton>
               </template>
               <template v-else>
-                <a-button @click="reportShowSearch = true">显示搜索</a-button>
+                <AButton @click="reportShowSearch = true">显示搜索</AButton>
               </template>
             </div>
           </div>
 
           <!-- 报表列表表格 -->
-          <a-table
+          <ATable
             :columns="[
               { title: '报表编号', dataIndex: 'reportId', key: 'reportId' },
               { title: '报表名称', dataIndex: 'reportName', key: 'reportName' },
@@ -755,39 +876,39 @@ function handleCancel() {
         <template v-else-if="selectedResourceId === 3">
           <!-- 操作和查询 -->
           <div class="mb-4 flex items-center gap-2">
-            <a-button
+            <AButton
               type="primary"
               :disabled="taskTemplateMultiple"
               @click="handleTaskTemplateAuth"
             >
               分配权限
-            </a-button>
+            </AButton>
             <div class="flex-1">
               <template v-if="taskTemplateShowSearch">
-                <a-input-search
+                <AInputSearch
                   v-model:value="taskTemplateQueryParams.taskTemplateId"
                   placeholder="请输入任务模板编号"
                   style="width: 140px"
                 />
-                <a-input-search
+                <AInputSearch
                   v-model:value="taskTemplateQueryParams.taskTemplateName"
                   placeholder="请输入任务模板名称"
                   style="width: 140px"
                 />
-                <a-button @click="taskTemplateShowSearch = false">
+                <AButton @click="taskTemplateShowSearch = false">
                   隐藏搜索
-                </a-button>
+                </AButton>
               </template>
               <template v-else>
-                <a-button @click="taskTemplateShowSearch = true">
+                <AButton @click="taskTemplateShowSearch = true">
                   显示搜索
-                </a-button>
+                </AButton>
               </template>
             </div>
           </div>
 
           <!-- 报表任务模板列表表格 -->
-          <a-table
+          <ATable
             :columns="[
               {
                 title: '任务模板编号',
