@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, nextTick, ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
+import { message } from 'ant-design-vue';
+
+import { listOwlTimedTaskAll } from '#/api/owl/timedTask';
+import { batchAddRoleTask, listRoleTaskByRoleId } from '#/api/system/roleTask';
 
 // 定义资源类型
 interface ResourceType {
@@ -10,18 +15,75 @@ interface ResourceType {
   hasPermi: string[];
 }
 
+// 定义定时任务
+interface Task {
+  taskId: string;
+  taskName: string;
+  runFreq: string;
+}
+
+// 定义定时流程
+interface Job {
+  jobId: string;
+  jobName: string;
+  runFreq: string;
+}
+
+// 定义报表
+interface Report {
+  reportId: string;
+  reportName: string;
+  reportFreqence: string;
+}
+
+// 定义报表任务模板
+interface TaskTemplate {
+  taskTemplateId: string;
+  taskTemplateName: string;
+  ssId: string;
+}
+
 // 资源类型列表
 const resourceTypes = ref<ResourceType[]>([
-  { id: 0, label: '定时任务', icon: 'clock-circle', hasPermi: ['system:role:task'] },
+  {
+    id: 0,
+    label: '定时任务',
+    icon: 'clock-circle',
+    hasPermi: ['system:role:task'],
+  },
   { id: 1, label: '定时流程', icon: 'api', hasPermi: ['system:role:job'] },
   { id: 2, label: '报表', icon: 'file-text', hasPermi: ['system:role:report'] },
-  { id: 3, label: '报表任务模板', icon: 'file', hasPermi: ['system:role:taskTemplate'] },
+  {
+    id: 3,
+    label: '报表任务模板',
+    icon: 'file',
+    hasPermi: ['system:role:taskTemplate'],
+  },
 ]);
 
 const [BasicModal, modalApi] = useVbenModal({
   onConfirm: handleConfirm,
   onCancel: handleCancel,
   destroyOnClose: true,
+  onOpenChange: async (isOpen) => {
+    if (!isOpen) {
+      return null;
+    }
+    const data = modalApi.getData() as {
+      id: number;
+      roleKey: string;
+      roleName: string;
+    };
+    if (data) {
+      roleInfo.value = {
+        roleId: data.id,
+        roleName: data.roleName || '',
+        roleKey: data.roleKey || '',
+      };
+      // 加载资源权限数据
+      loadResourcePermissions();
+    }
+  },
 });
 
 // 当前选中的资源类型
@@ -34,26 +96,68 @@ const roleInfo = ref({
   roleKey: '',
 });
 
-// 监听模态框打开
-watch(
-  () => modalApi.state.data,
-  (data) => {
-    if (data) {
-      roleInfo.value = {
-        roleId: data.id,
-        roleName: data.roleName || '',
-        roleKey: data.roleKey || '',
-      };
-      // 加载资源权限数据
-      loadResourcePermissions();
-    }
-  },
-);
+// 定时任务相关数据
+const taskLoading = ref(false);
+const taskShowSearch = ref(true);
+const taskList = ref<Task[]>([]);
+const taskIds = ref<string[]>([]);
+const taskSingle = ref(true);
+const taskMultiple = ref(true);
+const taskQueryParams = ref({
+  taskId: '',
+  taskName: '',
+});
+const assignedTaskIds = ref<string[]>([]);
+const taskTableRef = ref();
+
+// 定时流程相关数据
+const jobLoading = ref(false);
+const jobShowSearch = ref(true);
+const jobList = ref<Job[]>([]);
+const jobIds = ref<string[]>([]);
+const jobSingle = ref(true);
+const jobMultiple = ref(true);
+const jobQueryParams = ref({
+  jobId: '',
+  jobName: '',
+});
+const assignedJobIds = ref<string[]>([]);
+
+// 报表相关数据
+const reportLoading = ref(false);
+const reportShowSearch = ref(true);
+const reportList = ref<Report[]>([]);
+const reportIds = ref<string[]>([]);
+const reportSingle = ref(true);
+const reportMultiple = ref(true);
+const reportQueryParams = ref({
+  reportId: '',
+  reportName: '',
+});
+const assignedReportIds = ref<string[]>([]);
+
+// 报表任务模板相关数据
+const taskTemplateLoading = ref(false);
+const taskTemplateShowSearch = ref(true);
+const taskTemplateList = ref<TaskTemplate[]>([]);
+const taskTemplateIds = ref<string[]>([]);
+const taskTemplateSingle = ref(true);
+const taskTemplateMultiple = ref(true);
+const taskTemplateQueryParams = ref({
+  taskTemplateId: '',
+  taskTemplateName: '',
+});
+const assignedTaskTemplateIds = ref<string[]>([]);
 
 // 加载资源权限数据
 function loadResourcePermissions() {
-  // TODO: 根据角色ID加载已分配的资源权限
-  console.log('加载角色资源权限:', roleInfo.value.roleId);
+  // 同时加载所有资源类型的数据和权限
+  nextTick(() => {
+    loadTaskListAndPermissions();
+    loadJobListAndPermissions();
+    loadReportListAndPermissions();
+    loadTaskTemplateListAndPermissions();
+  });
 }
 
 // 选择资源类型
@@ -61,9 +165,395 @@ function selectResource(id: number) {
   selectedResourceId.value = id;
 }
 
+// 过滤后的定时任务列表
+const filteredTaskList = computed(() => {
+  if (!taskList.value || taskList.value.length === 0) {
+    return [];
+  }
+
+  return taskList.value.filter((item) => {
+    // 任务编号过滤
+    if (
+      taskQueryParams.value.taskId &&
+      !item.taskId
+        .toLowerCase()
+        .includes(taskQueryParams.value.taskId.toLowerCase())
+    ) {
+      return false;
+    }
+
+    // 任务名称过滤
+    if (
+      taskQueryParams.value.taskName &&
+      !item.taskName
+        .toLowerCase()
+        .includes(taskQueryParams.value.taskName.toLowerCase())
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+});
+
+// 过滤后的定时流程列表
+const filteredJobList = computed(() => {
+  if (!jobList.value || jobList.value.length === 0) {
+    return [];
+  }
+
+  return jobList.value.filter((item) => {
+    // 流程编号过滤
+    if (
+      jobQueryParams.value.jobId &&
+      !item.jobId
+        .toLowerCase()
+        .includes(jobQueryParams.value.jobId.toLowerCase())
+    ) {
+      return false;
+    }
+
+    // 流程名称过滤
+    if (
+      jobQueryParams.value.jobName &&
+      !item.jobName
+        .toLowerCase()
+        .includes(jobQueryParams.value.jobName.toLowerCase())
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+});
+
+// 过滤后的报表列表
+const filteredReportList = computed(() => {
+  if (!reportList.value || reportList.value.length === 0) {
+    return [];
+  }
+
+  return reportList.value.filter((item) => {
+    // 报表编号过滤
+    if (
+      reportQueryParams.value.reportId &&
+      !item.reportId
+        .toLowerCase()
+        .includes(reportQueryParams.value.reportId.toLowerCase())
+    ) {
+      return false;
+    }
+
+    // 报表名称过滤
+    if (
+      reportQueryParams.value.reportName &&
+      !item.reportName
+        .toLowerCase()
+        .includes(reportQueryParams.value.reportName.toLowerCase())
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+});
+
+// 过滤后的报表任务模板列表
+const filteredTaskTemplateList = computed(() => {
+  if (!taskTemplateList.value || taskTemplateList.value.length === 0) {
+    return [];
+  }
+
+  return taskTemplateList.value.filter((item) => {
+    // 任务模板编号过滤
+    if (
+      taskTemplateQueryParams.value.taskTemplateId &&
+      !item.taskTemplateId
+        .toLowerCase()
+        .includes(taskTemplateQueryParams.value.taskTemplateId.toLowerCase())
+    ) {
+      return false;
+    }
+
+    // 任务模板名称过滤
+    if (
+      taskTemplateQueryParams.value.taskTemplateName &&
+      !item.taskTemplateName
+        .toLowerCase()
+        .includes(taskTemplateQueryParams.value.taskTemplateName.toLowerCase())
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+});
+
+// 定时任务相关方法
+function getTaskList() {
+  taskLoading.value = true;
+  return listOwlTimedTaskAll({})
+    .then((response) => {
+      taskList.value = response || [];
+      taskLoading.value = false;
+      return response;
+    })
+    .catch(() => {
+      taskLoading.value = false;
+      message.error('获取定时任务列表失败');
+      throw new Error('获取定时任务列表失败');
+    });
+}
+
+function handleTaskSelectionChange(selection: Task[]) {
+  taskIds.value = selection.map((item) => item.taskId);
+  taskSingle.value = selection.length !== 1;
+  taskMultiple.value = selection.length === 0;
+}
+
+function handleTaskAuth() {
+  if (taskIds.value.length === 0) {
+    message.warning('请选择要分配权限的定时任务');
+    return;
+  }
+
+  // 构建角色任务关联列表
+  const roleTaskList = taskIds.value.map((taskId) => ({
+    roleId: roleInfo.value.roleId,
+    taskId: taskId,
+  }));
+
+  // 批量插入定时任务权限
+  batchInsertRoleTask(roleTaskList);
+}
+
+/** 批量插入角色定时任务权限 */
+function batchInsertRoleTask(roleTaskList: { roleId: number; taskId: string }[]) {
+  const hide = message.loading('正在分配定时任务权限...', 0);
+
+  // 调用批量插入API
+  batchAddRoleTask(roleTaskList)
+    .then(() => {
+      hide();
+      message.success('定时任务权限分配成功');
+
+      // 重新查询已分配的定时任务权限并更新选中状态
+      loadRoleTaskList().then(() => {
+        nextTick(() => {
+          updateTaskTableSelection();
+        });
+      });
+
+      // 清空选择
+      taskIds.value = [];
+      taskSingle.value = true;
+      taskMultiple.value = true;
+    })
+    .catch(() => {
+      hide();
+      message.error('定时任务权限分配失败');
+    });
+}
+
+function loadRoleTaskList() {
+  if (!roleInfo.value.roleId) {
+    return Promise.resolve();
+  }
+
+  return listRoleTaskByRoleId(roleInfo.value.roleId)
+    .then((response) => {
+      // 提取已分配的定时任务ID列表
+      assignedTaskIds.value = response.map((item: any) => item.taskId);
+      return response;
+    })
+    .catch(() => {
+      assignedTaskIds.value = [];
+      message.error('获取已分配定时任务权限失败');
+      throw new Error('获取已分配定时任务权限失败');
+    });
+}
+
+function updateTaskTableSelection() {
+  // 清空当前选择
+  if (taskTableRef.value) {
+    taskTableRef.value.clearSelectedRowKeys();
+  }
+
+  // 根据已分配的定时任务ID设置选中状态
+  const selectedKeys: string[] = [];
+  filteredTaskList.value.forEach((row) => {
+    if (assignedTaskIds.value.includes(row.taskId)) {
+      selectedKeys.push(row.taskId);
+    }
+  });
+
+  // 更新选中状态
+  taskIds.value = selectedKeys;
+  taskSingle.value = selectedKeys.length !== 1;
+  taskMultiple.value = selectedKeys.length === 0;
+}
+
+function loadTaskListAndPermissions() {
+  Promise.all([getTaskList(), loadRoleTaskList()])
+    .then(() => {
+      nextTick(() => {
+        updateTaskTableSelection();
+      });
+    })
+    .catch((error) => {
+      console.error('加载定时任务数据失败:', error);
+    });
+}
+
+// 定时流程相关方法
+function getJobList() {
+  jobLoading.value = true;
+  // TODO: 调用 API 获取定时流程列表
+  jobList.value = [];
+  jobLoading.value = false;
+  return Promise.resolve();
+}
+
+function handleJobSelectionChange(selection: Job[]) {
+  jobIds.value = selection.map((item) => item.jobId);
+  jobSingle.value = selection.length !== 1;
+  jobMultiple.value = selection.length === 0;
+}
+
+function handleJobAuth() {
+  if (jobIds.value.length === 0) {
+    // TODO: 显示提示信息
+  }
+
+  // TODO: 批量插入定时流程权限
+}
+
+function loadRoleJobList() {
+  if (!roleInfo.value.roleId) {
+    return Promise.resolve();
+  }
+
+  // TODO: 查询角色已分配的定时流程权限
+  assignedJobIds.value = [];
+  return Promise.resolve();
+}
+
+function updateJobTableSelection() {
+  // TODO: 更新定时流程表格选中状态
+}
+
+function loadJobListAndPermissions() {
+  Promise.all([getJobList(), loadRoleJobList()])
+    .then(() => {
+      nextTick(() => {
+        updateJobTableSelection();
+      });
+    })
+    .catch((error) => {
+      console.error('加载定时流程数据失败:', error);
+    });
+}
+
+// 报表相关方法
+function getReportList() {
+  reportLoading.value = true;
+  // TODO: 调用 API 获取报表列表
+  reportList.value = [];
+  reportLoading.value = false;
+  return Promise.resolve();
+}
+
+function handleReportSelectionChange(selection: Report[]) {
+  reportIds.value = selection.map((item) => item.reportId);
+  reportSingle.value = selection.length !== 1;
+  reportMultiple.value = selection.length === 0;
+}
+
+function handleReportAuth() {
+  if (reportIds.value.length === 0) {
+    // TODO: 显示提示信息
+  }
+
+  // TODO: 批量插入报表权限
+}
+
+function loadRoleReportList() {
+  if (!roleInfo.value.roleId) {
+    return Promise.resolve();
+  }
+
+  // TODO: 查询角色已分配的报表权限
+  assignedReportIds.value = [];
+  return Promise.resolve();
+}
+
+function updateReportTableSelection() {
+  // TODO: 更新报表表格选中状态
+}
+
+function loadReportListAndPermissions() {
+  Promise.all([getReportList(), loadRoleReportList()])
+    .then(() => {
+      nextTick(() => {
+        updateReportTableSelection();
+      });
+    })
+    .catch((error) => {
+      console.error('加载报表数据失败:', error);
+    });
+}
+
+// 报表任务模板相关方法
+function getTaskTemplateList() {
+  taskTemplateLoading.value = true;
+  // TODO: 调用 API 获取报表任务模板列表
+  taskTemplateList.value = [];
+  taskTemplateLoading.value = false;
+  return Promise.resolve();
+}
+
+function handleTaskTemplateSelectionChange(selection: TaskTemplate[]) {
+  taskTemplateIds.value = selection.map((item) => item.taskTemplateId);
+  taskTemplateSingle.value = selection.length !== 1;
+  taskTemplateMultiple.value = selection.length === 0;
+}
+
+function handleTaskTemplateAuth() {
+  if (taskTemplateIds.value.length === 0) {
+    // TODO: 显示提示信息
+  }
+
+  // TODO: 批量插入报表任务模板权限
+}
+
+function loadRoleTaskTemplateList() {
+  if (!roleInfo.value.roleId) {
+    return Promise.resolve();
+  }
+
+  // TODO: 查询角色已分配的报表任务模板权限
+  assignedTaskTemplateIds.value = [];
+  return Promise.resolve();
+}
+
+function updateTaskTemplateTableSelection() {
+  // TODO: 更新报表任务模板表格选中状态
+}
+
+function loadTaskTemplateListAndPermissions() {
+  Promise.all([getTaskTemplateList(), loadRoleTaskTemplateList()])
+    .then(() => {
+      nextTick(() => {
+        updateTaskTemplateTableSelection();
+      });
+    })
+    .catch((error) => {
+      console.error('加载报表任务模板数据失败:', error);
+    });
+}
+
 // 处理确认
 function handleConfirm() {
-  // TODO: 保存资源权限
   modalApi.close();
 }
 
@@ -74,23 +564,23 @@ function handleCancel() {
 </script>
 
 <template>
-  <BasicModal class="w-[900px]" title="资源权限">
+  <BasicModal class="w-[1000px]" title="分配资源权限">
     <div class="space-y-4">
       <!-- 角色信息 -->
-      <div class="flex gap-4">
-        <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 mb-1">角色名称</label>
-          <a-input v-model:value="roleInfo.roleName" disabled />
-        </div>
-        <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 mb-1">权限字符</label>
-          <a-input v-model:value="roleInfo.roleKey" disabled />
-        </div>
-      </div>
+            <div class="flex gap-4">
+              <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700">角色名称：<span class="text-[#333333]">{{ roleInfo.roleName }}</span></label>
+              </div>
+              <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700">权限字符：<span class="text-[#333333]">{{ roleInfo.roleKey }}</span></label>
+              </div>
+            </div>
 
       <!-- 资源类型选择 -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-2">资源权限</label>
+        <label class="mb-2 block text-sm font-medium text-gray-700"
+          >资源权限</label
+        >
         <a-button-group>
           <a-button
             v-for="resource in resourceTypes"
@@ -108,34 +598,219 @@ function handleCancel() {
       </div>
 
       <!-- 资源列表区域 -->
-      <div class="min-h-[400px] border rounded-lg p-4">
+      <div class="min-h-[400px] rounded-lg border p-4">
         <!-- 定时任务 -->
-        <div v-if="selectedResourceId === 0">
-          <div class="text-center text-gray-500 py-8">
-            定时任务资源权限列表
+        <template v-if="selectedResourceId === 0">
+          <!-- 操作和查询 -->
+          <div class="mb-4 flex items-center gap-2">
+            <a-button
+              type="primary"
+              :disabled="taskMultiple"
+              @click="handleTaskAuth"
+            >
+              分配任务权限
+            </a-button>
+            <div class="flex-1">
+              <template v-if="taskShowSearch">
+                <a-input-search
+                  v-model:value="taskQueryParams.taskId"
+                  placeholder="请输入任务编号"
+                  style="width: 140px"
+                />
+                <a-input-search
+                  v-model:value="taskQueryParams.taskName"
+                  placeholder="请输入任务名称"
+                  style="width: 140px"
+                />
+                <a-button @click="taskShowSearch = false">隐藏搜索</a-button>
+              </template>
+              <template v-else>
+                <a-button @click="taskShowSearch = true">显示搜索</a-button>
+              </template>
+            </div>
           </div>
-        </div>
+
+          <!-- 定时任务列表表格 -->
+          <a-table
+            ref="taskTableRef"
+            :columns="[
+              { title: '任务编号', dataIndex: 'taskId', key: 'taskId' },
+              { title: '任务名称', dataIndex: 'taskName', key: 'taskName' },
+              { title: '频度', dataIndex: 'runFreq', key: 'runFreq' },
+            ]"
+            :data-source="filteredTaskList"
+            :loading="taskLoading"
+            :row-selection="{
+              selectedRowKeys: taskIds,
+              onChange: handleTaskSelectionChange,
+            }"
+            :scroll="{ y: 400 }"
+            row-key="taskId"
+          />
+        </template>
 
         <!-- 定时流程 -->
-        <div v-else-if="selectedResourceId === 1">
-          <div class="text-center text-gray-500 py-8">
-            定时流程资源权限列表
+        <template v-else-if="selectedResourceId === 1">
+          <!-- 操作和查询 -->
+          <div class="mb-4 flex items-center gap-2">
+            <a-button
+              type="primary"
+              :disabled="jobMultiple"
+              @click="handleJobAuth"
+            >
+              分配权限
+            </a-button>
+            <div class="flex-1">
+              <template v-if="jobShowSearch">
+                <a-input-search
+                  v-model:value="jobQueryParams.jobId"
+                  placeholder="请输入流程编号"
+                  style="width: 140px"
+                />
+                <a-input-search
+                  v-model:value="jobQueryParams.jobName"
+                  placeholder="请输入流程名称"
+                  style="width: 140px"
+                />
+                <a-button @click="jobShowSearch = false">隐藏搜索</a-button>
+              </template>
+              <template v-else>
+                <a-button @click="jobShowSearch = true">显示搜索</a-button>
+              </template>
+            </div>
           </div>
-        </div>
+
+          <!-- 定时流程列表表格 -->
+          <a-table
+            :columns="[
+              { title: '流程编号', dataIndex: 'jobId', key: 'jobId' },
+              { title: '流程名称', dataIndex: 'jobName', key: 'jobName' },
+              { title: '频度', dataIndex: 'runFreq', key: 'runFreq' },
+            ]"
+            :data-source="filteredJobList"
+            :loading="jobLoading"
+            :row-selection="{
+              selectedRowKeys: jobIds,
+              onChange: handleJobSelectionChange,
+            }"
+            :scroll="{ y: 400 }"
+            row-key="jobId"
+          />
+        </template>
 
         <!-- 报表 -->
-        <div v-else-if="selectedResourceId === 2">
-          <div class="text-center text-gray-500 py-8">
-            报表资源权限列表
+        <template v-else-if="selectedResourceId === 2">
+          <!-- 操作和查询 -->
+          <div class="mb-4 flex items-center gap-2">
+            <a-button
+              type="primary"
+              :disabled="reportMultiple"
+              @click="handleReportAuth"
+            >
+              分配报表权限
+            </a-button>
+            <div class="flex-1">
+              <template v-if="reportShowSearch">
+                <a-input-search
+                  v-model:value="reportQueryParams.reportId"
+                  placeholder="请输入报表编号"
+                  style="width: 140px"
+                />
+                <a-input-search
+                  v-model:value="reportQueryParams.reportName"
+                  placeholder="请输入报表名称"
+                  style="width: 140px"
+                />
+                <a-button @click="reportShowSearch = false">隐藏搜索</a-button>
+              </template>
+              <template v-else>
+                <a-button @click="reportShowSearch = true">显示搜索</a-button>
+              </template>
+            </div>
           </div>
-        </div>
+
+          <!-- 报表列表表格 -->
+          <a-table
+            :columns="[
+              { title: '报表编号', dataIndex: 'reportId', key: 'reportId' },
+              { title: '报表名称', dataIndex: 'reportName', key: 'reportName' },
+              {
+                title: '频度',
+                dataIndex: 'reportFreqence',
+                key: 'reportFreqence',
+              },
+            ]"
+            :data-source="filteredReportList"
+            :loading="reportLoading"
+            :row-selection="{
+              selectedRowKeys: reportIds,
+              onChange: handleReportSelectionChange,
+            }"
+            :scroll="{ y: 400 }"
+            row-key="reportId"
+          />
+        </template>
 
         <!-- 报表任务模板 -->
-        <div v-else-if="selectedResourceId === 3">
-          <div class="text-center text-gray-500 py-8">
-            报表任务模板资源权限列表
+        <template v-else-if="selectedResourceId === 3">
+          <!-- 操作和查询 -->
+          <div class="mb-4 flex items-center gap-2">
+            <a-button
+              type="primary"
+              :disabled="taskTemplateMultiple"
+              @click="handleTaskTemplateAuth"
+            >
+              分配权限
+            </a-button>
+            <div class="flex-1">
+              <template v-if="taskTemplateShowSearch">
+                <a-input-search
+                  v-model:value="taskTemplateQueryParams.taskTemplateId"
+                  placeholder="请输入任务模板编号"
+                  style="width: 140px"
+                />
+                <a-input-search
+                  v-model:value="taskTemplateQueryParams.taskTemplateName"
+                  placeholder="请输入任务模板名称"
+                  style="width: 140px"
+                />
+                <a-button @click="taskTemplateShowSearch = false">
+                  隐藏搜索
+                </a-button>
+              </template>
+              <template v-else>
+                <a-button @click="taskTemplateShowSearch = true">
+                  显示搜索
+                </a-button>
+              </template>
+            </div>
           </div>
-        </div>
+
+          <!-- 报表任务模板列表表格 -->
+          <a-table
+            :columns="[
+              {
+                title: '任务模板编号',
+                dataIndex: 'taskTemplateId',
+                key: 'taskTemplateId',
+              },
+              {
+                title: '任务模板名称',
+                dataIndex: 'taskTemplateName',
+                key: 'taskTemplateName',
+              },
+              { title: '子系统ID', dataIndex: 'ssId', key: 'ssId' },
+            ]"
+            :data-source="filteredTaskTemplateList"
+            :loading="taskTemplateLoading"
+            :row-selection="{
+              selectedRowKeys: taskTemplateIds,
+              onChange: handleTaskTemplateSelectionChange,
+            }"
+            :scroll="{ y: 400 }"
+            row-key="taskTemplateId"
+          />
+        </template>
       </div>
     </div>
   </BasicModal>
