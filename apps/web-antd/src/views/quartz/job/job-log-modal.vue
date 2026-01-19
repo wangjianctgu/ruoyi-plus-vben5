@@ -2,7 +2,6 @@
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 
 import JobLogList from '../log/index.vue';
 
@@ -28,9 +27,7 @@ const jobId = ref<number>();
     <JobLogList :job-id="jobId" />
     <template #footer>
       <div class="flex justify-end">
-        <Button @click="modalApi.close()">
-          {{ $t('pages.common.close') }}
-        </Button>
+        <Button @click="modalApi.close()"> 关闭 </Button>
       </div>
     </template>
   </Modal>

@@ -4,7 +4,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { Job } from '#/api/quartz/job/model';
 
-import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 import { getVxePopupContainer } from '@vben/utils';
 
@@ -29,9 +29,9 @@ import { TableSwitch } from '#/components/table';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from '../job/data';
-import jobModal from '../job/job-modal.vue';
 import jobInfoModal from '../job/job-info-modal.vue';
 import jobLogModal from '../job/job-log-modal.vue';
+import jobModal from '../job/job-modal.vue';
 
 const formOptions: VbenFormProps = {
   schema: querySchema(),

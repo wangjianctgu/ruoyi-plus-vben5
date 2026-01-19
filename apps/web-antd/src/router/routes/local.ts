@@ -93,5 +93,14 @@ export const localMenuList: RouteRecordStringComponent[] = [
     name: 'About',
     path: '/vben-admin/about',
   },
+  {
+    component: '/owl/task/editTask',
+    meta: {
+      hideInMenu: true,
+      title: '编辑任务',
+    },
+    name: 'OwlTaskEdit',
+    path: '/owl/task/edit/:taskId?',
+  },
   ...localRoutes,
 ];

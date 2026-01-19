@@ -4,7 +4,6 @@ import type { JobLog } from '#/api/quartz/jobLog/model';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 
 defineOptions({
   name: 'JobLogDetailModal',
@@ -86,9 +85,7 @@ function jobGroupFormat(jobGroup?: string) {
     </div>
     <template #footer>
       <div class="flex justify-end">
-        <Button @click="modalApi.close()">
-          {{ $t('pages.common.close') }}
-        </Button>
+        <Button @click="modalApi.close()"> 关闭 </Button>
       </div>
     </template>
   </Modal>

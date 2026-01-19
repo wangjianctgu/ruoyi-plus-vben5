@@ -4,7 +4,6 @@ import type { Job } from '#/api/quartz/job/model';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 
 import { getJob } from '#/api/quartz/job';
 
@@ -104,9 +103,7 @@ function parseTime(time?: string) {
     </div>
     <template #footer>
       <div class="flex justify-end">
-        <Button @click="modalApi.close()">
-          {{ $t('pages.common.close') }}
-        </Button>
+        <Button @click="modalApi.close()"> 关闭 </Button>
       </div>
     </template>
   </Modal>
