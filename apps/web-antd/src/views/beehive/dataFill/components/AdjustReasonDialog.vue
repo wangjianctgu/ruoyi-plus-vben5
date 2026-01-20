@@ -24,11 +24,9 @@ import { ossUpload } from '#/api/system/oss';
 
 interface Props {
   visible: boolean;
-  reportInfo: {
-    bankId: string;
-    dataDate: string;
-    reportId: string;
-  };
+  bankId: string;
+  dataDate: string;
+  reportId: string;
 }
 
 const props = defineProps<Props>();
@@ -54,20 +52,16 @@ const columns = [
 ];
 
 async function loadAdjustReasons() {
-  if (
-    !props.reportInfo.reportId ||
-    !props.reportInfo.bankId ||
-    !props.reportInfo.dataDate
-  ) {
+  if (!props.reportId || !props.bankId || !props.dataDate) {
     return;
   }
 
   try {
     loading.value = true;
     const res = await getAdjustmentReasonList({
-      reportId: props.reportInfo.reportId,
-      bankId: props.reportInfo.bankId,
-      dataDate: props.reportInfo.dataDate,
+      reportId: props.reportId,
+      bankId: props.bankId,
+      dataDate: props.dataDate,
       pageNum: 1,
       pageSize: 50,
     });
@@ -100,9 +94,9 @@ async function handleSubmit() {
     }
 
     await insertAdjustmentReason({
-      reportId: props.reportInfo.reportId,
-      bankId: props.reportInfo.bankId,
-      dataDate: props.reportInfo.dataDate,
+      reportId: props.reportId,
+      bankId: props.bankId,
+      dataDate: props.dataDate,
       theMemo: memo.value,
       ossId,
       fileName,

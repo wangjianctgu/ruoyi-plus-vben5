@@ -515,7 +515,7 @@ async function handleExport() {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `Report_${reportId.value}_${dataDate.value}.xlsx`;
+        link.download = `${reportId.value}#${dataDate.value}#${bankId.value}.xlsx`;
         document.body.append(link);
         link.click();
         link.remove();
@@ -1118,6 +1118,13 @@ function handleOperation(key: string) {
   }
 }
 
+// 处理导入成功
+function handleImportSuccess() {
+  // 重新加载报表数据以显示导入的内容
+  loadReport();
+  fetchReportStatus();
+}
+
 onMounted(() => {
   loadReportOptions();
   loadReport();
@@ -1418,6 +1425,7 @@ onMounted(() => {
       :report-id="reportId"
       :data-date="dataDate"
       :bank-id="bankId"
+      @import-success="handleImportSuccess"
     />
     <DataTraceDrawer v-model:visible="dataTraceVisible" />
     <FormulaTraceDrawer

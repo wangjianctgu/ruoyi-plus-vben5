@@ -4,22 +4,26 @@ import { computed, ref, watch } from 'vue';
 import { InboxOutlined, InfoCircleOutlined } from '@ant-design/icons-vue';
 import { Button, Divider, message, Modal, Upload } from 'ant-design-vue';
 
+import { importReport } from '#/api/beehive/dataFill';
+import { getSsIdFromPath } from '#/utils/ssid';
+
 interface Props {
   visible: boolean;
-  reportInfo: {
-    bankId: string;
-    dataDate: string;
-    reportId: string;
-    reportName: string;
-    ssId: string;
-  };
+  reportId: string;
+  dataDate: string;
+  bankId: string;
+  reportName?: string;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  reportName: '',
+});
 const emit = defineEmits(['update:visible', 'importSuccess', 'close']);
 
 const importing = ref(false);
 const fileList = ref<any[]>([]);
+const showModifyDetails = ref(false);
+const modifyDetails = ref<Array<{ name: string; oldValue: string; value: string }>>([]);
 
 const dialogVisible = computed({
   get: () => props.visible,
@@ -65,34 +69,55 @@ async function handleSubmit() {
   try {
     importing.value = true;
 
-    // In a real application, you would use FormData and calls the API
-    // const formData = new FormData();
-    // formData.append('file', file);
-    // formData.append('ssId', props.reportInfo.ssId);
-    // ...
-    // const res = await importReport(formData);
-
-    // Mocking the success since I don't have the explicit importReport API yet in a clean way
-    // that accepts FormData in the requestClient (I will need to verify if requestClient handles it)
-
-    // Let's assume the API call would look like this:
-    /*
-    const res = await requestClient.post('/beehive/dataFill/importReport', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
-    */
-
-    message.info(
-      '由于 API 签名复杂，建议在 index.ts 中完善 importReport 后调用',
+    const ssId = getSsIdFromPath();
+    const data = await importReport(
+      file,
+      ssId,
+      props.reportId,
+      props.dataDate,
+      props.bankId,
     );
-    // For now, let's just emit a success event with mock data
-    emit('importSuccess', { modifyList: [] });
-    dialogVisible.value = false;
+
+    // 处理导入成功
+    handleImportSuccess(data);
   } catch (error: any) {
-    message.error(`导入失败: ${error.message}`);
+    message.error(`导入失败: ${error.message || '未知错误'}`);
   } finally {
     importing.value = false;
   }
+}
+
+function handleImportSuccess(data: any) {
+  // 关闭导入对话框
+  dialogVisible.value = false;
+  fileList.value = [];
+
+  // 触发成功事件，让父组件处理后续逻辑
+  emit('importSuccess', {
+    data,
+    modifyList: data?.modifyList || [],
+    cellTypeMismatchStr: data?.cellTypeMismatchStr,
+  });
+
+  if (data && data.modifyList && data.modifyList.length > 0) {
+    // 有修改数据，显示成功消息
+    message.success(`导入成功，共更新 ${data.modifyList.length} 条数据`);
+    // 显示修改详情
+    modifyDetails.value = data.modifyList;
+    showModifyDetails.value = true;
+  } else {
+    message.success('导入成功');
+  }
+
+  // 检查是否有单元格类型不匹配的警告信息
+  if (data && data.cellTypeMismatchStr) {
+    message.warning(`单元格类型警告: ${data.cellTypeMismatchStr}`);
+  }
+}
+
+function closeModifyDetails() {
+  showModifyDetails.value = false;
+  modifyDetails.value = [];
 }
 
 watch(
@@ -113,14 +138,14 @@ watch(
     @cancel="handleClose"
   >
     <div class="flex flex-col gap-4">
-      <div class="rounded bg-gray-50 p-4 text-sm text-gray-600">
+      <div
+        class="rounded bg-gray-50 p-4 text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+      >
         <p>
-          <strong>当前报表：</strong>{{ reportInfo.reportName }} ({{
-            reportInfo.reportId
-          }})
+          <strong>当前报表：</strong>{{ reportName || reportId }}
         </p>
-        <p><strong>数据日期：</strong>{{ reportInfo.dataDate }}</p>
-        <p><strong>机构代码：</strong>{{ reportInfo.bankId }}</p>
+        <p><strong>数据日期：</strong>{{ dataDate }}</p>
+        <p><strong>机构代码：</strong>{{ bankId }}</p>
       </div>
 
       <Divider />
@@ -159,5 +184,28 @@ watch(
         确认导入
       </Button>
     </template>
+  </Modal>
+
+  <!-- 修改详情弹窗 -->
+  <Modal
+    v-model:visible="showModifyDetails"
+    title="导入数据修改详情"
+    width="600px"
+    :footer="null"
+    @cancel="closeModifyDetails"
+  >
+    <div class="max-h-96 overflow-y-auto">
+      <p class="mb-3 text-gray-600">以下数据已被修改:</p>
+      <div
+        v-for="(item, index) in modifyDetails"
+        :key="index"
+        class="flex items-center border-b border-gray-100 py-2"
+      >
+        <span class="min-w-28 font-bold text-gray-800">{{ item.name }}</span>
+        <span class="ml-2 text-gray-400">{{ item.oldValue }}</span>
+        <span class="mx-2 font-bold text-blue-500">→</span>
+        <span class="font-bold text-green-500">{{ item.value }}</span>
+      </div>
+    </div>
   </Modal>
 </template>

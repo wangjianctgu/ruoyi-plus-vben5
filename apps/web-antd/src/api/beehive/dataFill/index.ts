@@ -319,3 +319,35 @@ export function queryReportFill(params: {
     params,
   });
 }
+
+/**
+ * 导入报表数据 (单个报表Excel导入)
+ */
+export function importReport(
+  file: File,
+  ssId: string,
+  reportId: string,
+  dataDate: string,
+  bankId: string,
+) {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('ssId', ssId);
+  formData.append('reportId', reportId);
+  formData.append('dataDate', dataDate);
+  formData.append('bankId', bankId);
+
+  return requestClient.post<{
+    cellTypeMismatchStr?: string;
+    modifyList?: Array<{
+      name: string;
+      oldValue: string;
+      value: string;
+    }>;
+  }>('/beehive/dataFill/importReport', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+    timeout: 60000, // 设置60秒超时，因为文件上传可能需要较长时间
+  });
+}
