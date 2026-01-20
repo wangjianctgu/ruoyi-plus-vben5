@@ -25,8 +25,8 @@ export const columns: VxeGridProps['columns'] = [
   { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '报表编号',
-    field: 'reportCode',
-    width: 120,
+    field: 'caliberId',
+    minWidth: 180,
     sortable: true,
   },
   {

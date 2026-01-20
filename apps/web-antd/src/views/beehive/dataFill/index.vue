@@ -17,6 +17,7 @@ import {
   ContainerOutlined,
   DownloadOutlined,
   EditOutlined,
+  EyeOutlined,
   InfoCircleOutlined,
   PlusOutlined,
   SettingOutlined,
@@ -90,6 +91,10 @@ async function loadTaskInstances() {
   try {
     const res = await listForCombo(ssId.value);
     taskInstanceOptions.value = res || [];
+    if (taskInstanceOptions.value.length > 0) {
+      const first = taskInstanceOptions.value[0]!;
+      selectedTaskInstance.value = `${first.taskTemplateId}_${first.dataDate}`;
+    }
   } catch {
     message.error('获取任务实例失败');
   }
@@ -107,10 +112,6 @@ async function loadBankTree(taskTemplateId: string, _dataDate: string) {
         ssId: ssId.value,
       });
       bankTreeData.value = (treeRes as any).treeData || [];
-      // Auto select first bank if none selected
-      if (!selectedBankId.value && bankTreeData.value.length > 0) {
-        selectedBankId.value = bankTreeData.value[0].id;
-      }
     }
   } catch {
     message.error('获取机构树失败');
@@ -118,7 +119,7 @@ async function loadBankTree(taskTemplateId: string, _dataDate: string) {
   }
 }
 
-watch(selectedTaskInstance, (newVal) => {
+watch(selectedTaskInstance, async (newVal) => {
   if (newVal) {
     const task = taskInstanceOptions.value.find(
       (t) => `${t.taskTemplateId}_${t.dataDate}` === newVal,
@@ -126,7 +127,14 @@ watch(selectedTaskInstance, (newVal) => {
     if (task) {
       queryParams.value.taskTemplateId = task.taskTemplateId;
       queryParams.value.dataDate = task.dataDate;
-      loadBankTree(task.taskTemplateId, task.dataDate);
+      // 先清空机构选择，再重新加载机构树
+      selectedBankId.value = undefined;
+      await loadBankTree(task.taskTemplateId, task.dataDate);
+      // 自动选择第一个机构并搜索
+      if (bankTreeData.value.length > 0) {
+        selectedBankId.value = bankTreeData.value[0].id;
+        // selectedBankId 的 watch 会自动触发 handleQuery
+      }
     }
   } else {
     queryParams.value.taskTemplateId = undefined;
@@ -141,8 +149,13 @@ watch(selectedBankId, () => {
 });
 
 const formOptions: VbenFormProps = {
-  showDefaultActions: false, // Custom actions in toolbar
+  commonConfig: {
+    labelWidth: 80,
+  },
+  handleSubmit: handleQuery,
+  handleReset: resetQuery,
   schema: querySchema(),
+  showDefaultActions: true,
 };
 
 const gridOptions: VxeGridProps = {
@@ -187,7 +200,14 @@ const gridOptions: VxeGridProps = {
 
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
-  gridOptions,
+  gridOptions: {
+    ...gridOptions,
+    loading: loading.value,
+  },
+});
+
+watch(loading, (val) => {
+  tableApi.setGridOptions({ loading: val });
 });
 
 function handleQuery() {
@@ -418,14 +438,6 @@ loadTaskInstances();
       <template #toolbar-tools>
         <Space>
           <Button
-            type="primary"
-            :disabled="!selectedBankId"
-            @click="handleQuery"
-          >
-            查询
-          </Button>
-          <Button @click="resetQuery">重置</Button>
-          <Button
             v-access:code="['beehive:dataFill:batchOperation']"
             type="primary"
             class="bg-blue-600"
@@ -507,7 +519,7 @@ loadTaskInstances();
           </Tooltip>
           <Tooltip title="查看">
             <Button type="link" size="small" @click="handleView(row)">
-              <template #icon><InfoCircleOutlined /></template>
+              <template #icon><EyeOutlined /></template>
             </Button>
           </Tooltip>
         </Space>
