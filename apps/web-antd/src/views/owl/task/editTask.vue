@@ -82,13 +82,37 @@ const ftpServerList = ref<any[]>([]);
 const localDirList = ref<any[]>([]);
 
 const rules = {
-  taskId: [{ required: true, message: '任务编码不能为空', trigger: 'blur', type: 'string' }],
-  taskName: [{ required: true, message: '任务名称不能为空', trigger: 'blur', type: 'string' }],
+  taskId: [
+    {
+      required: true,
+      message: '任务编码不能为空',
+      trigger: 'blur',
+      type: 'string',
+    },
+  ],
+  taskName: [
+    {
+      required: true,
+      message: '任务名称不能为空',
+      trigger: 'blur',
+      type: 'string',
+    },
+  ],
   taskType: [
-    { required: true, message: '任务类型不能为空', trigger: 'change', type: 'string' },
+    {
+      required: true,
+      message: '任务类型不能为空',
+      trigger: 'change',
+      type: 'string',
+    },
   ],
   checkFlagType: [
-    { required: true, message: 'ok文件标识类型不能为空', trigger: 'change', type: 'string' },
+    {
+      required: true,
+      message: 'ok文件标识类型不能为空',
+      trigger: 'change',
+      type: 'string',
+    },
   ],
 } as const;
 

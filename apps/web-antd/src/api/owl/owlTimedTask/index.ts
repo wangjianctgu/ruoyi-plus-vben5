@@ -3,6 +3,7 @@ import type { ID, IDS, PageQuery, PageResult } from '#/api/common';
 import { requestClient } from '#/api/request';
 
 enum Api {
+  export = '/owl/owlTimedTask/export',
   info = '/owl/owlTimedTask',
   list = '/owl/owlTimedTask/list',
   manualLaunchCheck = '/owl/job/manualLaunchCheck',
@@ -95,4 +96,16 @@ export function manualLaunchCheck(data: {
   workIds: string[];
 }) {
   return requestClient.postWithMsg<void>(Api.manualLaunchCheck, data);
+}
+
+/**
+ * 导出定时任务管理
+ * @param params 查询参数
+ * @returns Blob
+ */
+export function exportOwlTimedTask(params?: PageQuery) {
+  return requestClient.get<Blob>(Api.export, {
+    params,
+    responseType: 'blob',
+  });
 }

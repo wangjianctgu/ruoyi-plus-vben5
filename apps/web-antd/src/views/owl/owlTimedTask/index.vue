@@ -1,78 +1,71 @@
 <script setup lang="ts">
-import type { VbenFormProps } from '@vben/common-ui';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { OwlTimedTask } from '#/api/owl/owlTimedTask/model';
 
-import { reactive, ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
-import dayjs from 'dayjs';
+import { ref } from 'vue';
 
-import { Page, useVbenDrawer } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
+import { getVxePopupContainer } from '@vben/utils';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { GhostButton } from '#/components/global';
+import { Modal, Popconfirm, Space, Switch } from 'ant-design-vue';
+
+import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
-  owlTimedTaskList,
   delOwlTimedTask,
-  addOwlTimedTask,
-  updateOwlTimedTask,
+  exportOwlTimedTask,
+  owlTimedTaskList,
   updateAutoRegFlag,
-  manualLaunchCheck,
 } from '#/api/owl/owlTimedTask';
-import { listAllTask } from '#/api/owl/task';
-import { listAllCalendar } from '#/api/system/workCalendar';
+import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';
-import timedTaskModal from './timed-task-modal.vue';
+import launchModal from './launch-modal.vue';
+import owlTimedTaskModal from './owlTimedTask-modal.vue';
 
-const buttonLoading = ref(false);
-const selectedRowKeys = ref<string[]>([]);
-
-const formOptions: VbenFormProps = {
-  commonConfig: {
-    labelWidth: 100,
-    componentProps: {
-      allowClear: true,
+const loading = ref(false);
+const [BasicTable, tableApi] = useVbenVxeGrid({
+  formOptions: {
+    commonConfig: {
+      componentProps: {
+        allowClear: true,
+      },
+      labelWidth: 110,
     },
+    schema: querySchema(),
+    wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
   },
-  schema: querySchema(),
-  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
-};
-
-const gridOptions: VxeGridProps = {
-  checkboxConfig: {
-    highlight: true,
-    reserve: true,
-  },
-  columns,
-  height: 'auto',
-  keepSource: true,
-  pagerConfig: {},
-  proxyConfig: {
-    ajax: {
-      query: async ({ page }, formValues = {}) => {
-        return await owlTimedTaskList({
-          pageNum: page.currentPage,
-          pageSize: page.pageSize,
-          ...formValues,
-        });
+  gridOptions: {
+    checkboxConfig: {
+      highlight: true,
+      reserve: true,
+    },
+    columns,
+    height: 'auto',
+    keepSource: true,
+    pagerConfig: {},
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues = {}) => {
+          return await owlTimedTaskList({
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          });
+        },
       },
     },
+    rowConfig: {
+      keyField: 'taskId',
+    },
+    id: 'owl-owlTimedTask-index',
   },
-  rowConfig: {
-    keyField: 'taskId',
-  },
-  id: 'owl-timed-task-index',
-};
-
-const [BasicTable, tableApi] = useVbenVxeGrid({
-  formOptions,
-  gridOptions,
 });
 
-const [TimedTaskModal, modalApi] = useVbenDrawer({
-  connectedComponent: timedTaskModal,
+const [OwlTimedTaskModal, modalApi] = useVbenModal({
+  connectedComponent: owlTimedTaskModal,
 });
-  connectedComponent: timedTaskModal,
+
+const [LaunchModal, launchModalApi] = useVbenModal({
+  connectedComponent: launchModal,
 });
 
 function handleAdd() {
@@ -80,30 +73,45 @@ function handleAdd() {
   modalApi.open();
 }
 
-function handleEdit(record: any) {
+function showDateDialog(row?: OwlTimedTask) {
+  let workIds: string[] = [];
+  if (row && row.taskId) {
+    workIds = [row.taskId];
+  } else {
+    const rows = tableApi.grid.getCheckboxRecords();
+    workIds = rows
+      .map((r: OwlTimedTask) => r.taskId)
+      .filter((id): id is string => id !== undefined);
+  }
+
+  if (workIds.length === 0) {
+    Modal.warning({
+      title: '提示',
+      content: '请选择要启动的任务',
+    });
+    return;
+  }
+
+  launchModalApi.setData({ workIds });
+  launchModalApi.open();
+}
+
+async function handleEdit(record: OwlTimedTask) {
   modalApi.setData({ id: record.taskId });
   modalApi.open();
 }
 
-async function handleDelete(row: any) {
-  Modal.confirm({
-    title: '提示',
-    content: `是否确认删除定时任务管理编号为"${row.taskId}"的数据项？`,
-    okText: '确定',
-    cancelText: '取消',
-    onOk: async () => {
-      await delOwlTimedTask([row.taskId]);
-      await tableApi.query();
-    },
-  });
+async function handleDelete(row: OwlTimedTask) {
+  await delOwlTimedTask([row.taskId!]);
+  await tableApi.query();
 }
 
 function handleMultiDelete() {
   const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: any) => row.taskId);
-  if (ids.length === 0) {
-    return;
-  }
+  const ids = rows
+    .map((row: OwlTimedTask) => row.taskId)
+    .filter((id): id is string => id !== undefined);
+
   Modal.confirm({
     title: '提示',
     okType: 'danger',
@@ -115,59 +123,27 @@ function handleMultiDelete() {
   });
 }
 
-async function handleAutoRegFlagChange(row: any) {
+function handleDownloadExcel() {
+  commonDownloadExcel(
+    exportOwlTimedTask,
+    '定时任务管理',
+    tableApi.formApi.form.values,
+  );
+}
+
+async function handleAutoRegFlagChange(row: OwlTimedTask, checked: boolean) {
   try {
+    loading.value = true;
     await updateAutoRegFlag({
       taskId: row.taskId,
       taskName: row.taskName,
       runFreq: row.runFreq,
-      autoRegFlag: row.autoRegFlag,
+      autoRegFlag: checked ? '1' : '0',
     });
-    message.success('启动自动运行成功');
     await tableApi.query();
-  } catch (error) {
-    console.error('启动自动运行失败', error);
+  } finally {
+    loading.value = false;
   }
-}
-
-const manualJob = reactive<{ dataDate?: dayjs.Dayjs; workIds?: string[] }>({});
-const launchModalVisible = ref(false);
-
-function handleLaunchRow(row: any) {
-  manualJob.workIds = [row.taskId];
-  launchModalVisible.value = true;
-}
-
-function handleLaunchBatch() {
-  const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: any) => row.taskId);
-  if (ids.length === 0) {
-    message.warning('请选择要启动的任务');
-    return;
-  }
-  manualJob.workIds = ids;
-  launchModalVisible.value = true;
-}
-
-async function manualSubmit() {
-  try {
-    await manualLaunchCheck({
-      ...manualJob,
-      dataDate: manualJob.dataDate ? manualJob.dataDate.format('YYYY-MM-DD') : undefined,
-    });
-    message.success('启动成功');
-    launchModalVisible.value = false;
-    manualJob.dataDate = undefined;
-    manualJob.workIds = undefined;
-  } catch (error) {
-    console.error('启动失败', error);
-  }
-}
-
-function manualCancel() {
-  launchModalVisible.value = false;
-  manualJob.dataDate = undefined;
-  manualJob.workIds = undefined;
 }
 </script>
 
@@ -177,36 +153,47 @@ function manualCancel() {
       <template #toolbar-tools>
         <Space>
           <a-button type="primary" @click="handleAdd">新增</a-button>
-          <a-button type="primary" @click="handleLaunchBatch">批量启动</a-button>
-          <a-button danger @click="handleMultiDelete">批量删除</a-button>
+          <a-button
+            :disabled="!vxeCheckboxChecked(tableApi)"
+            @click="() => showDateDialog()"
+          >
+            启动
+          </a-button>
+          <a-button
+            :disabled="!vxeCheckboxChecked(tableApi)"
+            danger
+            @click="handleMultiDelete"
+          >
+            删除
+          </a-button>
+          <a-button @click="handleDownloadExcel">导出</a-button>
         </Space>
       </template>
       <template #autoRegFlag="{ row }">
-        <a-switch
-          v-model:checked="row.autoRegFlag"
-          :checkedValue="'1'"
-          :unCheckedValue="'0'"
-          @change="handleAutoRegFlagChange(row)"
+        <Switch
+          :checked="row.autoRegFlag === '1'"
+          :loading="loading"
+          checked-children="已启动"
+          un-checked-children="未启动"
+          @change="(checked) => handleAutoRegFlagChange(row, checked)"
         />
       </template>
       <template #action="{ row }">
         <Space>
-          <GhostButton @click.stop="handleLaunchRow(row)">启动</GhostButton>
-          <GhostButton @click.stop="handleEdit(row)">修改</GhostButton>
-          <Popconfirm title="确定删除吗？" @confirm="handleDelete(row)">
-            <GhostButton danger @click.stop="">删除</GhostButton>
+          <ghost-button @click="showDateDialog(row)">启动</ghost-button>
+          <ghost-button @click="handleEdit(row)">修改</ghost-button>
+          <Popconfirm
+            :get-popup-container="getVxePopupContainer"
+            placement="left"
+            title="确认删除？"
+            @confirm="handleDelete(row)"
+          >
+            <ghost-button danger @click.stop="">删除</ghost-button>
           </Popconfirm>
         </Space>
       </template>
     </BasicTable>
-
-    <!-- 启动日期选择弹窗 -->
-    <a-modal v-model:open="launchModalVisible" title="选择日期" width="400px" @ok="manualSubmit" @cancel="manualCancel">
-      <FormItem>
-        <FormItem style="text-align: center">
-          <a-date-picker v-model:value="manualJob.dataDate" placeholder="选择日期" style="width: 100%" />
-        </FormItem>
-      </FormItem>
-    </a-modal>
+    <OwlTimedTaskModal @reload="tableApi.query()" />
+    <LaunchModal @reload="tableApi.query()" />
   </Page>
 </template>
