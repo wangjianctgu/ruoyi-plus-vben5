@@ -26,7 +26,7 @@ export function timedTaskList(params?: {
 }
 
 /**
- * 查询所有定时任务列表
+ * 查询所有定时任务列表（分页）
  * @param params 查询参数
  * @returns 所有定时任务列表
  */
@@ -36,8 +36,10 @@ export function listOwlTimedTaskAll(params?: {
   autoRegFlag?: string;
   calendarId?: string;
   serverNode?: string;
+  pageNum?: number;
+  pageSize?: number;
 }) {
-  return requestClient.get(Api.listAll, { params });
+  return requestClient.get(Api.list, { params });
 }
 
 /**

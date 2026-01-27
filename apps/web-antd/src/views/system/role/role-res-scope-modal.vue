@@ -147,6 +147,15 @@ const taskQueryParams = ref({
 });
 const assignedTaskIds = ref<string[]>([]);
 const taskTableRef = ref();
+const taskPagination = ref({
+  current: 1,
+  pageSize: 10,
+  total: 0,
+  showSizeChanger: true,
+  showQuickJumper: true,
+  showTotal: (total: number) => `共 ${total} 条`,
+  pageSizeOptions: ['10', '20', '50', '100'],
+});
 
 // 定时流程相关数据
 const jobLoading = ref(false);
@@ -203,59 +212,9 @@ function selectResource(id: number) {
   selectedResourceId.value = id;
 }
 
-// 过滤后的定时任务列表
+// 过滤后的定时任务列表（现在直接使用 taskList，因为过滤在后端进行）
 const filteredTaskList = computed(() => {
-  if (!taskList.value || taskList.value.length === 0) {
-    return [];
-  }
-
-  return taskList.value.filter((item) => {
-    // 任务编号过滤
-    if (
-      taskQueryParams.value.taskId &&
-      !item.taskId
-        .toLowerCase()
-        .includes(taskQueryParams.value.taskId.toLowerCase())
-    ) {
-      return false;
-    }
-
-    // 任务名称过滤
-    if (
-      taskQueryParams.value.taskName &&
-      !item.taskName
-        .toLowerCase()
-        .includes(taskQueryParams.value.taskName.toLowerCase())
-    ) {
-      return false;
-    }
-
-    // 频度过滤
-    if (
-      taskQueryParams.value.runFreq &&
-      item.runFreq !== taskQueryParams.value.runFreq
-    ) {
-      return false;
-    }
-
-    // 自动运行过滤
-    if (
-      taskQueryParams.value.autoRegFlag &&
-      item.autoRegFlag !== taskQueryParams.value.autoRegFlag
-    ) {
-      return false;
-    }
-
-    // 任务类型过滤
-    if (
-      taskQueryParams.value.taskType &&
-      item.taskType !== taskQueryParams.value.taskType
-    ) {
-      return false;
-    }
-
-    return true;
-  });
+  return taskList.value || [];
 });
 
 // 过滤后的定时流程列表
@@ -354,9 +313,18 @@ const filteredTaskTemplateList = computed(() => {
 // 定时任务相关方法
 function getTaskList() {
   taskLoading.value = true;
-  return listOwlTimedTaskAll({})
+  return listOwlTimedTaskAll({
+    pageNum: taskPagination.value.current,
+    pageSize: taskPagination.value.pageSize,
+    taskId: taskQueryParams.value.taskId || undefined,
+    taskName: taskQueryParams.value.taskName || undefined,
+    runFreq: taskQueryParams.value.runFreq || undefined,
+    autoRegFlag: taskQueryParams.value.autoRegFlag || undefined,
+    taskType: taskQueryParams.value.taskType || undefined,
+  })
     .then((response) => {
-      taskList.value = response || [];
+      taskList.value = response.rows || [];
+      taskPagination.value.total = response.total || 0;
       taskLoading.value = false;
       return response;
     })
@@ -367,10 +335,35 @@ function getTaskList() {
     });
 }
 
-function handleTaskSelectionChange(selection: Task[]) {
-  taskIds.value = selection.map((item) => item.taskId);
-  taskSingle.value = selection.length !== 1;
-  taskMultiple.value = selection.length === 0;
+function handleTaskSelectionChange(selectedRowKeys: string[], selectedRows: Task[]) {
+  console.log('选中变化 - selectedRowKeys:', selectedRowKeys);
+  console.log('选中变化 - selectedRows:', selectedRows);
+  taskIds.value = selectedRowKeys;
+  taskSingle.value = selectedRows.length !== 1;
+  taskMultiple.value = selectedRows.length === 0;
+}
+
+function handleTaskTableChange(pagination: any) {
+  taskPagination.value.current = pagination.current;
+  taskPagination.value.pageSize = pagination.pageSize;
+  getTaskList();
+}
+
+function handleTaskSearch() {
+  taskPagination.value.current = 1;
+  getTaskList();
+}
+
+function handleTaskReset() {
+  taskQueryParams.value = {
+    taskId: '',
+    taskName: '',
+    runFreq: '',
+    autoRegFlag: '',
+    taskType: '',
+  };
+  taskPagination.value.current = 1;
+  getTaskList();
 }
 
 function handleTaskAuth() {
@@ -405,11 +398,6 @@ function batchInsertRoleTask(roleTaskList: { roleId: number; taskId: string }[])
           updateTaskTableSelection();
         });
       });
-
-      // 清空选择
-      taskIds.value = [];
-      taskSingle.value = true;
-      taskMultiple.value = true;
     })
     .catch(() => {
       hide();
@@ -438,11 +426,15 @@ function loadRoleTaskList() {
 function updateTaskTableSelection() {
   // 根据已分配的定时任务ID设置选中状态
   const selectedKeys: string[] = [];
-  filteredTaskList.value.forEach((row) => {
+  taskList.value.forEach((row) => {
     if (assignedTaskIds.value.includes(row.taskId)) {
       selectedKeys.push(row.taskId);
     }
   });
+
+  console.log('已分配的任务ID:', assignedTaskIds.value);
+  console.log('任务列表:', taskList.value);
+  console.log('选中的任务ID:', selectedKeys);
 
   // 更新选中状态
   taskIds.value = selectedKeys;
@@ -451,6 +443,8 @@ function updateTaskTableSelection() {
 }
 
 function loadTaskListAndPermissions() {
+  // 重置分页
+  taskPagination.value.current = 1;
   Promise.all([getTaskList(), loadRoleTaskList()])
     .then(() => {
       nextTick(() => {
@@ -471,10 +465,10 @@ function getJobList() {
   return Promise.resolve();
 }
 
-function handleJobSelectionChange(selection: Job[]) {
-  jobIds.value = selection.map((item) => item.jobId);
-  jobSingle.value = selection.length !== 1;
-  jobMultiple.value = selection.length === 0;
+function handleJobSelectionChange(selectedRowKeys: string[], selectedRows: Job[]) {
+  jobIds.value = selectedRowKeys;
+  jobSingle.value = selectedRows.length !== 1;
+  jobMultiple.value = selectedRows.length === 0;
 }
 
 function handleJobAuth() {
@@ -520,10 +514,10 @@ function getReportList() {
   return Promise.resolve();
 }
 
-function handleReportSelectionChange(selection: Report[]) {
-  reportIds.value = selection.map((item) => item.reportId);
-  reportSingle.value = selection.length !== 1;
-  reportMultiple.value = selection.length === 0;
+function handleReportSelectionChange(selectedRowKeys: string[], selectedRows: Report[]) {
+  reportIds.value = selectedRowKeys;
+  reportSingle.value = selectedRows.length !== 1;
+  reportMultiple.value = selectedRows.length === 0;
 }
 
 function handleReportAuth() {
@@ -569,10 +563,10 @@ function getTaskTemplateList() {
   return Promise.resolve();
 }
 
-function handleTaskTemplateSelectionChange(selection: TaskTemplate[]) {
-  taskTemplateIds.value = selection.map((item) => item.taskTemplateId);
-  taskTemplateSingle.value = selection.length !== 1;
-  taskTemplateMultiple.value = selection.length === 0;
+function handleTaskTemplateSelectionChange(selectedRowKeys: string[], selectedRows: TaskTemplate[]) {
+  taskTemplateIds.value = selectedRowKeys;
+  taskTemplateSingle.value = selectedRows.length !== 1;
+  taskTemplateMultiple.value = selectedRows.length === 0;
 }
 
 function handleTaskTemplateAuth() {
@@ -703,6 +697,8 @@ function handleCancel() {
                   :options="taskTypeOptions"
                   :field-names="{ label: 'label', value: 'value' }"
                 />
+                <AButton type="primary" @click="handleTaskSearch">搜索</AButton>
+                <AButton @click="handleTaskReset">重置</AButton>
                 <AButton @click="taskShowSearch = false">隐藏搜索</AButton>
               </template>
               <template v-else>
@@ -758,8 +754,9 @@ function handleCancel() {
               { title: 'ok文件标识类型', dataIndex: 'checkFlagType', key: 'checkFlagType', width: 150 },
               { title: '备注', dataIndex: 'remark', key: 'remark', width: 200 },
             ]"
-            :data-source="filteredTaskList"
+            :data-source="taskList"
             :loading="taskLoading"
+            :pagination="taskPagination"
             :row-selection="{
               selectedRowKeys: taskIds,
               onChange: handleTaskSelectionChange,
@@ -767,6 +764,7 @@ function handleCancel() {
             :scroll="{ y: 400 }"
             row-key="taskId"
             size="small"
+            @change="handleTaskTableChange"
           />
         </template>
 
