@@ -2,10 +2,22 @@
 import { computed, nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { Button, ButtonGroup, Input, message, Select, Table } from 'ant-design-vue';
+
+import {
+  Button,
+  ButtonGroup,
+  Input,
+  message,
+  Select,
+  Table,
+} from 'ant-design-vue';
 
 import { listOwlTimedTaskAll } from '#/api/owl/timedTask';
-import { batchAddRoleTask, listRoleTaskByRoleId } from '#/api/system/roleTask';
+import {
+  batchAddRoleTask,
+  deleteAllRoleTask,
+  listRoleTaskByRoleId,
+} from '#/api/system/roleTask';
 import { getDictOptions } from '#/utils/dict';
 
 const AInputSearch = Input.Search;
@@ -15,11 +27,11 @@ const ASelect = Select;
 const ATable = Table;
 
 // 字典选项
-const runFreqOptions = getDictOptions('owl_run_freq');
-const autoRegFlagOptions = getDictOptions('owl_auto_reg_flag');
-const calendarFlagOptions = getDictOptions('owl_calendar_flag');
-const serverNodeOptions = getDictOptions('server_node');
-const taskTypeOptions = getDictOptions('owl_task_type');
+const runFreqOptions = ref(getDictOptions('owl_run_freq'));
+const autoRegFlagOptions = ref(getDictOptions('owl_auto_reg_flag'));
+const calendarFlagOptions = ref(getDictOptions('owl_calendar_flag'));
+const serverNodeOptions = ref(getDictOptions('server_node'));
+const taskTypeOptions = ref(getDictOptions('owl_task_type'));
 
 // 定义资源类型
 interface ResourceType {
@@ -97,8 +109,8 @@ const resourceTypes = ref<ResourceType[]>([
 ]);
 
 const [BasicModal, modalApi] = useVbenModal({
-  onConfirm: handleConfirm,
-  onCancel: handleCancel,
+  showConfirmButton: false,
+  onCancel: handleClose,
   destroyOnClose: true,
   onOpenChange: async (isOpen) => {
     if (!isOpen) {
@@ -142,8 +154,6 @@ const taskQueryParams = ref({
   taskId: '',
   taskName: '',
   runFreq: '',
-  autoRegFlag: '',
-  taskType: '',
 });
 const assignedTaskIds = ref<string[]>([]);
 const taskTableRef = ref();
@@ -319,8 +329,6 @@ function getTaskList() {
     taskId: taskQueryParams.value.taskId || undefined,
     taskName: taskQueryParams.value.taskName || undefined,
     runFreq: taskQueryParams.value.runFreq || undefined,
-    autoRegFlag: taskQueryParams.value.autoRegFlag || undefined,
-    taskType: taskQueryParams.value.taskType || undefined,
   })
     .then((response) => {
       taskList.value = response.rows || [];
@@ -335,7 +343,10 @@ function getTaskList() {
     });
 }
 
-function handleTaskSelectionChange(selectedRowKeys: string[], selectedRows: Task[]) {
+function handleTaskSelectionChange(
+  selectedRowKeys: string[],
+  selectedRows: Task[],
+) {
   console.log('选中变化 - selectedRowKeys:', selectedRowKeys);
   console.log('选中变化 - selectedRows:', selectedRows);
   taskIds.value = selectedRowKeys;
@@ -359,31 +370,55 @@ function handleTaskReset() {
     taskId: '',
     taskName: '',
     runFreq: '',
-    autoRegFlag: '',
-    taskType: '',
   };
   taskPagination.value.current = 1;
   getTaskList();
 }
 
 function handleTaskAuth() {
+  // 如果未勾选任何任务，删除该角色的所有任务权限
   if (taskIds.value.length === 0) {
-    message.warning('请选择要分配权限的定时任务');
+    deleteAllRoleTaskPermissions();
     return;
   }
 
   // 构建角色任务关联列表
   const roleTaskList = taskIds.value.map((taskId) => ({
     roleId: roleInfo.value.roleId,
-    taskId: taskId,
+    taskId,
   }));
 
   // 批量插入定时任务权限
   batchInsertRoleTask(roleTaskList);
 }
 
+/** 删除角色的所有定时任务权限 */
+function deleteAllRoleTaskPermissions() {
+  const hide = message.loading('正在删除定时任务权限...', 0);
+
+  // 调用删除所有API
+  deleteAllRoleTask(roleInfo.value.roleId)
+    .then(() => {
+      hide();
+      message.success('定时任务权限删除成功');
+
+      // 重新查询已分配的定时任务权限并更新选中状态
+      loadRoleTaskList().then(() => {
+        nextTick(() => {
+          updateTaskTableSelection();
+        });
+      });
+    })
+    .catch(() => {
+      hide();
+      message.error('定时任务权限删除失败');
+    });
+}
+
 /** 批量插入角色定时任务权限 */
-function batchInsertRoleTask(roleTaskList: { roleId: number; taskId: string }[]) {
+function batchInsertRoleTask(
+  roleTaskList: { roleId: number; taskId: string }[],
+) {
   const hide = message.loading('正在分配定时任务权限...', 0);
 
   // 调用批量插入API
@@ -465,7 +500,10 @@ function getJobList() {
   return Promise.resolve();
 }
 
-function handleJobSelectionChange(selectedRowKeys: string[], selectedRows: Job[]) {
+function handleJobSelectionChange(
+  selectedRowKeys: string[],
+  selectedRows: Job[],
+) {
   jobIds.value = selectedRowKeys;
   jobSingle.value = selectedRows.length !== 1;
   jobMultiple.value = selectedRows.length === 0;
@@ -514,7 +552,10 @@ function getReportList() {
   return Promise.resolve();
 }
 
-function handleReportSelectionChange(selectedRowKeys: string[], selectedRows: Report[]) {
+function handleReportSelectionChange(
+  selectedRowKeys: string[],
+  selectedRows: Report[],
+) {
   reportIds.value = selectedRowKeys;
   reportSingle.value = selectedRows.length !== 1;
   reportMultiple.value = selectedRows.length === 0;
@@ -563,7 +604,10 @@ function getTaskTemplateList() {
   return Promise.resolve();
 }
 
-function handleTaskTemplateSelectionChange(selectedRowKeys: string[], selectedRows: TaskTemplate[]) {
+function handleTaskTemplateSelectionChange(
+  selectedRowKeys: string[],
+  selectedRows: TaskTemplate[],
+) {
   taskTemplateIds.value = selectedRowKeys;
   taskTemplateSingle.value = selectedRows.length !== 1;
   taskTemplateMultiple.value = selectedRows.length === 0;
@@ -603,13 +647,8 @@ function loadTaskTemplateListAndPermissions() {
     });
 }
 
-// 处理确认
-function handleConfirm() {
-  modalApi.close();
-}
-
-// 处理取消
-function handleCancel() {
+// 处理关闭
+function handleClose() {
   modalApi.close();
 }
 </script>
@@ -618,14 +657,22 @@ function handleCancel() {
   <BasicModal class="w-[1000px]" title="分配资源权限">
     <div class="space-y-4">
       <!-- 角色信息 -->
-            <div class="flex gap-4">
-              <div class="flex-1">
-                <label class="block text-sm font-medium text-gray-700">角色名称：<span class="text-[#333333]">{{ roleInfo.roleName }}</span></label>
-              </div>
-              <div class="flex-1">
-                <label class="block text-sm font-medium text-gray-700">权限字符：<span class="text-[#333333]">{{ roleInfo.roleKey }}</span></label>
-              </div>
-            </div>
+      <div class="flex gap-4">
+        <div class="flex-1">
+          <label class="block text-sm font-medium text-gray-700"
+            >角色名称：<span class="text-[#333333]">{{
+              roleInfo.roleName
+            }}</span></label
+          >
+        </div>
+        <div class="flex-1">
+          <label class="block text-sm font-medium text-gray-700"
+            >权限字符：<span class="text-[#333333]">{{
+              roleInfo.roleKey
+            }}</span></label
+          >
+        </div>
+      </div>
 
       <!-- 资源类型选择 -->
       <div>
@@ -654,11 +701,7 @@ function handleCancel() {
         <template v-if="selectedResourceId === 0">
           <!-- 操作和查询 -->
           <div class="mb-4 flex items-center gap-2">
-            <AButton
-              type="primary"
-              :disabled="taskMultiple"
-              @click="handleTaskAuth"
-            >
+            <AButton type="primary" @click="handleTaskAuth">
               分配任务权限
             </AButton>
             <div class="flex-1">
@@ -666,40 +709,37 @@ function handleCancel() {
                 <AInputSearch
                   v-model:value="taskQueryParams.taskId"
                   placeholder="请输入任务编号"
-                  style="width: 120px"
+                  style="width: 180px"
                 />
                 <AInputSearch
                   v-model:value="taskQueryParams.taskName"
                   placeholder="请输入任务名称"
-                  style="width: 120px"
+                  style="width: 180px"
                 />
                 <ASelect
                   v-model:value="taskQueryParams.runFreq"
                   placeholder="请选择频度"
-                  allowClear
-                  style="width: 120px"
+                  allow-clear
+                  style="width: 180px"
                   :options="runFreqOptions"
                   :field-names="{ label: 'label', value: 'value' }"
                 />
-                <ASelect
-                  v-model:value="taskQueryParams.autoRegFlag"
-                  placeholder="请选择自动运行"
-                  allowClear
-                  style="width: 120px"
-                  :options="autoRegFlagOptions"
-                  :field-names="{ label: 'label', value: 'value' }"
-                />
-                <ASelect
-                  v-model:value="taskQueryParams.taskType"
-                  placeholder="请选择任务类型"
-                  allowClear
-                  style="width: 120px"
-                  :options="taskTypeOptions"
-                  :field-names="{ label: 'label', value: 'value' }"
-                />
-                <AButton type="primary" @click="handleTaskSearch">搜索</AButton>
-                <AButton @click="handleTaskReset">重置</AButton>
-                <AButton @click="taskShowSearch = false">隐藏搜索</AButton>
+                <AButton
+                  type="primary"
+                  @click="handleTaskSearch"
+                  style="margin-left: 5px"
+                >
+                  搜索
+                </AButton>
+                <AButton @click="handleTaskReset" style="margin-left: 5px">
+                  重置
+                </AButton>
+                <AButton
+                  @click="taskShowSearch = false"
+                  style="margin-left: 5px"
+                >
+                  隐藏搜索
+                </AButton>
               </template>
               <template v-else>
                 <AButton @click="taskShowSearch = true">显示搜索</AButton>
@@ -711,47 +751,82 @@ function handleCancel() {
           <ATable
             ref="taskTableRef"
             :columns="[
-              { title: '任务编号', dataIndex: 'taskId', key: 'taskId', width: 150 },
-              { title: '任务名称', dataIndex: 'taskName', key: 'taskName', width: 200 },
+              {
+                title: '任务编号',
+                dataIndex: 'taskId',
+                key: 'taskId',
+                width: 150,
+              },
+              {
+                title: '任务名称',
+                dataIndex: 'taskName',
+                key: 'taskName',
+                width: 200,
+              },
               {
                 title: '频度',
                 dataIndex: 'runFreq',
                 key: 'runFreq',
                 width: 100,
-                customRender: ({ record }) => getDictLabel(runFreqOptions, record.runFreq)
+                customRender: ({ record }) =>
+                  getDictLabel(runFreqOptions, record.runFreq),
               },
-              { title: '偏移天数', dataIndex: 'dayOffset', key: 'dayOffset', width: 100 },
-              { title: '开始时间', dataIndex: 'timeOffset', key: 'timeOffset', width: 120 },
+              {
+                title: '偏移天数',
+                dataIndex: 'dayOffset',
+                key: 'dayOffset',
+                width: 100,
+              },
+              {
+                title: '开始时间',
+                dataIndex: 'timeOffset',
+                key: 'timeOffset',
+                width: 120,
+              },
               {
                 title: '自动运行',
                 dataIndex: 'autoRegFlag',
                 key: 'autoRegFlag',
                 width: 100,
-                customRender: ({ record }) => getDictLabel(autoRegFlagOptions, record.autoRegFlag)
+                customRender: ({ record }) =>
+                  getDictLabel(autoRegFlagOptions, record.autoRegFlag),
               },
-              { title: '工作日历编号', dataIndex: 'calendarId', key: 'calendarId', width: 150 },
+              {
+                title: '工作日历编号',
+                dataIndex: 'calendarId',
+                key: 'calendarId',
+                width: 150,
+              },
               {
                 title: '节假日逻辑',
                 dataIndex: 'calendarFlag',
                 key: 'calendarFlag',
                 width: 120,
-                customRender: ({ record }) => getDictLabel(calendarFlagOptions, record.calendarFlag)
+                customRender: ({ record }) =>
+                  getDictLabel(calendarFlagOptions, record.calendarFlag),
               },
               {
                 title: '服务器节点',
                 dataIndex: 'serverNode',
                 key: 'serverNode',
                 width: 120,
-                customRender: ({ record }) => getDictLabel(serverNodeOptions, record.serverNode)
+                customRender: ({ record }) =>
+                  getDictLabel(serverNodeOptions, record.serverNode),
               },
               {
                 title: '任务类型',
                 dataIndex: 'taskType',
                 key: 'taskType',
                 width: 120,
-                customRender: ({ record }) => getDictLabel(taskTypeOptions, record.taskType)
+                customRender: ({ record }) =>
+                  getDictLabel(taskTypeOptions, record.taskType),
               },
-              { title: 'ok文件标识类型', dataIndex: 'checkFlagType', key: 'checkFlagType', width: 150 },
+              {
+                title: 'ok文件标识类型',
+                dataIndex: 'checkFlagType',
+                key: 'checkFlagType',
+                width: 150,
+              },
               { title: '备注', dataIndex: 'remark', key: 'remark', width: 200 },
             ]"
             :data-source="taskList"

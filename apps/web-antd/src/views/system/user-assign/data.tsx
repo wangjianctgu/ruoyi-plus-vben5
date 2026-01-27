@@ -3,9 +3,6 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { Tag } from 'ant-design-vue';
 
-import { DictEnum } from '@vben/constants';
-import { getDictOptions } from '#/utils/dict';
-
 import { authScopeOptions } from '#/views/system/role/data';
 
 export const querySchema: FormSchemaGetter = () => [

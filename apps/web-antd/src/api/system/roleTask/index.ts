@@ -1,12 +1,13 @@
-import type { ID, IDS } from '#/api/common';
+import type { ID } from '#/api/common';
 
 import { requestClient } from '#/api/request';
 
 enum Api {
-  root = '/system/roleTask',
+  batch = '/system/roleTask/batch',
+  deleteAll = '/system/roleTask/all',
   list = '/system/roleTask/list',
   listByRoleId = '/system/roleTask/listByRoleId',
-  batch = '/system/roleTask/batch',
+  root = '/system/roleTask',
 }
 
 /**
@@ -15,10 +16,10 @@ enum Api {
  * @returns 角色和定时任务关联列表
  */
 export function roleTaskList(params?: {
-  roleId?: ID;
-  taskId?: string;
   pageNum?: number;
   pageSize?: number;
+  roleId?: ID;
+  taskId?: string;
 }) {
   return requestClient.get(Api.list, { params });
 }
@@ -39,10 +40,12 @@ export function listRoleTaskByRoleId(roleId: ID) {
  * @param data 角色和定时任务关联数据
  * @returns void
  */
-export function batchAddRoleTask(data: {
-  roleId: number;
-  taskId: string;
-}[]) {
+export function batchAddRoleTask(
+  data: {
+    roleId: number;
+    taskId: string;
+  }[],
+) {
   return requestClient.postWithMsg(Api.batch, data);
 }
 
@@ -51,10 +54,7 @@ export function batchAddRoleTask(data: {
  * @param data 角色和定时任务关联数据
  * @returns void
  */
-export function roleTaskAdd(data: {
-  roleId: number;
-  taskId: string;
-}) {
+export function roleTaskAdd(data: { roleId: number; taskId: string }) {
   return requestClient.postWithMsg(Api.root, data);
 }
 
@@ -63,10 +63,7 @@ export function roleTaskAdd(data: {
  * @param data 角色和定时任务关联数据
  * @returns void
  */
-export function roleTaskUpdate(data: {
-  roleId: number;
-  taskId: string;
-}) {
+export function roleTaskUpdate(data: { roleId: number; taskId: string }) {
   return requestClient.putWithMsg(Api.root, data);
 }
 
@@ -77,4 +74,13 @@ export function roleTaskUpdate(data: {
  */
 export function roleTaskRemove(roleId: ID) {
   return requestClient.deleteWithMsg(`${Api.root}/${roleId}`);
+}
+
+/**
+ * 删除角色的所有定时任务权限
+ * @param roleId 角色ID
+ * @returns void
+ */
+export function deleteAllRoleTask(roleId: ID) {
+  return requestClient.deleteWithMsg(`${Api.deleteAll}/${roleId}`);
 }
