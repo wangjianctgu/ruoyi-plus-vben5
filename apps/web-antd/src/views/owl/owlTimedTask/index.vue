@@ -96,7 +96,7 @@ function showDateDialog(row?: OwlTimedTask) {
   launchModalApi.open();
 }
 
-async function handleEdit(record: OwlTimedTask) {
+function handleEdit(record: OwlTimedTask) {
   modalApi.setData({ id: record.taskId });
   modalApi.open();
 }

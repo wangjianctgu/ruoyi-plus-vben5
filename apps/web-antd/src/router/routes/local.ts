@@ -23,6 +23,26 @@ const localRoutes: RouteRecordStringComponent[] = [
     name: 'Profile',
     path: '/profile',
   },
+  {
+    component: '/owl/job/editJob',
+    meta: {
+      hideInMenu: true,
+      title: '编辑流程',
+      requireHomeRedirect: true,
+    },
+    name: 'OwlJobEdit',
+    path: '/owl/job/edit/:jobId?',
+  },
+  {
+    component: '/owl/task/editTask',
+    meta: {
+      hideInMenu: true,
+      title: '编辑任务',
+      requireHomeRedirect: true,
+    },
+    name: 'OwlTaskEdit',
+    path: '/owl/task/edit/:taskId?',
+  },
 ];
 
 /**
@@ -92,15 +112,6 @@ export const localMenuList: RouteRecordStringComponent[] = [
     },
     name: 'About',
     path: '/vben-admin/about',
-  },
-  {
-    component: '/owl/task/editTask',
-    meta: {
-      hideInMenu: true,
-      title: '编辑任务',
-    },
-    name: 'OwlTaskEdit',
-    path: '/owl/task/edit/:taskId?',
   },
   ...localRoutes,
 ];
