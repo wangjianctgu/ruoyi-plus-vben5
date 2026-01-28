@@ -12,7 +12,13 @@ import {
   Table,
 } from 'ant-design-vue';
 
+import { jobList as jobListApi } from '#/api/owl/job';
 import { listOwlTimedTaskAll } from '#/api/owl/timedTask';
+import {
+  batchAddRoleJob,
+  deleteAllRoleJob,
+  listRoleJobByRoleId,
+} from '#/api/system/roleJob';
 import {
   batchAddRoleTask,
   deleteAllRoleTask,
@@ -177,8 +183,18 @@ const jobMultiple = ref(true);
 const jobQueryParams = ref({
   jobId: '',
   jobName: '',
+  runFreq: undefined,
 });
 const assignedJobIds = ref<string[]>([]);
+const jobPagination = ref({
+  current: 1,
+  pageSize: 10,
+  total: 0,
+  showSizeChanger: true,
+  showQuickJumper: true,
+  showTotal: (total: number) => `共 ${total} 条`,
+  pageSizeOptions: ['10', '20', '50', '100'],
+});
 
 // 报表相关数据
 const reportLoading = ref(false);
@@ -225,37 +241,6 @@ function selectResource(id: number) {
 // 过滤后的定时任务列表（现在直接使用 taskList，因为过滤在后端进行）
 const filteredTaskList = computed(() => {
   return taskList.value || [];
-});
-
-// 过滤后的定时流程列表
-const filteredJobList = computed(() => {
-  if (!jobList.value || jobList.value.length === 0) {
-    return [];
-  }
-
-  return jobList.value.filter((item) => {
-    // 流程编号过滤
-    if (
-      jobQueryParams.value.jobId &&
-      !item.jobId
-        .toLowerCase()
-        .includes(jobQueryParams.value.jobId.toLowerCase())
-    ) {
-      return false;
-    }
-
-    // 流程名称过滤
-    if (
-      jobQueryParams.value.jobName &&
-      !item.jobName
-        .toLowerCase()
-        .includes(jobQueryParams.value.jobName.toLowerCase())
-    ) {
-      return false;
-    }
-
-    return true;
-  });
 });
 
 // 过滤后的报表列表
@@ -494,10 +479,24 @@ function loadTaskListAndPermissions() {
 // 定时流程相关方法
 function getJobList() {
   jobLoading.value = true;
-  // TODO: 调用 API 获取定时流程列表
-  jobList.value = [];
-  jobLoading.value = false;
-  return Promise.resolve();
+  return jobListApi({
+    pageNum: jobPagination.value.current,
+    pageSize: jobPagination.value.pageSize,
+    jobId: jobQueryParams.value.jobId || undefined,
+    jobName: jobQueryParams.value.jobName || undefined,
+    runFreq: jobQueryParams.value.runFreq || undefined,
+  })
+    .then((response) => {
+      jobList.value = response.rows || [];
+      jobPagination.value.total = response.total || 0;
+      jobLoading.value = false;
+      return response;
+    })
+    .catch(() => {
+      jobLoading.value = false;
+      message.error('获取定时流程列表失败');
+      throw new Error('获取定时流程列表失败');
+    });
 }
 
 function handleJobSelectionChange(
@@ -509,12 +508,88 @@ function handleJobSelectionChange(
   jobMultiple.value = selectedRows.length === 0;
 }
 
+function handleJobTableChange(pagination: any) {
+  jobPagination.value.current = pagination.current;
+  jobPagination.value.pageSize = pagination.pageSize;
+  getJobList();
+}
+
+function handleJobSearch() {
+  jobPagination.value.current = 1;
+  getJobList();
+}
+
+function handleJobReset() {
+  jobQueryParams.value = {
+    jobId: '',
+    jobName: '',
+    runFreq: undefined,
+  };
+  jobPagination.value.current = 1;
+  getJobList();
+}
+
 function handleJobAuth() {
+  // 如果未勾选任何流程，删除该角色的所有流程权限
   if (jobIds.value.length === 0) {
-    // TODO: 显示提示信息
+    deleteAllRoleJobPermissions();
+    return;
   }
 
-  // TODO: 批量插入定时流程权限
+  // 构建角色流程关联列表
+  const roleJobList = jobIds.value.map((jobId) => ({
+    roleId: roleInfo.value.roleId,
+    jobId,
+  }));
+
+  // 批量插入定时流程权限
+  batchInsertRoleJob(roleJobList);
+}
+
+/** 删除角色的所有定时流程权限 */
+function deleteAllRoleJobPermissions() {
+  const hide = message.loading('正在删除定时流程权限...', 0);
+
+  // 调用删除所有API
+  deleteAllRoleJob(roleInfo.value.roleId)
+    .then(() => {
+      hide();
+      message.success('定时流程权限删除成功');
+
+      // 重新查询已分配的定时流程权限并更新选中状态
+      loadRoleJobList().then(() => {
+        nextTick(() => {
+          updateJobTableSelection();
+        });
+      });
+    })
+    .catch(() => {
+      hide();
+      message.error('定时流程权限删除失败');
+    });
+}
+
+/** 批量插入角色定时流程权限 */
+function batchInsertRoleJob(roleJobList: { jobId: string; roleId: number }[]) {
+  const hide = message.loading('正在分配定时流程权限...', 0);
+
+  // 调用批量插入API
+  batchAddRoleJob(roleJobList)
+    .then(() => {
+      hide();
+      message.success('定时流程权限分配成功');
+
+      // 重新查询已分配的定时流程权限并更新选中状态
+      loadRoleJobList().then(() => {
+        nextTick(() => {
+          updateJobTableSelection();
+        });
+      });
+    })
+    .catch(() => {
+      hide();
+      message.error('定时流程权限分配失败');
+    });
 }
 
 function loadRoleJobList() {
@@ -522,16 +597,37 @@ function loadRoleJobList() {
     return Promise.resolve();
   }
 
-  // TODO: 查询角色已分配的定时流程权限
-  assignedJobIds.value = [];
-  return Promise.resolve();
+  return listRoleJobByRoleId(roleInfo.value.roleId)
+    .then((response) => {
+      // 提取已分配的定时流程ID列表
+      assignedJobIds.value = response.map((item: any) => item.jobId);
+      return response;
+    })
+    .catch(() => {
+      assignedJobIds.value = [];
+      message.error('获取已分配定时流程权限失败');
+      throw new Error('获取已分配定时流程权限失败');
+    });
 }
 
 function updateJobTableSelection() {
-  // TODO: 更新定时流程表格选中状态
+  // 根据已分配的定时流程ID设置选中状态
+  const selectedKeys: string[] = [];
+  jobList.value.forEach((row) => {
+    if (assignedJobIds.value.includes(row.jobId!)) {
+      selectedKeys.push(row.jobId!);
+    }
+  });
+
+  // 更新选中状态
+  jobIds.value = selectedKeys;
+  jobSingle.value = selectedKeys.length !== 1;
+  jobMultiple.value = selectedKeys.length === 0;
 }
 
 function loadJobListAndPermissions() {
+  // 重置分页
+  jobPagination.value.current = 1;
   Promise.all([getJobList(), loadRoleJobList()])
     .then(() => {
       nextTick(() => {
@@ -858,26 +954,55 @@ function handleClose() {
         <template v-else-if="selectedResourceId === 1">
           <!-- 操作和查询 -->
           <div class="mb-4 flex items-center gap-2">
-            <AButton
-              type="primary"
-              :disabled="jobMultiple"
-              @click="handleJobAuth"
-            >
-              分配权限
+            <AButton type="primary" @click="handleJobAuth">
+              分配流程权限
             </AButton>
             <div class="flex-1">
               <template v-if="jobShowSearch">
                 <AInputSearch
                   v-model:value="jobQueryParams.jobId"
                   placeholder="请输入流程编号"
-                  style="width: 140px"
+                  style="width: 180px"
                 />
                 <AInputSearch
                   v-model:value="jobQueryParams.jobName"
                   placeholder="请输入流程名称"
-                  style="width: 140px"
+                  style="width: 180px"
                 />
-                <AButton @click="jobShowSearch = false">隐藏搜索</AButton>
+                <ASelect
+                  v-model:value="jobQueryParams.runFreq"
+                  placeholder="请选择频度"
+                  style="width: 180px"
+                  :options="runFreqOptions"
+                  :field-names="{ label: 'label', value: 'value' }"
+                  show-search
+                  :filter-option="
+                    (input: string, option: any) => {
+                      return option.label
+                        .toLowerCase()
+                        .includes(input.toLowerCase());
+                    }
+                  "
+                  :not-found-content="
+                    runFreqOptions.length === 0 ? '暂无数据' : undefined
+                  "
+                />
+                <AButton
+                  type="primary"
+                  @click="handleJobSearch"
+                  style="margin-left: 5px"
+                >
+                  搜索
+                </AButton>
+                <AButton @click="handleJobReset" style="margin-left: 5px">
+                  重置
+                </AButton>
+                <AButton
+                  @click="jobShowSearch = false"
+                  style="margin-left: 5px"
+                >
+                  隐藏搜索
+                </AButton>
               </template>
               <template v-else>
                 <AButton @click="jobShowSearch = true">显示搜索</AButton>
@@ -888,18 +1013,80 @@ function handleClose() {
           <!-- 定时流程列表表格 -->
           <ATable
             :columns="[
-              { title: '流程编号', dataIndex: 'jobId', key: 'jobId' },
-              { title: '流程名称', dataIndex: 'jobName', key: 'jobName' },
-              { title: '频度', dataIndex: 'runFreq', key: 'runFreq' },
+              {
+                title: '流程编号',
+                dataIndex: 'jobId',
+                key: 'jobId',
+                width: 150,
+              },
+              {
+                title: '流程名称',
+                dataIndex: 'jobName',
+                key: 'jobName',
+                width: 200,
+              },
+              {
+                title: '频度',
+                dataIndex: 'runFreq',
+                key: 'runFreq',
+                width: 100,
+                customRender: ({ record }) =>
+                  getDictLabel(runFreqOptions, record.runFreq),
+              },
+              {
+                title: '偏移天数',
+                dataIndex: 'dayOffset',
+                key: 'dayOffset',
+                width: 100,
+              },
+              {
+                title: '开始时间',
+                dataIndex: 'timeOffset',
+                key: 'timeOffset',
+                width: 120,
+              },
+              {
+                title: '自动运行',
+                dataIndex: 'autoRegFlag',
+                key: 'autoRegFlag',
+                width: 100,
+                customRender: ({ record }) =>
+                  getDictLabel(autoRegFlagOptions, record.autoRegFlag),
+              },
+              {
+                title: '工作日历编号',
+                dataIndex: 'calendarId',
+                key: 'calendarId',
+                width: 150,
+              },
+              {
+                title: '节假日逻辑',
+                dataIndex: 'calendarFlag',
+                key: 'calendarFlag',
+                width: 120,
+                customRender: ({ record }) =>
+                  getDictLabel(calendarFlagOptions, record.calendarFlag),
+              },
+              {
+                title: '服务器节点',
+                dataIndex: 'serverNode',
+                key: 'serverNode',
+                width: 120,
+                customRender: ({ record }) =>
+                  getDictLabel(serverNodeOptions, record.serverNode),
+              },
             ]"
-            :data-source="filteredJobList"
+            :data-source="jobList"
             :loading="jobLoading"
+            :pagination="jobPagination"
             :row-selection="{
               selectedRowKeys: jobIds,
               onChange: handleJobSelectionChange,
             }"
             :scroll="{ y: 400 }"
             row-key="jobId"
+            size="small"
+            @change="handleJobTableChange"
           />
         </template>
 
