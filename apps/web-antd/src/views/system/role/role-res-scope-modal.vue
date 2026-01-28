@@ -153,7 +153,7 @@ const taskMultiple = ref(true);
 const taskQueryParams = ref({
   taskId: '',
   taskName: '',
-  runFreq: '',
+  runFreq: undefined,
 });
 const assignedTaskIds = ref<string[]>([]);
 const taskTableRef = ref();
@@ -369,7 +369,7 @@ function handleTaskReset() {
   taskQueryParams.value = {
     taskId: '',
     taskName: '',
-    runFreq: '',
+    runFreq: undefined,
   };
   taskPagination.value.current = 1;
   getTaskList();
@@ -723,6 +723,17 @@ function handleClose() {
                   style="width: 180px"
                   :options="runFreqOptions"
                   :field-names="{ label: 'label', value: 'value' }"
+                  show-search
+                  :filter-option="
+                    (input: string, option: any) => {
+                      return option.label
+                        .toLowerCase()
+                        .includes(input.toLowerCase());
+                    }
+                  "
+                  :not-found-content="
+                    runFreqOptions.length === 0 ? '暂无数据' : undefined
+                  "
                 />
                 <AButton
                   type="primary"
