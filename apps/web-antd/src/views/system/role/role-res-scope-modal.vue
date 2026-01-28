@@ -12,6 +12,7 @@ import {
   Table,
 } from 'ant-design-vue';
 
+import { listReport } from '#/api/beehive/reportDesign';
 import { jobList as jobListApi } from '#/api/owl/job';
 import { listOwlTimedTaskAll } from '#/api/owl/timedTask';
 import {
@@ -19,6 +20,11 @@ import {
   deleteAllRoleJob,
   listRoleJobByRoleId,
 } from '#/api/system/roleJob';
+import {
+  batchAddRoleReport,
+  deleteAllRoleReport,
+  listRoleReportByRoleId,
+} from '#/api/system/roleReport';
 import {
   batchAddRoleTask,
   deleteAllRoleTask,
@@ -208,6 +214,15 @@ const reportQueryParams = ref({
   reportName: '',
 });
 const assignedReportIds = ref<string[]>([]);
+const reportPagination = ref({
+  current: 1,
+  pageSize: 10,
+  total: 0,
+  showSizeChanger: true,
+  showQuickJumper: true,
+  showTotal: (total: number) => `共 ${total} 条`,
+  pageSizeOptions: ['10', '20', '50', '100'],
+});
 
 // 报表任务模板相关数据
 const taskTemplateLoading = ref(false);
@@ -241,37 +256,6 @@ function selectResource(id: number) {
 // 过滤后的定时任务列表（现在直接使用 taskList，因为过滤在后端进行）
 const filteredTaskList = computed(() => {
   return taskList.value || [];
-});
-
-// 过滤后的报表列表
-const filteredReportList = computed(() => {
-  if (!reportList.value || reportList.value.length === 0) {
-    return [];
-  }
-
-  return reportList.value.filter((item) => {
-    // 报表编号过滤
-    if (
-      reportQueryParams.value.reportId &&
-      !item.reportId
-        .toLowerCase()
-        .includes(reportQueryParams.value.reportId.toLowerCase())
-    ) {
-      return false;
-    }
-
-    // 报表名称过滤
-    if (
-      reportQueryParams.value.reportName &&
-      !item.reportName
-        .toLowerCase()
-        .includes(reportQueryParams.value.reportName.toLowerCase())
-    ) {
-      return false;
-    }
-
-    return true;
-  });
 });
 
 // 过滤后的报表任务模板列表
@@ -642,10 +626,30 @@ function loadJobListAndPermissions() {
 // 报表相关方法
 function getReportList() {
   reportLoading.value = true;
-  // TODO: 调用 API 获取报表列表
-  reportList.value = [];
-  reportLoading.value = false;
-  return Promise.resolve();
+  return listReport({
+    pageNum: reportPagination.value.current,
+    pageSize: reportPagination.value.pageSize,
+    ssId: '',
+    reportId: reportQueryParams.value.reportId || undefined,
+    reportName: reportQueryParams.value.reportName || undefined,
+  })
+    .then((response) => {
+      // listReport 返回的数据可能直接是数组，也可能包含 rows 和 total
+      if (Array.isArray(response)) {
+        reportList.value = response || [];
+        reportPagination.value.total = response?.length || 0;
+      } else {
+        reportList.value = response.rows || [];
+        reportPagination.value.total = response.total || 0;
+      }
+      reportLoading.value = false;
+      return response;
+    })
+    .catch(() => {
+      reportLoading.value = false;
+      message.error('获取报表列表失败');
+      throw new Error('获取报表列表失败');
+    });
 }
 
 function handleReportSelectionChange(
@@ -657,12 +661,89 @@ function handleReportSelectionChange(
   reportMultiple.value = selectedRows.length === 0;
 }
 
+function handleReportTableChange(pagination: any) {
+  reportPagination.value.current = pagination.current;
+  reportPagination.value.pageSize = pagination.pageSize;
+  getReportList();
+}
+
+function handleReportSearch() {
+  reportPagination.value.current = 1;
+  getReportList();
+}
+
+function handleReportReset() {
+  reportQueryParams.value = {
+    reportId: '',
+    reportName: '',
+  };
+  reportPagination.value.current = 1;
+  getReportList();
+}
+
 function handleReportAuth() {
+  // 如果未勾选任何报表，删除该角色的所有报表权限
   if (reportIds.value.length === 0) {
-    // TODO: 显示提示信息
+    deleteAllRoleReportPermissions();
+    return;
   }
 
-  // TODO: 批量插入报表权限
+  // 构建角色报表关联列表
+  const roleReportList = reportIds.value.map((reportId) => ({
+    roleId: roleInfo.value.roleId,
+    reportId,
+  }));
+
+  // 批量插入报表权限
+  batchInsertRoleReport(roleReportList);
+}
+
+/** 删除角色的所有报表权限 */
+function deleteAllRoleReportPermissions() {
+  const hide = message.loading('正在删除报表权限...', 0);
+
+  // 调用删除所有API
+  deleteAllRoleReport(roleInfo.value.roleId)
+    .then(() => {
+      hide();
+      message.success('报表权限删除成功');
+
+      // 重新查询已分配的报表权限并更新选中状态
+      loadRoleReportList().then(() => {
+        nextTick(() => {
+          updateReportTableSelection();
+        });
+      });
+    })
+    .catch(() => {
+      hide();
+      message.error('报表权限删除失败');
+    });
+}
+
+/** 批量插入角色报表权限 */
+function batchInsertRoleReport(
+  roleReportList: { reportId: string; roleId: number }[],
+) {
+  const hide = message.loading('正在分配报表权限...', 0);
+
+  // 调用批量插入API
+  batchAddRoleReport(roleReportList)
+    .then(() => {
+      hide();
+      message.success('报表权限分配成功');
+
+      // 重新查询已分配的报表权限并更新选中状态
+      loadRoleReportList().then(() => {
+        nextTick(() => {
+          updateReportTableSelection();
+        });
+      });
+    })
+    .catch(() => {
+      hide();
+      message.error('报表权限分配失败');
+    });
 }
 
 function loadRoleReportList() {
@@ -670,16 +751,37 @@ function loadRoleReportList() {
     return Promise.resolve();
   }
 
-  // TODO: 查询角色已分配的报表权限
-  assignedReportIds.value = [];
-  return Promise.resolve();
+  return listRoleReportByRoleId(roleInfo.value.roleId)
+    .then((response) => {
+      // 提取已分配的报表ID列表
+      assignedReportIds.value = response.map((item: any) => item.reportId);
+      return response;
+    })
+    .catch(() => {
+      assignedReportIds.value = [];
+      message.error('获取已分配报表权限失败');
+      throw new Error('获取已分配报表权限失败');
+    });
 }
 
 function updateReportTableSelection() {
-  // TODO: 更新报表表格选中状态
+  // 根据已分配的报表ID设置选中状态
+  const selectedKeys: string[] = [];
+  reportList.value.forEach((row) => {
+    if (assignedReportIds.value.includes(row.reportId)) {
+      selectedKeys.push(row.reportId);
+    }
+  });
+
+  // 更新选中状态
+  reportIds.value = selectedKeys;
+  reportSingle.value = selectedKeys.length !== 1;
+  reportMultiple.value = selectedKeys.length === 0;
 }
 
 function loadReportListAndPermissions() {
+  // 重置分页
+  reportPagination.value.current = 1;
   Promise.all([getReportList(), loadRoleReportList()])
     .then(() => {
       nextTick(() => {
@@ -755,11 +857,10 @@ function handleClose() {
       <!-- 角色信息 -->
       <div class="flex gap-4">
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700"
-            >角色名称：<span class="text-[#333333]">{{
-              roleInfo.roleName
-            }}</span></label
-          >
+          <label class="block text-sm font-medium text-gray-700">
+            角色名称：
+            <span class="text-[#333333]"> {{ roleInfo.roleName }} </span>
+          </label>
         </div>
         <div class="flex-1">
           <label class="block text-sm font-medium text-gray-700"
@@ -1094,11 +1195,7 @@ function handleClose() {
         <template v-else-if="selectedResourceId === 2">
           <!-- 操作和查询 -->
           <div class="mb-4 flex items-center gap-2">
-            <AButton
-              type="primary"
-              :disabled="reportMultiple"
-              @click="handleReportAuth"
-            >
+            <AButton type="primary" @click="handleReportAuth">
               分配报表权限
             </AButton>
             <div class="flex-1">
@@ -1106,14 +1203,29 @@ function handleClose() {
                 <AInputSearch
                   v-model:value="reportQueryParams.reportId"
                   placeholder="请输入报表编号"
-                  style="width: 140px"
+                  style="width: 180px"
                 />
                 <AInputSearch
                   v-model:value="reportQueryParams.reportName"
                   placeholder="请输入报表名称"
-                  style="width: 140px"
+                  style="width: 180px"
                 />
-                <AButton @click="reportShowSearch = false">隐藏搜索</AButton>
+                <AButton
+                  type="primary"
+                  @click="handleReportSearch"
+                  style="margin-left: 5px"
+                >
+                  搜索
+                </AButton>
+                <AButton @click="handleReportReset" style="margin-left: 5px">
+                  重置
+                </AButton>
+                <AButton
+                  @click="reportShowSearch = false"
+                  style="margin-left: 5px"
+                >
+                  隐藏搜索
+                </AButton>
               </template>
               <template v-else>
                 <AButton @click="reportShowSearch = true">显示搜索</AButton>
@@ -1124,22 +1236,36 @@ function handleClose() {
           <!-- 报表列表表格 -->
           <ATable
             :columns="[
-              { title: '报表编号', dataIndex: 'reportId', key: 'reportId' },
-              { title: '报表名称', dataIndex: 'reportName', key: 'reportName' },
+              {
+                title: '报表编号',
+                dataIndex: 'reportId',
+                key: 'reportId',
+                width: 150,
+              },
+              {
+                title: '报表名称',
+                dataIndex: 'reportName',
+                key: 'reportName',
+                width: 200,
+              },
               {
                 title: '频度',
                 dataIndex: 'reportFreqence',
                 key: 'reportFreqence',
+                width: 100,
               },
             ]"
-            :data-source="filteredReportList"
+            :data-source="reportList"
             :loading="reportLoading"
+            :pagination="reportPagination"
             :row-selection="{
               selectedRowKeys: reportIds,
               onChange: handleReportSelectionChange,
             }"
             :scroll="{ y: 400 }"
             row-key="reportId"
+            size="small"
+            @change="handleReportTableChange"
           />
         </template>
 
