@@ -37,6 +37,7 @@ import {
   listRoleTaskTemplateByRoleId,
 } from '#/api/system/roleTaskTemplate';
 import { getDictOptions } from '#/utils/dict';
+import { renderDict } from '#/utils/render';
 
 const AInputSearch = Input.Search;
 const AButton = Button;
@@ -1102,28 +1103,6 @@ function handleClose() {
                   getDictLabel(autoRegFlagOptions, record.autoRegFlag),
               },
               {
-                title: '工作日历编号',
-                dataIndex: 'calendarId',
-                key: 'calendarId',
-                width: 150,
-              },
-              {
-                title: '节假日逻辑',
-                dataIndex: 'calendarFlag',
-                key: 'calendarFlag',
-                width: 120,
-                customRender: ({ record }) =>
-                  getDictLabel(calendarFlagOptions, record.calendarFlag),
-              },
-              {
-                title: '服务器节点',
-                dataIndex: 'serverNode',
-                key: 'serverNode',
-                width: 120,
-                customRender: ({ record }) =>
-                  getDictLabel(serverNodeOptions, record.serverNode),
-              },
-              {
                 title: '任务类型',
                 dataIndex: 'taskType',
                 key: 'taskType',
@@ -1137,7 +1116,6 @@ function handleClose() {
                 key: 'checkFlagType',
                 width: 150,
               },
-              { title: '备注', dataIndex: 'remark', key: 'remark', width: 200 },
             ]"
             :data-source="taskList"
             :loading="taskLoading"
@@ -1355,6 +1333,35 @@ function handleClose() {
                 dataIndex: 'reportFreqence',
                 key: 'reportFreqence',
                 width: 100,
+                customRender: ({ record }) => renderDict(record.reportFreqence, 'beehive_report_freqence'),
+              },
+              {
+                title: '单位',
+                dataIndex: 'baseUnit',
+                key: 'baseUnit',
+                width: 100,
+                customRender: ({ record }) => renderDict(record.baseUnit, 'beehive_base_unit'),
+              },
+              {
+                title: '精度',
+                dataIndex: 'precisionNum',
+                key: 'precisionNum',
+                width: 80,
+                align: 'center',
+              },
+              {
+                title: '批次',
+                dataIndex: 'reportBatch',
+                key: 'reportBatch',
+                width: 100,
+                customRender: ({ record }) => renderDict(record.reportBatch, 'beehive_report_batch'),
+              },
+              {
+                title: '衍生报表',
+                dataIndex: 'isIncludeExtRp',
+                key: 'isIncludeExtRp',
+                width: 100,
+                customRender: ({ record }) => renderDict(record.isIncludeExtRp, 'beehive_is_include_ext_rp'),
               },
             ]"
             :data-source="reportList"
@@ -1425,19 +1432,45 @@ function handleClose() {
                 title: '任务模板编号',
                 dataIndex: 'taskTemplateId',
                 key: 'taskTemplateId',
-                width: 200,
+                width: 120,
               },
               {
                 title: '任务模板名称',
                 dataIndex: 'taskTemplateName',
                 key: 'taskTemplateName',
-                width: 200,
+                width: 150,
               },
               {
-                title: '子系统ID',
-                dataIndex: 'ssId',
-                key: 'ssId',
-                width: 120,
+                title: '频度',
+                dataIndex: 'taskFrequence',
+                key: 'taskFrequence',
+                width: 80,
+                customRender: ({ record }) => renderDict(record.taskFrequence, 'beehive_task_freq_r1104'),
+              },
+              {
+                title: '启动方式',
+                dataIndex: 'startMode',
+                key: 'startMode',
+                width: 100,
+                customRender: ({ record }) => renderDict(record.startMode, 'beehive_task_start_mode'),
+              },
+              {
+                title: '偏移天数',
+                dataIndex: 'offsetDays',
+                key: 'offsetDays',
+                width: 70,
+              },
+              {
+                title: '下发时间',
+                dataIndex: 'startTime',
+                key: 'startTime',
+                width: 70,
+              },
+              {
+                title: '汇总关系',
+                dataIndex: 'summaryTypeId',
+                key: 'summaryTypeId',
+                width: 70,
               },
             ]"
             :data-source="taskTemplateList"
