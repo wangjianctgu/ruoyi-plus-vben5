@@ -15,6 +15,7 @@ import {
 import { listReport } from '#/api/beehive/reportDesign';
 import { jobList as jobListApi } from '#/api/owl/job';
 import { listOwlTimedTaskAll } from '#/api/owl/timedTask';
+import { listTaskTemplate } from '#/api/beehive/taskTemplate';
 import {
   batchAddRoleJob,
   deleteAllRoleJob,
@@ -30,6 +31,11 @@ import {
   deleteAllRoleTask,
   listRoleTaskByRoleId,
 } from '#/api/system/roleTask';
+import {
+  batchAddRoleTaskTemplate,
+  deleteAllRoleTaskTemplate,
+  listRoleTaskTemplateByRoleId,
+} from '#/api/system/roleTaskTemplate';
 import { getDictOptions } from '#/utils/dict';
 
 const AInputSearch = Input.Search;
@@ -236,6 +242,15 @@ const taskTemplateQueryParams = ref({
   taskTemplateName: '',
 });
 const assignedTaskTemplateIds = ref<string[]>([]);
+const taskTemplatePagination = ref({
+  current: 1,
+  pageSize: 10,
+  total: 0,
+  showSizeChanger: true,
+  showQuickJumper: true,
+  showTotal: (total: number) => `共 ${total} 条`,
+  pageSizeOptions: ['10', '20', '50', '100'],
+});
 
 // 加载资源权限数据
 function loadResourcePermissions() {
@@ -256,37 +271,6 @@ function selectResource(id: number) {
 // 过滤后的定时任务列表（现在直接使用 taskList，因为过滤在后端进行）
 const filteredTaskList = computed(() => {
   return taskList.value || [];
-});
-
-// 过滤后的报表任务模板列表
-const filteredTaskTemplateList = computed(() => {
-  if (!taskTemplateList.value || taskTemplateList.value.length === 0) {
-    return [];
-  }
-
-  return taskTemplateList.value.filter((item) => {
-    // 任务模板编号过滤
-    if (
-      taskTemplateQueryParams.value.taskTemplateId &&
-      !item.taskTemplateId
-        .toLowerCase()
-        .includes(taskTemplateQueryParams.value.taskTemplateId.toLowerCase())
-    ) {
-      return false;
-    }
-
-    // 任务模板名称过滤
-    if (
-      taskTemplateQueryParams.value.taskTemplateName &&
-      !item.taskTemplateName
-        .toLowerCase()
-        .includes(taskTemplateQueryParams.value.taskTemplateName.toLowerCase())
-    ) {
-      return false;
-    }
-
-    return true;
-  });
 });
 
 // 定时任务相关方法
@@ -796,10 +780,30 @@ function loadReportListAndPermissions() {
 // 报表任务模板相关方法
 function getTaskTemplateList() {
   taskTemplateLoading.value = true;
-  // TODO: 调用 API 获取报表任务模板列表
-  taskTemplateList.value = [];
-  taskTemplateLoading.value = false;
-  return Promise.resolve();
+  return listTaskTemplate({
+    pageNum: taskTemplatePagination.value.current,
+    pageSize: taskTemplatePagination.value.pageSize,
+    ssId: '',
+    taskTemplateId: taskTemplateQueryParams.value.taskTemplateId || undefined,
+    taskTemplateName: taskTemplateQueryParams.value.taskTemplateName || undefined,
+  })
+    .then((response) => {
+      // listTaskTemplate 返回的数据可能直接是数组，也可能包含 rows 和 total
+      if (Array.isArray(response)) {
+        taskTemplateList.value = response || [];
+        taskTemplatePagination.value.total = response?.length || 0;
+      } else {
+        taskTemplateList.value = response.rows || [];
+        taskTemplatePagination.value.total = response.total || 0;
+      }
+      taskTemplateLoading.value = false;
+      return response;
+    })
+    .catch(() => {
+      taskTemplateLoading.value = false;
+      message.error('获取报表任务模板列表失败');
+      throw new Error('获取报表任务模板列表失败');
+    });
 }
 
 function handleTaskTemplateSelectionChange(
@@ -811,12 +815,89 @@ function handleTaskTemplateSelectionChange(
   taskTemplateMultiple.value = selectedRows.length === 0;
 }
 
+function handleTaskTemplateTableChange(pagination: any) {
+  taskTemplatePagination.value.current = pagination.current;
+  taskTemplatePagination.value.pageSize = pagination.pageSize;
+  getTaskTemplateList();
+}
+
+function handleTaskTemplateSearch() {
+  taskTemplatePagination.value.current = 1;
+  getTaskTemplateList();
+}
+
+function handleTaskTemplateReset() {
+  taskTemplateQueryParams.value = {
+    taskTemplateId: '',
+    taskTemplateName: '',
+  };
+  taskTemplatePagination.value.current = 1;
+  getTaskTemplateList();
+}
+
 function handleTaskTemplateAuth() {
+  // 如果未勾选任何报表任务模板，删除该角色的所有报表任务模板权限
   if (taskTemplateIds.value.length === 0) {
-    // TODO: 显示提示信息
+    deleteAllRoleTaskTemplatePermissions();
+    return;
   }
 
-  // TODO: 批量插入报表任务模板权限
+  // 构建角色报表任务模板关联列表
+  const roleTaskTemplateList = taskTemplateIds.value.map((taskTemplateId) => ({
+    roleId: roleInfo.value.roleId,
+    taskTemplateId,
+  }));
+
+  // 批量插入报表任务模板权限
+  batchInsertRoleTaskTemplate(roleTaskTemplateList);
+}
+
+/** 删除角色的所有报表任务模板权限 */
+function deleteAllRoleTaskTemplatePermissions() {
+  const hide = message.loading('正在删除报表任务模板权限...', 0);
+
+  // 调用删除所有API
+  deleteAllRoleTaskTemplate(roleInfo.value.roleId)
+    .then(() => {
+      hide();
+      message.success('报表任务模板权限删除成功');
+
+      // 重新查询已分配的报表任务模板权限并更新选中状态
+      loadRoleTaskTemplateList().then(() => {
+        nextTick(() => {
+          updateTaskTemplateTableSelection();
+        });
+      });
+    })
+    .catch(() => {
+      hide();
+      message.error('报表任务模板权限删除失败');
+    });
+}
+
+/** 批量插入角色报表任务模板权限 */
+function batchInsertRoleTaskTemplate(
+  roleTaskTemplateList: { roleId: number; taskTemplateId: string }[],
+) {
+  const hide = message.loading('正在分配报表任务模板权限...', 0);
+
+  // 调用批量插入API
+  batchAddRoleTaskTemplate(roleTaskTemplateList)
+    .then(() => {
+      hide();
+      message.success('报表任务模板权限分配成功');
+
+      // 重新查询已分配的报表任务模板权限并更新选中状态
+      loadRoleTaskTemplateList().then(() => {
+        nextTick(() => {
+          updateTaskTemplateTableSelection();
+        });
+      });
+    })
+    .catch(() => {
+      hide();
+      message.error('报表任务模板权限分配失败');
+    });
 }
 
 function loadRoleTaskTemplateList() {
@@ -824,16 +905,37 @@ function loadRoleTaskTemplateList() {
     return Promise.resolve();
   }
 
-  // TODO: 查询角色已分配的报表任务模板权限
-  assignedTaskTemplateIds.value = [];
-  return Promise.resolve();
+  return listRoleTaskTemplateByRoleId(roleInfo.value.roleId)
+    .then((response) => {
+      // 提取已分配的报表任务模板ID列表
+      assignedTaskTemplateIds.value = response.map((item: any) => item.taskTemplateId);
+      return response;
+    })
+    .catch(() => {
+      assignedTaskTemplateIds.value = [];
+      message.error('获取已分配报表任务模板权限失败');
+      throw new Error('获取已分配报表任务模板权限失败');
+    });
 }
 
 function updateTaskTemplateTableSelection() {
-  // TODO: 更新报表任务模板表格选中状态
+  // 根据已分配的报表任务模板ID设置选中状态
+  const selectedKeys: string[] = [];
+  taskTemplateList.value.forEach((row) => {
+    if (assignedTaskTemplateIds.value.includes(row.taskTemplateId)) {
+      selectedKeys.push(row.taskTemplateId);
+    }
+  });
+
+  // 更新选中状态
+  taskTemplateIds.value = selectedKeys;
+  taskTemplateSingle.value = selectedKeys.length !== 1;
+  taskTemplateMultiple.value = selectedKeys.length === 0;
 }
 
 function loadTaskTemplateListAndPermissions() {
+  // 重置分页
+  taskTemplatePagination.value.current = 1;
   Promise.all([getTaskTemplateList(), loadRoleTaskTemplateList()])
     .then(() => {
       nextTick(() => {
@@ -1273,26 +1375,38 @@ function handleClose() {
         <template v-else-if="selectedResourceId === 3">
           <!-- 操作和查询 -->
           <div class="mb-4 flex items-center gap-2">
-            <AButton
-              type="primary"
-              :disabled="taskTemplateMultiple"
-              @click="handleTaskTemplateAuth"
-            >
-              分配权限
+            <AButton type="primary" @click="handleTaskTemplateAuth">
+              分配任务模板权限
             </AButton>
             <div class="flex-1">
               <template v-if="taskTemplateShowSearch">
                 <AInputSearch
                   v-model:value="taskTemplateQueryParams.taskTemplateId"
                   placeholder="请输入任务模板编号"
-                  style="width: 140px"
+                  style="width: 180px"
                 />
                 <AInputSearch
                   v-model:value="taskTemplateQueryParams.taskTemplateName"
                   placeholder="请输入任务模板名称"
-                  style="width: 140px"
+                  style="width: 180px"
                 />
-                <AButton @click="taskTemplateShowSearch = false">
+                <AButton
+                  type="primary"
+                  @click="handleTaskTemplateSearch"
+                  style="margin-left: 5px"
+                >
+                  搜索
+                </AButton>
+                <AButton
+                  @click="handleTaskTemplateReset"
+                  style="margin-left: 5px"
+                >
+                  重置
+                </AButton>
+                <AButton
+                  @click="taskTemplateShowSearch = false"
+                  style="margin-left: 5px"
+                >
                   隐藏搜索
                 </AButton>
               </template>
@@ -1311,22 +1425,32 @@ function handleClose() {
                 title: '任务模板编号',
                 dataIndex: 'taskTemplateId',
                 key: 'taskTemplateId',
+                width: 200,
               },
               {
                 title: '任务模板名称',
                 dataIndex: 'taskTemplateName',
                 key: 'taskTemplateName',
+                width: 200,
               },
-              { title: '子系统ID', dataIndex: 'ssId', key: 'ssId' },
+              {
+                title: '子系统ID',
+                dataIndex: 'ssId',
+                key: 'ssId',
+                width: 120,
+              },
             ]"
-            :data-source="filteredTaskTemplateList"
+            :data-source="taskTemplateList"
             :loading="taskTemplateLoading"
+            :pagination="taskTemplatePagination"
             :row-selection="{
               selectedRowKeys: taskTemplateIds,
               onChange: handleTaskTemplateSelectionChange,
             }"
             :scroll="{ y: 400 }"
             row-key="taskTemplateId"
+            size="small"
+            @change="handleTaskTemplateTableChange"
           />
         </template>
       </div>
