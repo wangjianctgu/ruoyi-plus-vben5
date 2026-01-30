@@ -8,6 +8,7 @@ enum Api {
   insertOrUpdate = '/owl/task/insertOrUpdate',
   list = '/owl/task/list',
   root = '/owl/task',
+  taskRun = '/owl/task/taskRun',
   taskTest = '/owl/task/taskTest',
 }
 
@@ -78,6 +79,20 @@ export function insertOrUpdate(data: Partial<Task>) {
  */
 export function taskTest(data: Partial<Task>) {
   return requestClient.postWithMsg<void>(Api.taskTest, data);
+}
+
+/**
+ * 任务补跑
+ * @param data 参数
+ * @returns void
+ */
+export function taskRun(data: {
+  endDataDate: string;
+  freq: string;
+  startDataDate: string;
+  workId: string;
+}) {
+  return requestClient.postWithMsg<void>(Api.taskRun, data);
 }
 
 /**
