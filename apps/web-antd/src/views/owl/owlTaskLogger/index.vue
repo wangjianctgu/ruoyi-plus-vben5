@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
 
 import { Page } from '@vben/common-ui';
 
+import { message, Modal } from 'ant-design-vue';
+
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { GhostButton } from '#/components/global';
-import { listTaskLogger, delTaskLogger } from '#/api/owl/taskLogger';
+import {
+  delTaskLogger,
+  exportTaskLogger,
+  listTaskLogger,
+} from '#/api/owl/taskLogger';
+import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';
 
@@ -68,18 +74,21 @@ function handleErrorMsg(errorInfo: string) {
 // 复制错误详情
 function copyErrorDetail() {
   if (errorDetailContent.value) {
-    navigator.clipboard.writeText(errorDetailContent.value).then(() => {
-      message.success('错误详情已复制到剪贴板');
-    }).catch(() => {
-      // 如果 navigator.clipboard 不可用，使用传统方法
-      const textarea = document.createElement('textarea');
-      textarea.value = errorDetailContent.value;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      message.success('错误详情已复制到剪贴板');
-    });
+    navigator.clipboard
+      .writeText(errorDetailContent.value)
+      .then(() => {
+        message.success('错误详情已复制到剪贴板');
+      })
+      .catch(() => {
+        // 如果 navigator.clipboard 不可用，使用传统方法
+        const textarea = document.createElement('textarea');
+        textarea.value = errorDetailContent.value;
+        document.body.append(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+        message.success('错误详情已复制到剪贴板');
+      });
   }
 }
 
@@ -115,8 +124,11 @@ function handleMultiDelete() {
 
 // 导出按钮操作
 function handleExport() {
-  // TODO: 实现导出功能
-  message.info('导出功能待实现');
+  commonDownloadExcel(
+    exportTaskLogger,
+    '任务日志管理',
+    tableApi.formApi.form.values,
+  );
 }
 </script>
 
@@ -130,22 +142,40 @@ function handleExport() {
         </Space>
       </template>
       <template #errorMsg="{ row }">
-        <GhostButton v-if="row.errorMsg" @click.stop="handleErrorMsg(row.errorMsg)">错误详情</GhostButton>
+        <a-button
+          v-if="row.errorMsg"
+          type="link"
+          @click.stop="handleErrorMsg(row.errorMsg)"
+        >
+          错误详情
+        </a-button>
       </template>
       <template #errorStackInfo="{ row }">
-        <GhostButton v-if="row.errorStackInfo" @click.stop="handleErrorMsg(row.errorStackInfo)">错误详情</GhostButton>
+        <a-button
+          v-if="row.errorStackInfo"
+          type="link"
+          @click.stop="handleErrorMsg(row.errorStackInfo)"
+        >
+          错误详情
+        </a-button>
       </template>
       <template #action="{ row }">
         <Space>
           <Popconfirm title="确定删除吗？" @confirm="handleDelete(row)">
-            <GhostButton danger @click.stop="">删除</GhostButton>
+            <a-button danger type="link" @click.stop="">删除</a-button>
           </Popconfirm>
         </Space>
       </template>
     </BasicTable>
 
     <!-- 错误详情弹出框 -->
-    <a-modal v-model:open="errorDialogVisible" title="错误详情" width="70%" @ok="errorDialogVisible = false" @cancel="errorDialogVisible = false">
+    <a-modal
+      v-model:open="errorDialogVisible"
+      title="错误详情"
+      width="70%"
+      @ok="errorDialogVisible = false"
+      @cancel="errorDialogVisible = false"
+    >
       <div class="error-detail-container">
         <a-textarea
           v-model:value="errorDetailContent"

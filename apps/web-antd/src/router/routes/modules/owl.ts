@@ -45,6 +45,15 @@ const routes: RouteRecordRaw[] = [
           title: '任务日志',
         },
       },
+      {
+        name: 'OwlSqlList',
+        path: '/owl/sql-list',
+        component: () => import('#/views/owl/sqlList/index.vue'),
+        meta: {
+          icon: 'lucide:database',
+          title: 'SQL列表管理',
+        },
+      },
     ],
   },
 ];

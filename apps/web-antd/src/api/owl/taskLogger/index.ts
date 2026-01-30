@@ -3,9 +3,10 @@ import type { ID, IDS, PageQuery, PageResult } from '#/api/common';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  info = '/owl/OwlTaskLogger',
-  list = '/owl/OwlTaskLogger/list',
-  root = '/owl/OwlTaskLogger',
+  export = '/owl/taskLogger/export',
+  info = '/owl/taskLogger',
+  list = '/owl/taskLogger/list',
+  root = '/owl/taskLogger',
 }
 
 export interface TaskLogger {
@@ -51,4 +52,16 @@ export function getTaskLogger(jobId: ID) {
  */
 export function delTaskLogger(taskIds: IDS) {
   return requestClient.deleteWithMsg<void>(`${Api.root}/${taskIds}`);
+}
+
+/**
+ * 导出任务日志管理
+ * @param params 查询参数
+ * @returns Blob
+ */
+export function exportTaskLogger(params?: PageQuery) {
+  return requestClient.get<Blob>(Api.export, {
+    params,
+    responseType: 'blob',
+  });
 }
