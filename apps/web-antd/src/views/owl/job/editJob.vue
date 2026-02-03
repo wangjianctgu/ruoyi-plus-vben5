@@ -205,7 +205,7 @@ async function getJob(jobId: string) {
 
 // 关闭按钮
 function close() {
-  router.push({ path: '/owl/lcpz/job' });
+  router.back();
 }
 
 // 任务查询

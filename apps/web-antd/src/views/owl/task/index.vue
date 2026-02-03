@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
-import { Space } from 'ant-design-vue';
+import { Modal, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { taskExport, taskList, taskRemove } from '#/api/owl/task';
@@ -66,12 +66,26 @@ function handleAdd() {
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row: Task) {
+function handleEdit(row: Task) {
+  if (!row.taskId) {
+    Modal.error({
+      title: '错误',
+      content: '任务ID不能为空',
+    });
+    return;
+  }
   router.push({ path: `/owl/task/edit/${row.taskId}` });
 }
 
 /** 复制按钮操作 */
 function handleCopy(row: Task) {
+  if (!row.taskId) {
+    Modal.error({
+      title: '错误',
+      content: '任务ID不能为空',
+    });
+    return;
+  }
   router.push({
     path: '/owl/task/edit',
     query: {
@@ -99,6 +113,13 @@ function handleCopy(row: Task) {
 
 /** 删除按钮操作 */
 async function handleDelete(row: Task) {
+  if (!row.taskId) {
+    Modal.error({
+      title: '错误',
+      content: '任务ID不能为空',
+    });
+    return;
+  }
   await taskRemove([row.taskId]);
   await tableApi.query();
 }
@@ -133,7 +154,7 @@ function handleDownloadExcel() {
       </template>
       <template #action="{ row }">
         <Space>
-          <ghost-button @click.stop="handleUpdate(row)">修改</ghost-button>
+          <ghost-button @click.stop="handleEdit(row)">修改</ghost-button>
           <ghost-button @click.stop="handleCopy(row)">复制</ghost-button>
           <Popconfirm
             placement="left"

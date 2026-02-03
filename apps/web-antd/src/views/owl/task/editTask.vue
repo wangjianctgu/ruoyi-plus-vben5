@@ -18,7 +18,7 @@ import {
 } from 'ant-design-vue';
 
 import { queryListFilePath } from '#/api/owl/filePath';
-import { queryListFtpServer } from '#/api/owl/ftpServer';
+import { ftpServerList } from '#/api/owl/ftpServer';
 import {
   insertOrUpdate,
   taskInfo,
@@ -269,10 +269,10 @@ function filterOption(input: string, option: any) {
 async function getSelectList() {
   try {
     const [ftpRes, filePathRes] = await Promise.all([
-      queryListFtpServer(),
+      ftpServerList(),
       queryListFilePath(),
     ]);
-    ftpServerList.value = ftpRes || [];
+    ftpServerList.value = ftpRes?.rows || [];
     localDirList.value = filePathRes || [];
   } catch (error) {
     console.error('获取下拉列表失败', error);
@@ -299,7 +299,7 @@ async function getTask(taskId: string) {
 
 // 关闭按钮
 function close() {
-  router.push({ path: '/owl/lcpz/task' });
+  router.back();
 }
 
 // 表单重置
