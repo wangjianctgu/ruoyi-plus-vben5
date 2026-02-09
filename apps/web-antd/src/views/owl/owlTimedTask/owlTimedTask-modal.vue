@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RuleObject } from 'ant-design-vue/es/form';
 
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
@@ -21,10 +21,16 @@ import {
   owlTimedTaskInfo,
   updateOwlTimedTask,
 } from '#/api/owl/owlTimedTask';
+import { listAllTask } from '#/api/owl/task';
 import { getDictOptions } from '#/utils/dict';
 import { useBeforeCloseDiff } from '#/utils/popup';
 
 const emit = defineEmits<{ reload: [] }>();
+
+/**
+ * 任务列表
+ */
+const taskList = ref<Array<{ taskId: string; taskName: string }>>([]);
 
 const isUpdate = ref(false);
 const title = computed(() => {
@@ -110,6 +116,9 @@ const [BasicModal, modalApi] = useVbenModal({
     }
     modalApi.modalLoading(true);
 
+    // 加载任务列表
+    await loadTaskList();
+
     const { id } = modalApi.getData() as { id?: string };
     isUpdate.value = !!id;
     if (isUpdate.value && id) {
@@ -143,6 +152,29 @@ async function handleClosed() {
   formData.value = defaultValues;
   resetFields();
   resetInitialized();
+}
+
+/**
+ * 加载任务列表
+ */
+async function loadTaskList() {
+  try {
+    const response = await listAllTask();
+    taskList.value = response || [];
+  } catch (error) {
+    console.error('加载任务列表失败:', error);
+    taskList.value = [];
+  }
+}
+
+/**
+ * 当任务编号变化时，自动填充任务名称
+ */
+function handleTaskIdChange(taskId: string) {
+  const task = taskList.value.find((item) => item.taskId === taskId);
+  if (task) {
+    formData.value.taskName = task.taskName;
+  }
 }
 
 /**
@@ -217,15 +249,22 @@ function handleRunFreqChange(value: string) {
   <BasicModal :title="title">
     <Form layout="vertical">
       <FormItem label="任务编号" v-bind="validateInfos.taskId">
-        <Input
-          :placeholder="$t('ui.formRules.required')"
+        <Select
           v-model:value="formData.taskId"
+          :placeholder="$t('ui.formRules.required')"
+          :options="taskList.map(item => ({ label: item.taskId, value: item.taskId }))"
+          :disabled="isUpdate"
+          @change="handleTaskIdChange"
+          filterable
+          show-search
+          allow-clear
         />
       </FormItem>
       <FormItem label="任务名称" v-bind="validateInfos.taskName">
         <Input
           :placeholder="$t('ui.formRules.required')"
           v-model:value="formData.taskName"
+          :disabled="isUpdate"
         />
       </FormItem>
       <div class="grid sm:grid-cols-1 lg:grid-cols-2">
