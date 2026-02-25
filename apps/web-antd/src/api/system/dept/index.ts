@@ -5,9 +5,9 @@ import type { ID } from '#/api/common';
 import { requestClient } from '#/api/request';
 
 enum Api {
+  deptIncludeInfo = '/system/dept/list/include',
   deptList = '/system/dept/list',
   deptNodeInfo = '/system/dept/list/exclude',
-  deptIncludeInfo = '/system/dept/list/include',
   lpInstList = '/system/dept/lpInstList',
   root = '/system/dept',
 }
@@ -92,22 +92,4 @@ export function lpInstList() {
  */
 export function lpInstTree(params?: { deptId?: number | string }) {
   return requestClient.get<any[]>('/system/dept/lpInstTree', { params });
-}
-
-/**
- * 查询机构部门详细+扩展详情
- * @param deptId
- * @returns dept with extension
- */
-export function getInstDeptExt(deptId: number | string) {
-  return requestClient.get<any>(`/system/dept/instDeptExt/${deptId}`);
-}
-
-/**
- * 查询机构扩展信息详细
- * @param instId
- * @returns inst extension
- */
-export function getSysInstExt(instId: number | string) {
-  return requestClient.get<any>(`/system/sysInstExt/${instId}`);
 }

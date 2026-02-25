@@ -13,13 +13,7 @@ import { Card, Modal, Popconfirm, Space, Tree } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import { delFitechRange, listFitechRange } from '#/api/beehive/fitechRange';
-import {
-  deptInfo,
-  getInstDeptExt,
-  getSysInstExt,
-  lpInstList,
-  lpInstTree,
-} from '#/api/system/dept';
+import { deptInfo, lpInstList, lpInstTree } from '#/api/system/dept';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';
@@ -83,7 +77,14 @@ const [FitechRangeDrawerInstance, drawerApi] = useVbenDrawer({
 async function initLpInstList() {
   try {
     const data = await lpInstList();
-    lpInstOptions.value = data;
+    console.log('Debug lpInstList response:', data);
+    // If the data is wrapped in an object with a 'data' array, handle it
+    const options = Array.isArray(data) ? data : (data as any)?.data || [];
+    lpInstOptions.value = options;
+    if (options.length > 0 && !selectedLpInstDeptId.value) {
+      selectedLpInstDeptId.value = options[0].deptId;
+      loadLpInstTree();
+    }
   } catch (error) {
     console.error('获取法人机构列表失败', error);
   }
@@ -98,7 +99,10 @@ async function loadLpInstTree() {
   treeLoading.value = true;
   try {
     const data = await lpInstTree({ deptId: selectedLpInstDeptId.value });
-    lpInstTreeData.value = data;
+    console.log('Debug tree response:', data);
+    lpInstTreeData.value = Array.isArray(data)
+      ? data
+      : (data as any)?.data || [];
   } catch (error) {
     console.error('获取法人机构树失败', error);
   } finally {
@@ -120,14 +124,15 @@ async function handleTreeSelect(selectedKeys: any[]) {
   selectedInstDeptId.value = deptId;
 
   try {
-    const response = await getInstDeptExt(deptId);
+    // 使用 deptInfo 替代已取消的 getInstDeptExt 接口
+    const dept = await deptInfo(deptId);
     const formApi = tableApi.formApi;
 
     // 判断是否是法人机构
-    if (response.instExt?.instProperty?.includes('0')) {
-      formApi.setValues({ legalInstNo: response.deptNo, instNo: undefined });
+    if (dept.instProperty?.includes('0')) {
+      formApi.setValues({ legalInstNo: dept.deptNo, instNo: undefined });
     } else {
-      formApi.setValues({ instNo: response.deptNo, legalInstNo: undefined });
+      formApi.setValues({ instNo: dept.deptNo, legalInstNo: undefined });
     }
     tableApi.reload();
   } catch (error) {
@@ -149,13 +154,12 @@ async function handleAdd() {
   try {
     // 获取法人机构信息
     const lpInstInfo = await deptInfo(selectedLpInstDeptId.value);
-    const lpInstExt = await getSysInstExt(selectedLpInstDeptId.value);
     const instInfo = await deptInfo(selectedInstDeptId.value);
 
     drawerApi.setData({
       legalInstNo: lpInstInfo.deptNo,
       legalInstName: lpInstInfo.deptName,
-      legalPersonCode: lpInstExt?.legalPersonCode || '',
+      legalPersonCode: lpInstInfo.legalPersonCode || '',
       instNo: instInfo.deptNo,
       instName: instInfo.deptName,
     });

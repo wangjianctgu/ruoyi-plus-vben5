@@ -23,6 +23,7 @@ interface DrawerProps {
 }
 
 const isUpdate = ref(false);
+const currentId = ref<number | string | undefined>();
 const lpInsts = ref<any[]>([]);
 
 const title = computed(() => {
@@ -64,6 +65,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
 
     const { id, update } = drawerApi.getData() as DrawerProps;
     isUpdate.value = update;
+    currentId.value = id;
 
     if (id && update) {
       const record = await getReportSet(id);
@@ -107,7 +109,13 @@ async function handleConfirm() {
       data.reportFreqence = data.reportFreqence.join(',');
     }
 
-    await (isUpdate.value ? updateReportSet(data) : addReportSet(data));
+    if (isUpdate.value && currentId.value) {
+      data.brsId = currentId.value;
+    }
+
+    await (isUpdate.value
+      ? updateReportSet(data as any)
+      : addReportSet(data as any));
     resetInitialized();
     emit('reload');
     drawerApi.close();
