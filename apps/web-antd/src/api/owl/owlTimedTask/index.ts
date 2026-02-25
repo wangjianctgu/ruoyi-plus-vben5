@@ -6,7 +6,7 @@ enum Api {
   export = '/owl/owlTimedTask/export',
   info = '/owl/owlTimedTask',
   list = '/owl/owlTimedTask/list',
-  manualLaunchCheck = '/owl/job/manualLaunchCheck',
+  manualLaunchCheck = '/owl/owlTimedTask/manualLaunchCheck',
   root = '/owl/owlTimedTask',
   updateAutoRegFlag = '/owl/owlTimedTask/updateAutoRegFlag',
 }
