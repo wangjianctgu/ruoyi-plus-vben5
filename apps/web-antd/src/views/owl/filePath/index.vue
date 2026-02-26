@@ -1,21 +1,22 @@
 <script setup lang="ts">
+import type { VbenFormProps } from '@vben/common-ui';
+
 import type { FilePath } from '#/api/owl/filePath/model';
 import type { Files } from '#/api/owl/files/model';
 
 import { ref } from 'vue';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { Page } from '@vben/common-ui';
 import { getVxePopupContainer } from '@vben/utils';
 
+import { UploadOutlined } from '@ant-design/icons-vue';
 import {
-  Button,
   Form,
   Input,
   message,
   Modal,
   Popconfirm,
   Space,
-  Table,
   Upload,
 } from 'ant-design-vue';
 
@@ -29,6 +30,8 @@ import {
   updateFilePath,
 } from '#/api/owl/filePath';
 import { delFiles, downloadFile, listFiles, uploadFile } from '#/api/owl/files';
+
+import { emitter } from './mitt';
 
 const FormItem = Form.Item;
 const { TextArea } = Input;
@@ -50,7 +53,7 @@ const filesLoading = ref(false);
 
 // 选中的文件路径
 const selectedPath = ref('');
-const selectedPathId = ref<string | null>(null);
+const selectedPathId = ref<null | string>(null);
 
 // 弹出层标题
 const title = ref('');
@@ -73,19 +76,46 @@ const fileForm = ref({
 
 // 表单校验
 const rules = {
-  filePathId: [{ required: true, message: '文件路径编号不能为空', trigger: 'blur' }],
-  realFilePath: [{ required: true, message: '实际文件路径不能为空', trigger: 'blur' }],
-  filePathDesc: [{ required: true, message: '文件路径说明不能为空', trigger: 'blur' }],
+  filePathId: [
+    { required: true, message: '文件路径编号不能为空', trigger: 'blur' },
+  ],
+  realFilePath: [
+    { required: true, message: '实际文件路径不能为空', trigger: 'blur' },
+  ],
+  filePathDesc: [
+    { required: true, message: '文件路径说明不能为空', trigger: 'blur' },
+  ],
 };
 
-// 搜索表单数据
-const searchForm = ref({
-  filePathId: '',
-  realFilePath: '',
-  filePathDesc: '',
-});
+// 搜索表单配置
+const formOptions: VbenFormProps = {
+  commonConfig: {
+    labelWidth: 110,
+    componentProps: {
+      allowClear: true,
+    },
+  },
+  schema: [
+    {
+      fieldName: 'filePathId',
+      label: '文件路径编号',
+      component: 'Input',
+    },
+    {
+      fieldName: 'realFilePath',
+      label: '实际文件路径',
+      component: 'Input',
+    },
+    {
+      fieldName: 'filePathDesc',
+      label: '文件路径说明',
+      component: 'Input',
+    },
+  ],
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+};
 
-// 左侧：文件路径表格
+// 左侧：文件路径表格列配置
 const filePathColumns = [
   {
     type: 'checkbox',
@@ -94,17 +124,17 @@ const filePathColumns = [
   {
     title: '文件路径编号',
     field: 'filePathId',
-    width: 150,
+    minWidth: 120,
   },
   {
     title: '实际文件路径',
     field: 'realFilePath',
-    width: 200,
+    minWidth: 150,
   },
   {
     title: '文件路径说明',
     field: 'filePathDesc',
-    width: 200,
+    minWidth: 150,
   },
   {
     title: '操作',
@@ -115,7 +145,10 @@ const filePathColumns = [
   },
 ];
 
+const lastFilePathId = ref('');
+
 const [FilePathTable, filePathTableApi] = useVbenVxeGrid({
+  formOptions,
   gridOptions: {
     checkboxConfig: {
       highlight: true,
@@ -139,28 +172,23 @@ const [FilePathTable, filePathTableApi] = useVbenVxeGrid({
     rowConfig: {
       keyField: 'filePathId',
       isCurrent: true,
-      isHover: true,
     },
     id: 'owl-file-path-index',
+    rowClassName: 'hover:cursor-pointer',
+  },
+  gridEvents: {
+    cellClick: (e) => {
+      const { row } = e;
+      if (lastFilePathId.value === row.filePathId) {
+        return;
+      }
+      emitter.emit('rowClick', row);
+      lastFilePathId.value = row.filePathId;
+    },
   },
 });
 
-// 搜索按钮操作
-function handleSearch() {
-  filePathTableApi.query();
-}
-
-// 重置按钮操作
-function handleReset() {
-  searchForm.value = {
-    filePathId: '',
-    realFilePath: '',
-    filePathDesc: '',
-  };
-  filePathTableApi.query();
-}
-
-// 右侧：文件表格
+// 右侧：文件表格列配置
 const filesColumns = [
   {
     type: 'checkbox',
@@ -169,7 +197,7 @@ const filesColumns = [
   {
     title: '文件名',
     field: 'fileName',
-    width: 150,
+    minWidth: 120,
   },
   {
     title: '类型',
@@ -180,6 +208,7 @@ const filesColumns = [
     title: '大小',
     field: 'fileSize',
     width: 100,
+    slots: { default: 'fileSize' },
   },
   {
     title: '修改时间',
@@ -226,16 +255,18 @@ const [FilesTable, filesTableApi] = useVbenVxeGrid({
   },
 });
 
-// 处理行双击事件
-function handleRowDblClick(row: FilePath) {
+// 监听左侧行点击事件
+emitter.on('rowClick', (row: FilePath) => {
   selectedPath.value = row.realFilePath || '';
   selectedPathId.value = row.filePathId || null;
   supplementData.value = {
     owlfile: row.realFilePath || '',
     filePathId: row.filePathId || '',
   };
+  // 先清除数据，然后重新查询
+  filesTableApi.grid.clearAll();
   filesTableApi.query();
-}
+});
 
 // 取消按钮
 function handleCancel() {
@@ -395,14 +426,14 @@ async function handleDownload(row: Files) {
     const link = document.createElement('a');
     let fileName = row.originalName || row.fileName || `file_${row.ofId}`;
     if (row.fileSuffix && !fileName.endsWith(row.fileSuffix)) {
-      fileName += '.' + row.fileSuffix;
+      fileName += `.${row.fileSuffix}`;
     }
     link.href = URL.createObjectURL(blob);
     link.download = fileName;
     link.click();
     URL.revokeObjectURL(link.href);
     message.success('下载成功');
-  } catch (error) {
+  } catch {
     message.error('下载失败');
   } finally {
     filesLoading.value = false;
@@ -429,7 +460,7 @@ function handleExport() {
 // 文件按钮操作
 function handleFile() {
   if (!selectedPathId.value) {
-    message.warning('请先双击左侧选择路径');
+    message.warning('请先点击左侧选择路径');
     return;
   }
   resetFileForm();
@@ -466,128 +497,90 @@ function formatFileSize(size?: number) {
 </script>
 
 <template>
-  <Page auto-content-height>
-    <div class="file-path-container">
-      <!-- 双栏布局 -->
-      <div class="table-container">
-        <!-- 左侧：本地文件路径管理 -->
-        <div class="left-panel">
-          <div class="panel-title">本地文件路径管理</div>
-          <div class="search-area">
-            <div class="search-row">
-              <Input
-                v-model:value="searchForm.filePathId"
-                placeholder="请输入文件路径编号"
-                allowClear
-                class="search-input"
-                @pressEnter="handleSearch"
-              />
-              <Input
-                v-model:value="searchForm.realFilePath"
-                placeholder="请输入实际文件路径"
-                allowClear
-                class="search-input"
-                @pressEnter="handleSearch"
-              />
-              <Input
-                v-model:value="searchForm.filePathDesc"
-                placeholder="请输入文件路径说明"
-                allowClear
-                class="search-input"
-                @pressEnter="handleSearch"
-              />
-              <a-button type="primary" @click="handleSearch">
-                <SearchOutlined />
-                搜索
-              </a-button>
-              <a-button @click="handleReset">
-                <ReloadOutlined />
-                重置
-              </a-button>
-            </div>
-          </div>
-          <FilePathTable table-title="文件路径列表">
-            <template #toolbar-tools>
-              <Space>
-                <a-button type="primary" @click="handleAdd">新增</a-button>
-                <a-button
-                  :disabled="!vxeCheckboxChecked(filePathTableApi)"
-                  @click="handleUpdate"
-                >
-                  修改
-                </a-button>
-                <a-button
-                  :disabled="!vxeCheckboxChecked(filePathTableApi)"
-                  danger
-                  @click="handleDelete"
-                >
-                  删除
-                </a-button>
-                <a-button @click="handleExport">导出</a-button>
-              </Space>
-            </template>
-            <template #filePathAction="{ row }">
-              <Space>
-                <ghost-button @click="handleUpdate(row)">修改</ghost-button>
-                <Popconfirm
-                  :get-popup-container="getVxePopupContainer"
-                  placement="left"
-                  title="确认删除？"
-                  @confirm="handleDelete(row)"
-                >
-                  <ghost-button danger @click.stop="">删除</ghost-button>
-                </Popconfirm>
-              </Space>
-            </template>
-          </FilePathTable>
-        </div>
+  <Page
+    :auto-content-height="true"
+    content-class="flex flex-col lg:flex-row gap-4"
+  >
+    <!-- 左侧：本地文件路径管理 -->
+    <div class="flex-1 overflow-hidden">
+      <FilePathTable id="owl-file-path" table-title="文件路径列表">
+        <template #toolbar-tools>
+          <Space>
+            <a-button @click="handleExport">导出</a-button>
+            <a-button
+              :disabled="!vxeCheckboxChecked(filePathTableApi)"
+              danger
+              @click="handleDelete"
+            >
+              删除
+            </a-button>
+            <a-button
+              :disabled="!vxeCheckboxChecked(filePathTableApi)"
+              @click="handleUpdate"
+            >
+              修改
+            </a-button>
+            <a-button type="primary" @click="handleAdd">新增</a-button>
+          </Space>
+        </template>
+        <template #filePathAction="{ row }">
+          <Space>
+            <ghost-button @click.stop="handleUpdate(row)"> 修改 </ghost-button>
+            <Popconfirm
+              :get-popup-container="
+                (node) => getVxePopupContainer(node, 'owl-file-path')
+              "
+              placement="left"
+              title="确认删除？"
+              @confirm="handleDelete(row)"
+            >
+              <ghost-button danger @click.stop=""> 删除 </ghost-button>
+            </Popconfirm>
+          </Space>
+        </template>
+      </FilePathTable>
+    </div>
 
-        <!-- 右侧：文件管理 -->
-        <div class="right-panel">
-          <div class="panel-title">文件管理</div>
-          <div class="selected-path-info">
-            <span>当前路径: </span>
-            <span v-if="selectedPath" class="path-text">{{ selectedPath }}</span>
-            <span v-else class="path-hint">请双击左侧选择路径</span>
-          </div>
-          <FilesTable table-title="文件列表">
-            <template #toolbar-tools>
-              <Space>
-                <a-button
-                  type="primary"
-                  :disabled="!selectedPathId"
-                  @click="handleFile"
-                >
-                  上传文件
-                </a-button>
-                <a-button
-                  :disabled="!vxeCheckboxChecked(filesTableApi)"
-                  danger
-                  @click="handleFilesDelete"
-                >
-                  删除
-                </a-button>
-              </Space>
-            </template>
-            <template #fileSize="{ row }">
-              {{ formatFileSize(row.fileSize) }}
-            </template>
-            <template #filesAction="{ row }">
-              <Space>
-                <ghost-button @click="handleDownload(row)">下载</ghost-button>
-                <Popconfirm
-                  :get-popup-container="getVxePopupContainer"
-                  placement="left"
-                  title="确认删除？"
-                  @confirm="handleFilesDelete(row)"
-                >
-                  <ghost-button danger @click.stop="">删除</ghost-button>
-                </Popconfirm>
-              </Space>
-            </template>
-          </FilesTable>
-        </div>
-      </div>
+    <!-- 右侧：文件管理 -->
+    <div class="flex-1 overflow-hidden">
+      <FilesTable id="owl-files" table-title="文件列表">
+        <template #toolbar-tools>
+          <Space>
+            <a-button
+              type="primary"
+              :disabled="!selectedPathId"
+              @click="handleFile"
+            >
+              上传文件
+            </a-button>
+            <a-button
+              :disabled="!vxeCheckboxChecked(filesTableApi)"
+              danger
+              @click="handleFilesDelete"
+            >
+              删除
+            </a-button>
+          </Space>
+        </template>
+        <template #fileSize="{ row }">
+          {{ formatFileSize(row.fileSize) }}
+        </template>
+        <template #filesAction="{ row }">
+          <Space>
+            <ghost-button @click="handleDownload(row)"> 下载 </ghost-button>
+            <Popconfirm
+              :get-popup-container="
+                (node) => getVxePopupContainer(node, 'owl-files')
+              "
+              placement="left"
+              title="确认删除？"
+              @confirm="handleFilesDelete(row)"
+            >
+              <ghost-button danger @click.stop=""> 删除 </ghost-button>
+            </Popconfirm>
+          </Space>
+        </template>
+      </FilesTable>
     </div>
 
     <!-- 添加或修改文件路径信息对话框 -->
@@ -640,74 +633,23 @@ function formatFileSize(size?: number) {
           <span>{{ selectedPath }}</span>
         </FormItem>
       </Form>
+      <template #footer>
+        <a-button @click="handleFileCancel">取消</a-button>
+        <a-button type="primary" :loading="uploading" @click="fileSubmitForm">
+          确定
+        </a-button>
+      </template>
     </Modal>
   </Page>
 </template>
 
-<style scoped>
-.file-path-container {
-  padding: 16px;
-}
-
-.table-container {
-  display: flex;
-  gap: 16px;
-  min-height: 700px;
-}
-
-.left-panel {
-  flex: 0 0 65%;
-  background: #fff;
-  border-radius: 4px;
-  padding: 16px;
-}
-
-.right-panel {
-  flex: 0 0 35%;
-  background: #fff;
-  border-radius: 4px;
-  padding: 16px;
-}
-
-.panel-title {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 16px;
-}
-
-.search-area {
-  margin-bottom: 16px;
-  padding: 16px;
-  background: #f9f9f9;
-  border-radius: 4px;
-}
-
-.search-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.search-input {
-  flex: 1;
-  min-width: 0;
-}
-
-.selected-path-info {
-  margin-bottom: 16px;
-  padding: 8px 12px;
-  background: #f5f5f5;
-  border-radius: 4px;
-  font-size: 14px;
-}
-
-.path-text {
-  color: #1890ff;
-  font-weight: 500;
-}
-
-.path-hint {
-  color: #999;
-  font-style: italic;
+<style lang="scss">
+div#owl-file-path {
+  .vxe-body--row {
+    &.row--current {
+      // 选中行bold
+      @apply font-semibold;
+    }
+  }
 }
 </style>
