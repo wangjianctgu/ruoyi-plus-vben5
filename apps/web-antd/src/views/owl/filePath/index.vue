@@ -31,8 +31,6 @@ import {
 } from '#/api/owl/filePath';
 import { delFiles, downloadFile, listFiles, uploadFile } from '#/api/owl/files';
 
-import { emitter } from './mitt';
-
 const FormItem = Form.Item;
 const { TextArea } = Input;
 
@@ -182,7 +180,7 @@ const [FilePathTable, filePathTableApi] = useVbenVxeGrid({
       if (lastFilePathId.value === row.filePathId) {
         return;
       }
-      emitter.emit('rowClick', row);
+      handleFilePathRowClick(row);
       lastFilePathId.value = row.filePathId;
     },
   },
@@ -255,24 +253,15 @@ const [FilesTable, filesTableApi] = useVbenVxeGrid({
   },
 });
 
-// 监听左侧行点击事件
-emitter.on('rowClick', (row: FilePath) => {
+// 左侧行点击后刷新右侧文件列表
+function handleFilePathRowClick(row: FilePath) {
   selectedPath.value = row.realFilePath || '';
   selectedPathId.value = row.filePathId || null;
   supplementData.value = {
     owlfile: row.realFilePath || '',
     filePathId: row.filePathId || '',
   };
-  // 先清除数据，然后重新查询
-  filesTableApi.grid.clearAll();
   filesTableApi.query();
-});
-
-// 取消按钮
-function handleCancel() {
-  open.value = false;
-  openType.value = '';
-  resetForm();
 }
 
 // 文件取消按钮
@@ -468,26 +457,27 @@ function handleFile() {
   fileTitle.value = '上传文件';
 }
 
-// 上传文件处理
-function handleUploadChange(info: any) {
-  if (info.file.status === 'done') {
-    message.success('上传成功');
-  } else if (info.file.status === 'error') {
-    message.error('上传失败');
-  }
-}
-
 function handleBeforeUpload(file: File) {
   fileForm.value.file = file;
   return false;
 }
 
 // 格式化文件大小
-function formatFileSize(size?: number) {
-  if (!size) return '0 B';
+function formatFileSize(size?: null | number | string) {
+  let normalizedSize = 0;
+  if (typeof size === 'number') {
+    normalizedSize = size;
+  } else if (typeof size === 'string') {
+    normalizedSize = Number(size.replaceAll(',', '').trim());
+  }
+
+  if (!Number.isFinite(normalizedSize) || normalizedSize <= 0) {
+    return '0 B';
+  }
+
   const units = ['B', 'KB', 'MB', 'GB'];
   let index = 0;
-  let fileSize = size;
+  let fileSize = normalizedSize;
   while (fileSize >= 1024 && index < units.length - 1) {
     fileSize /= 1024;
     index++;
@@ -585,7 +575,7 @@ function formatFileSize(size?: number) {
 
     <!-- 添加或修改文件路径信息对话框 -->
     <Modal v-model:open="open" :title="title" width="500px" @ok="submitForm">
-      <Form ref="formRef" :model="form" :rules="rules" :label-col="{ span: 6 }">
+      <Form :model="form" :rules="rules" :label-col="{ span: 6 }">
         <FormItem label="文件路径编号" name="filePathId">
           <Input
             v-model:value="form.filePathId"

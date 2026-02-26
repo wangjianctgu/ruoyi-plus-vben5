@@ -7,7 +7,7 @@ export interface Files {
   fileSuffix?: string;
   url?: string;
   filePathId?: string;
-  fileSize?: number;
+  fileSize?: number | string;
   createBy?: string;
   createTime?: string;
   updateBy?: string;
@@ -15,7 +15,7 @@ export interface Files {
 }
 
 export type FilesPageParams = PageQuery & {
-  filePathId?: string;
   fileName?: string;
+  filePathId?: string;
   fileSuffix?: string;
 };
