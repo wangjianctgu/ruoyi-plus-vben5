@@ -21,6 +21,15 @@ export function ftpServerList(params?: PageQuery) {
 }
 
 /**
+ * 查询FTP服务器列表(别名方法)
+ * @param params 搜索条件
+ * @returns 分页列表
+ */
+export function queryListFtpServer(params?: PageQuery) {
+  return ftpServerList(params);
+}
+
+/**
  * 查询FTP服务器信息
  * @param ftpServerId FTP编号
  * @returns FTP服务器信息

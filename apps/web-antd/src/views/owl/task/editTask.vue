@@ -18,7 +18,7 @@ import {
 } from 'ant-design-vue';
 
 import { queryListFilePath } from '#/api/owl/filePath';
-import { ftpServerList } from '#/api/owl/ftpServer';
+import { queryListFtpServer } from '#/api/owl/ftpServer';
 import {
   insertOrUpdate,
   taskInfo,
@@ -268,17 +268,21 @@ function filterOption(input: string, option: any) {
 // 查询所需下拉
 async function getSelectList() {
   try {
-    const [ftpRes, filePathRes] = await Promise.all([
-      ftpServerList(),
-      queryListFilePath(),
-    ]);
+    const ftpRes = await queryListFtpServer();
     ftpServerList.value = ftpRes?.rows || [];
+  } catch (error) {
+    console.error('获取FTP服务器列表失败', error);
+    message.error('获取FTP服务器列表失败');
+  }
+  
+  try {
+    const filePathRes = await queryListFilePath();
     localDirList.value = filePathRes || [];
   } catch (error) {
-    console.error('获取下拉列表失败', error);
+    console.error('获取本地目录列表失败', error);
+    message.error('获取本地目录列表失败');
   }
 }
-
 // 查询任务详情
 async function getTask(taskId: string) {
   try {
@@ -354,7 +358,7 @@ async function submitForm() {
     buttonLoading.value = true;
     await insertOrUpdate(formState);
     // message.success('保存成功');
-    close();
+    // close();
   } catch (error: any) {
     if (error.errorFields) {
       // 表单验证失败
@@ -492,7 +496,7 @@ onMounted(async () => {
       }
     }
   }
-  await getSelectList();
+  getSelectList();
 });
 </script>
 
