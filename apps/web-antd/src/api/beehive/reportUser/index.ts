@@ -33,6 +33,14 @@ export function addReportUser(data: Partial<ReportUser.UserRecord>) {
 }
 
 /**
+ * 新增填报人管理（静默模式，批量操作时使用）
+ * @param data
+ */
+export function addReportUserSilent(data: Partial<ReportUser.UserRecord>) {
+  return requestClient.post<void>(Api.root, data);
+}
+
+/**
  * 修改填报人管理
  * @param data
  */
