@@ -1,24 +1,93 @@
 import type { FormSchemaGetter } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { getPopupContainer } from '@vben/utils';
+
+import { listReportAll } from '#/api/beehive/reportDesign';
+import { deptIncludeList, lpInstList } from '#/api/system/dept';
+
+/**
+ * 加载法人机构选项
+ */
+async function loadLpInstOptions() {
+  const data = await lpInstList();
+  const list = Array.isArray(data) ? data : (data as any)?.data || [];
+  return list.map((item: any) => ({
+    label: `${item.deptName}(${item.deptNo})`,
+    value: item.deptNo,
+    deptId: item.deptId,
+    deptName: item.deptName,
+    deptNo: item.deptNo,
+  }));
+}
+
+/**
+ * 加载法人机构下级机构选项（使用 deptIncludeList 获取扁平列表）
+ * @param legalInstDeptId 法人机构的 deptId
+ */
+async function loadInstOptionsByDeptId(legalInstDeptId: number | string) {
+  const data = await deptIncludeList(legalInstDeptId);
+  const list = Array.isArray(data) ? data : [];
+  return list.map((item: any) => ({
+    label: `${item.deptName}(${item.deptNo})`,
+    value: item.deptNo,
+    deptNo: item.deptNo,
+    deptName: item.deptName,
+    deptId: item.deptId,
+  }));
+}
+
+/**
+ * 加载报表选项
+ */
+async function loadReportOptions() {
+  const data = await listReportAll({});
+  const list = Array.isArray(data) ? data : [];
+  return list.map((item: any) => ({
+    label: `${item.reportName}(${item.reportId})`,
+    value: item.reportId,
+    reportId: item.reportId,
+    reportName: item.reportName,
+  }));
+}
+
+// 缓存法人机构选项
+let lpInstOptionsCache: any[] | null = null;
+export async function getLpInstOptions() {
+  if (!lpInstOptionsCache) {
+    lpInstOptionsCache = await loadLpInstOptions();
+  }
+  return lpInstOptionsCache;
+}
+
+// 缓存报表选项
+let reportOptionsCache: any[] | null = null;
+export async function getReportOptions() {
+  if (!reportOptionsCache) {
+    reportOptionsCache = await loadReportOptions();
+  }
+  return reportOptionsCache;
+}
+
+// 导出 loadInstOptionsByDeptId 给外部使用
+export { loadInstOptionsByDeptId };
+
 /**
  * 查询表单配置
  */
 export const querySchema: FormSchemaGetter = () => [
   {
-    component: 'Input',
+    component: 'ApiSelect',
     fieldName: 'legalInstNo',
-    label: '法人机构编号',
+    label: '法人机构',
     componentProps: {
-      placeholder: '请输入法人机构编号',
-    },
-  },
-  {
-    component: 'Input',
-    fieldName: 'legalInstName',
-    label: '法人机构名称',
-    componentProps: {
-      placeholder: '请输入法人机构名称',
+      api: getLpInstOptions,
+      placeholder: '请选择法人机构',
+      showSearch: true,
+      allowClear: true,
+      getPopupContainer,
+      filterOption: (input: string, option: any) =>
+        option.label.toLowerCase().includes(input.toLowerCase()),
     },
   },
   {
@@ -38,11 +107,17 @@ export const querySchema: FormSchemaGetter = () => [
     },
   },
   {
-    component: 'Input',
+    component: 'ApiSelect',
     fieldName: 'reportNo',
-    label: '报表编号',
+    label: '报表',
     componentProps: {
-      placeholder: '请输入报表编号',
+      api: getReportOptions,
+      placeholder: '请选择报表',
+      showSearch: true,
+      allowClear: true,
+      getPopupContainer,
+      filterOption: (input: string, option: any) =>
+        option.label.toLowerCase().includes(input.toLowerCase()),
     },
   },
   {
@@ -160,45 +235,75 @@ export const drawerSchema: FormSchemaGetter = () => [
     label: 'bruId',
   },
   {
-    component: 'Input',
+    component: 'ApiSelect',
     fieldName: 'legalInstNo',
-    label: '法人机构编号',
+    label: '法人机构',
     rules: 'required',
+    componentProps: {
+      api: getLpInstOptions,
+      placeholder: '请选择法人机构',
+      showSearch: true,
+      allowClear: true,
+      getPopupContainer,
+      filterOption: (input: string, option: any) =>
+        option.label.toLowerCase().includes(input.toLowerCase()),
+    },
   },
   {
     component: 'Input',
     fieldName: 'legalInstName',
     label: '法人机构名称',
-    componentProps: {
-      disabled: true,
+    dependencies: {
+      show: () => false,
+      triggerFields: [''],
     },
   },
   {
-    component: 'Input',
+    component: 'Select',
     fieldName: 'instNo',
-    label: '机构编号',
+    label: '机构',
     rules: 'required',
+    componentProps: {
+      options: [] as any[],
+      placeholder: '请先选择法人机构',
+      showSearch: true,
+      allowClear: true,
+      getPopupContainer,
+      filterOption: (input: string, option: any) =>
+        option.label.toLowerCase().includes(input.toLowerCase()),
+    },
   },
   {
     component: 'Input',
     fieldName: 'instName',
     label: '机构名称',
-    componentProps: {
-      disabled: true,
+    dependencies: {
+      show: () => false,
+      triggerFields: [''],
     },
   },
   {
-    component: 'Input',
+    component: 'ApiSelect',
     fieldName: 'reportNo',
-    label: '报表编号',
+    label: '报表',
     rules: 'required',
+    componentProps: {
+      api: getReportOptions,
+      placeholder: '请选择报表',
+      showSearch: true,
+      allowClear: true,
+      getPopupContainer,
+      filterOption: (input: string, option: any) =>
+        option.label.toLowerCase().includes(input.toLowerCase()),
+    },
   },
   {
     component: 'Input',
     fieldName: 'reportName',
     label: '报表名称',
-    componentProps: {
-      disabled: true,
+    dependencies: {
+      show: () => false,
+      triggerFields: [''],
     },
   },
   {
