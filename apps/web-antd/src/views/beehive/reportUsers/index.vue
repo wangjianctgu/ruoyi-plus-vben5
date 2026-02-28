@@ -24,13 +24,13 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
+import { listReportAll } from '#/api/beehive/reportDesign';
 import {
   addReportUserSilent,
   delReportUser,
   exportReportUser,
   listReportUser,
 } from '#/api/beehive/reportUser';
-import { listReportAll } from '#/api/beehive/reportDesign';
 import { deptIncludeList, lpInstList } from '#/api/system/dept';
 import { commonDownloadExcel } from '#/utils/file/download';
 
@@ -446,7 +446,7 @@ initLpInstList();
             (input: string, option: any) =>
               option.label.toLowerCase().includes(input.toLowerCase())
           "
-          @change="handleLpInstChange"
+          @change="handleLpInstChange as any"
         />
       </Space>
     </Card>
@@ -501,7 +501,7 @@ initLpInstList();
                 (record: any) =>
                   tab1LeftSelectRow &&
                   record.instNo === tab1LeftSelectRow.instNo
-                    ? 'ant-table-row-selected'
+                    ? 'row-active'
                     : ''
               "
               :custom-row="
@@ -551,7 +551,7 @@ initLpInstList();
               :row-key="(record: any) => record.reportId"
               :row-selection="{
                 selectedRowKeys: tab1RightSelectKeys,
-                onChange: (keys: string[]) => (tab1RightSelectKeys = keys),
+                onChange: (keys: any[]) => (tab1RightSelectKeys = keys),
               }"
               size="small"
               bordered
@@ -642,7 +642,7 @@ initLpInstList();
                 (record: any) =>
                   tab2LeftSelectRow &&
                   record.reportId === tab2LeftSelectRow.reportId
-                    ? 'ant-table-row-selected'
+                    ? 'row-active'
                     : ''
               "
               :custom-row="
@@ -687,7 +687,7 @@ initLpInstList();
               :row-key="(record: any) => record.instNo"
               :row-selection="{
                 selectedRowKeys: tab2RightSelectKeys,
-                onChange: (keys: string[]) => (tab2RightSelectKeys = keys),
+                onChange: (keys: any[]) => (tab2RightSelectKeys = keys),
               }"
               size="small"
               bordered
@@ -727,9 +727,7 @@ initLpInstList();
             <Button
               type="primary"
               :loading="tab2Saving"
-              :disabled="
-                !tab2LeftSelectRow || tab2RightSelectKeys.length === 0
-              "
+              :disabled="!tab2LeftSelectRow || tab2RightSelectKeys.length === 0"
               @click="saveTab2"
             >
               保存
@@ -800,8 +798,8 @@ initLpInstList();
 </template>
 
 <style scoped>
-:deep(.ant-table-row-selected) td {
-  background-color: var(--ant-primary-1, #e6f7ff) !important;
+:deep(.row-active) td {
+  background-color: rgba(24, 144, 255, 0.15) !important;
 }
 
 :deep(.ant-table-row) {
