@@ -3,10 +3,10 @@ import type { OwlJobCalendar } from '#/api/owl/owlJobCalendar/model';
 
 import { ref } from 'vue';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { Page } from '@vben/common-ui';
 import { getVxePopupContainer } from '@vben/utils';
 
-import { Modal, Popconfirm, Space, Tag } from 'ant-design-vue';
+import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
@@ -18,7 +18,6 @@ import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';
 
-const loading = ref(false);
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions: {
     commonConfig: {
@@ -57,20 +56,6 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   },
 });
 
-function handleAdd() {
-  Modal.info({
-    title: '提示',
-    content: '新增功能待实现',
-  });
-}
-
-function handleEdit(row: OwlJobCalendar) {
-  Modal.info({
-    title: '提示',
-    content: '修改功能待实现',
-  });
-}
-
 async function handleDelete(row: OwlJobCalendar) {
   await delOwlJobCalendar([row.logicId!]);
   await tableApi.query();
@@ -94,19 +79,14 @@ function handleMultiDelete() {
 }
 
 function handleDownloadExcel() {
-  commonDownloadExcel(exportOwlJobCalendar, '流程日历管理', tableApi.formApi.form.values);
+  commonDownloadExcel(
+    exportOwlJobCalendar,
+    '流程日历管理',
+    tableApi.formApi.form.values,
+  );
 }
 
-function getIsRunStyle(isRun: string) {
-  if (isRun === '已运行') {
-    return { color: '#52c41a' };
-  }
-  return { color: '#000000' };
-}
 
-function getAutoRegFlagTag(autoRegFlag: string) {
-  return autoRegFlag === '1' ? '是' : '否';
-}
 </script>
 
 <template>
@@ -114,7 +94,6 @@ function getAutoRegFlagTag(autoRegFlag: string) {
     <BasicTable table-title="流程日历管理列表">
       <template #toolbar-tools>
         <Space>
-          <a-button type="primary" @click="handleAdd">新增</a-button>
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
             danger
@@ -125,29 +104,15 @@ function getAutoRegFlagTag(autoRegFlag: string) {
           <a-button @click="handleDownloadExcel">导出</a-button>
         </Space>
       </template>
-      <template #runFreq="{ row }">
-        <Tag color="blue">{{ row.runFreq }}</Tag>
-      </template>
-      <template #autoRegFlag="{ row }">
-        <Tag :color="row.autoRegFlag === '1' ? 'green' : 'default'">
-          {{ getAutoRegFlagTag(row.autoRegFlag) }}
-        </Tag>
-      </template>
-      <template #isRun="{ row }">
-        <span :style="getIsRunStyle(row.isRun)">{{ row.isRun }}</span>
-      </template>
       <template #action="{ row }">
-        <Space>
-          <ghost-button @click="handleEdit(row)">修改</ghost-button>
-          <Popconfirm
-            :get-popup-container="getVxePopupContainer"
-            placement="left"
-            title="确认删除？"
-            @confirm="handleDelete(row)"
-          >
-            <ghost-button danger @click.stop="">删除</ghost-button>
-          </Popconfirm>
-        </Space>
+        <Popconfirm
+          :get-popup-container="getVxePopupContainer"
+          placement="left"
+          title="确认删除？"
+          @confirm="handleDelete(row)"
+        >
+          <ghost-button danger @click.stop="">删除</ghost-button>
+        </Popconfirm>
       </template>
     </BasicTable>
   </Page>
