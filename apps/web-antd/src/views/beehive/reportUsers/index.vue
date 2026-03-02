@@ -799,7 +799,7 @@ initLpInstList();
 
 <style scoped>
 :deep(.row-active) td {
-  background-color: rgba(24, 144, 255, 0.15) !important;
+  background-color: rgb(24 144 255 / 15%) !important;
 }
 
 :deep(.ant-table-row) {

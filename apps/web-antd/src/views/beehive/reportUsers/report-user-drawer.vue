@@ -111,9 +111,7 @@ async function handleLegalInstChange(value: string) {
  * 机构选择变更 → 自动填充机构名称
  */
 async function handleInstChange(value: string) {
-  const selected = currentInstOptions.find(
-    (item: any) => item.value === value,
-  );
+  const selected = currentInstOptions.find((item: any) => item.value === value);
   if (selected) {
     await formApi.setValues({ instName: selected.deptName });
   }
