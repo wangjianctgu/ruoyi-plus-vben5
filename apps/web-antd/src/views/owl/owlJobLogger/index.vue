@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { ref } from 'vue';
@@ -22,6 +23,13 @@ import { columns as loggerColumns } from './logger-data';
 
 const errorDialogVisible = ref(false);
 const errorDetailContent = ref('');
+
+// 存储选中的 jobId 和 dataDate
+const selectedJobId = ref('');
+const selectedDataDate = ref('');
+
+const lastJobId = ref('');
+const lastDataDate = ref('');
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -56,8 +64,8 @@ const loggerGridOptions: VxeGridProps = {
     },
   },
   rowConfig: {
-    keyField: 'jobId',
-    isHover: true,
+    keyField: 'logicId',
+    isCurrent: true,
   },
   id: 'owl-logger-index',
 };
@@ -75,17 +83,24 @@ const jobLoggerGridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues = {}) => {
-        return await listJobLogger({
+        const params: any = {
           pageNum: page.currentPage,
           pageSize: page.pageSize,
           taskRunType: '2,3',
           ...formValues,
-        });
+        };
+        if (selectedJobId.value) {
+          params.jobId = selectedJobId.value;
+        }
+        if (selectedDataDate.value) {
+          params.dataDate = selectedDataDate.value;
+        }
+        return await listJobLogger(params);
       },
     },
   },
   rowConfig: {
-    keyField: 'taskId',
+    keyField: 'logicId',
   },
   id: 'owl-job-logger-index',
 };
@@ -93,6 +108,11 @@ const jobLoggerGridOptions: VxeGridProps = {
 const [LoggerTable, loggerTableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions: loggerGridOptions,
+  gridEvents: {
+    cellClick: ({ row }) => {
+      handleLoggerRowClick(row);
+    },
+  },
 });
 
 const [JobLoggerTable, jobLoggerTableApi] = useVbenVxeGrid({
@@ -103,10 +123,14 @@ const [JobLoggerTable, jobLoggerTableApi] = useVbenVxeGrid({
 // 处理 Logger 表格行点击事件
 function handleLoggerRowClick(row: any) {
   // 点击 Logger 表格行时，根据 jobId 和 dataDate 过滤 JobLogger 表格
-  jobLoggerTableApi.formApi.setValues({
-    jobId: row.jobId,
-    dataDate: row.dataDate,
-  });
+  if (!row) return;
+  if (lastJobId.value === row.jobId && lastDataDate.value === row.dataDate) {
+    return;
+  }
+  selectedJobId.value = row.jobId || '';
+  selectedDataDate.value = row.dataDate || '';
+  lastJobId.value = row.jobId;
+  lastDataDate.value = row.dataDate;
   jobLoggerTableApi.query();
 }
 
@@ -139,7 +163,7 @@ function copyErrorDetail() {
 // Logger 删除
 async function handleLoggerDelete() {
   const rows = loggerTableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: any) => row.jobId);
+  const ids = rows.map((row: any) => row.logicId);
   if (ids.length === 0) {
     return;
   }
@@ -166,7 +190,7 @@ function handleLoggerExport() {
 // JobLogger 删除
 async function handleJobLoggerDelete() {
   const rows = jobLoggerTableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: any) => row.taskId);
+  const ids = rows.map((row: any) => row.logicId);
   if (ids.length === 0) {
     return;
   }
@@ -197,7 +221,7 @@ function handleJobLoggerExport() {
     content-class="flex flex-col lg:flex-row gap-4"
   >
     <!-- 左侧流程日志表格 -->
-    <LoggerTable class="flex-1 overflow-hidden">
+    <LoggerTable id="owl-logger-index" class="flex-1 overflow-hidden">
       <template #toolbar-tools>
         <Space>
           <a-button danger @click="handleLoggerDelete">删除</a-button>
@@ -208,7 +232,7 @@ function handleJobLoggerExport() {
         <Popconfirm
           title="确定删除吗？"
           @confirm="
-            delLogger([row.jobId]);
+            delLogger([row.logicId]);
             loggerTableApi.query();
           "
         >
@@ -297,5 +321,16 @@ function handleJobLoggerExport() {
 .modal-footer {
   margin-top: 16px;
   text-align: right;
+}
+</style>
+
+<style lang="scss">
+div#owl-logger-index {
+  .vxe-body--row {
+    &.row--current {
+      // 选中行bold
+      @apply font-semibold;
+    }
+  }
 }
 </style>

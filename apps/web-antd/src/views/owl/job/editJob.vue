@@ -236,10 +236,10 @@ async function submitForm() {
     buttonLoading.value = true;
     if (openType.value === 'update') {
       await updateJob(formState);
-      message.success('修改成功');
+      // message.success('修改成功');
     } else {
       await addJob(formState);
-      message.success('新增成功');
+      // message.success('新增成功');
     }
     // close();
   } catch (error: any) {

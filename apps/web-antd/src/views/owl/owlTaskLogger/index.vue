@@ -7,7 +7,14 @@ import { ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
-import { message, Modal } from 'ant-design-vue';
+import {
+  Button,
+  message,
+  Modal,
+  Popconfirm,
+  Space,
+  Textarea,
+} from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -55,7 +62,7 @@ const gridOptions: VxeGridProps = {
     },
   },
   rowConfig: {
-    keyField: 'taskId',
+    keyField: 'logicId',
   },
   id: 'owl-task-logger-index',
 };
@@ -107,7 +114,7 @@ async function handleDelete(row: any) {
 
 function handleMultiDelete() {
   const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: any) => row.taskId);
+  const ids = rows.map((row: any) => row.logicId);
   if (ids.length === 0) {
     return;
   }
@@ -137,39 +144,39 @@ function handleExport() {
     <BasicTable table-title="任务日志管理列表">
       <template #toolbar-tools>
         <Space>
-          <a-button danger @click="handleMultiDelete">批量删除</a-button>
-          <a-button @click="handleExport">导出</a-button>
+          <Button danger @click="handleMultiDelete">批量删除</Button>
+          <Button @click="handleExport">导出</Button>
         </Space>
       </template>
       <template #errorMsg="{ row }">
-        <a-button
+        <Button
           v-if="row.errorMsg"
           type="link"
           @click.stop="handleErrorMsg(row.errorMsg)"
         >
           错误详情
-        </a-button>
+        </Button>
       </template>
       <template #errorStackInfo="{ row }">
-        <a-button
+        <Button
           v-if="row.errorStackInfo"
           type="link"
           @click.stop="handleErrorMsg(row.errorStackInfo)"
         >
           错误详情
-        </a-button>
+        </Button>
       </template>
       <template #action="{ row }">
         <Space>
           <Popconfirm title="确定删除吗？" @confirm="handleDelete(row)">
-            <a-button danger type="link" @click.stop="">删除</a-button>
+            <Button danger type="link" @click.stop="">删除</Button>
           </Popconfirm>
         </Space>
       </template>
     </BasicTable>
 
     <!-- 错误详情弹出框 -->
-    <a-modal
+    <Modal
       v-model:open="errorDialogVisible"
       title="错误详情"
       width="70%"
@@ -177,7 +184,7 @@ function handleExport() {
       @cancel="errorDialogVisible = false"
     >
       <div class="error-detail-container">
-        <a-textarea
+        <Textarea
           v-model:value="errorDetailContent"
           :rows="20"
           readonly
@@ -187,11 +194,11 @@ function handleExport() {
       </div>
       <template #footer>
         <Space>
-          <a-button type="primary" @click="copyErrorDetail">复制</a-button>
-          <a-button @click="errorDialogVisible = false">关闭</a-button>
+          <Button type="primary" @click="copyErrorDetail">复制</Button>
+          <Button @click="errorDialogVisible = false">关闭</Button>
         </Space>
       </template>
-    </a-modal>
+    </Modal>
   </Page>
 </template>
 
