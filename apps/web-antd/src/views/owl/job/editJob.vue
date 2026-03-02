@@ -3,6 +3,7 @@ import { computed, h, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { useTabs } from '@vben/hooks';
 
 import {
   Col,
@@ -25,6 +26,7 @@ import { getDictOptions } from '#/utils/dict';
 
 const router = useRouter();
 const route = useRoute();
+const { closeCurrentTab } = useTabs();
 const formRef = ref();
 const buttonLoading = ref(false);
 const openType = ref<'add' | 'update'>('add');
@@ -56,7 +58,7 @@ const dayOffsetList = ref<number[]>([]);
 
 // 任务相关
 const showSearch = ref(true);
-const taskList = ref<any[]>([]);
+const tasks = ref<any[]>([]);
 const taskTotal = ref(0);
 const queryTaskParams = reactive({
   pageNum: 1,
@@ -178,7 +180,7 @@ async function getTaskList() {
       pageSize: queryTaskParams.pageSize,
     });
     // 过滤掉已选任务
-    taskList.value = (response.rows || []).filter(
+    tasks.value = (response.rows || []).filter(
       (item: any) => !selectedTaskIds.value.has(item.taskId),
     );
     taskTotal.value = response.total || 0;
@@ -204,8 +206,8 @@ async function getJob(jobId: string) {
 }
 
 // 关闭按钮
-function close() {
-  router.back();
+async function close() {
+  await closeCurrentTab();
 }
 
 // 任务查询
@@ -239,7 +241,7 @@ async function submitForm() {
       await addJob(formState);
       message.success('新增成功');
     }
-    close();
+    // close();
   } catch (error: any) {
     if (error.errorFields) {
       return;
@@ -312,7 +314,7 @@ function handleRightArrow() {
     });
 
     formState.taskSubList = formState.taskSubList.concat(newTasks);
-    taskList.value = taskList.value.filter(
+    tasks.value = tasks.value.filter(
       (item: any) => !selectedTaskIds.value.has(item.taskId),
     );
     selectionRightTasks.value = [];
@@ -466,8 +468,8 @@ onMounted(async () => {
     });
     dayOffsetList.value = [];
   }
-  await getSelectList();
-  await getTaskList();
+  getSelectList();
+  getTaskList();
 });
 </script>
 
@@ -593,12 +595,11 @@ onMounted(async () => {
             <Divider orientation="center">待选任务</Divider>
             <Form
               :model="queryTaskParams"
-              size="small"
-              :inline="true"
+              layout="inline"
               v-show="showSearch"
-              label-width="68px"
+              class="search-form"
             >
-              <FormItem label="任务编号" style="margin-bottom: 8px">
+              <FormItem label="任务编号">
                 <Input
                   v-model:value="queryTaskParams.taskId"
                   placeholder="请输入任务编号"
@@ -607,7 +608,7 @@ onMounted(async () => {
                   @keyup.enter="handleTaskQuery"
                 />
               </FormItem>
-              <FormItem label="任务名称" style="margin-bottom: 8px">
+              <FormItem label="任务名称">
                 <Input
                   v-model:value="queryTaskParams.taskName"
                   placeholder="请输入任务名称"
@@ -616,20 +617,20 @@ onMounted(async () => {
                   @keyup.enter="handleTaskQuery"
                 />
               </FormItem>
-              <FormItem label="任务类型" style="margin-bottom: 8px">
+              <FormItem label="任务类型">
                 <Select
                   v-model:value="queryTaskParams.taskType"
                   placeholder="请选择任务类型"
                   allow-clear
-                  style="width: 150px"
+                  style="width: 130px"
                   :options="dictList.owl_task_type"
                 />
               </FormItem>
-              <FormItem style="margin-bottom: 8px">
-                <a-button type="primary" size="small" @click="handleTaskQuery">
+              <FormItem>
+                <a-button type="primary" @click="handleTaskQuery">
                   搜索
                 </a-button>
-                <a-button size="small" @click="resetQuery">重置</a-button>
+                <a-button @click="resetQuery">重置</a-button>
               </FormItem>
             </Form>
             <Table
@@ -648,6 +649,12 @@ onMounted(async () => {
                   title: '任务类型',
                   dataIndex: 'taskType',
                   width: 100,
+                  customRender: ({ record }: { record: any }) => {
+                    const dictOption = dictList.owl_task_type.find(
+                      (item: any) => item.value === record.taskType,
+                    );
+                    return dictOption ? dictOption.label : record.taskType;
+                  },
                 },
                 {
                   title: 'ok文件标识类型',
@@ -655,7 +662,7 @@ onMounted(async () => {
                   width: 120,
                 },
               ]"
-              :data-source="taskList"
+              :data-source="tasks"
               :pagination="{
                 current: queryTaskParams.pageNum,
                 pageSize: queryTaskParams.pageSize,
@@ -746,6 +753,12 @@ onMounted(async () => {
                   title: '任务类型',
                   dataIndex: 'taskType',
                   width: 100,
+                  customRender: ({ record }: { record: any }) => {
+                    const dictOption = dictList.owl_task_type.find(
+                      (item: any) => item.value === record.taskType,
+                    );
+                    return dictOption ? dictOption.label : record.taskType;
+                  },
                 },
                 {
                   title: 'ok文件标识类型',
@@ -838,5 +851,9 @@ onMounted(async () => {
 .dialog-footer {
   text-align: right;
   margin-top: 20px;
+}
+
+.search-form {
+  margin-bottom: 16px;
 }
 </style>
