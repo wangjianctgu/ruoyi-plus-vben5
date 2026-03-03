@@ -27,7 +27,7 @@ const formOptions = {
       label: '编号/名称',
     },
   ],
-  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  wrapperClass: 'grid-cols-1 md:grid-cols-2',
 };
 
 const gridOptions: VxeGridProps = {
@@ -36,7 +36,7 @@ const gridOptions: VxeGridProps = {
     reserve: true,
   },
   columns: [
-    { type: 'checkbox', width: 60 },
+    // { type: 'checkbox', width: 60 },
     {
       title: '任务编号',
       field: 'taskId',
@@ -56,7 +56,7 @@ const gridOptions: VxeGridProps = {
       showOverflow: 'tooltip',
     },
   ],
-  height: 'auto',
+  height: 500,
   keepSource: true,
   pagerConfig: {},
   proxyConfig: {
@@ -84,13 +84,10 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
     checkboxChange: ({ records }) => {
       handleSelectionChange(records);
     },
-    cellClick: (e) => {
-      const { row } = e;
+    cellClick: ({ row }) => {
       if (selectedTaskId.value === row.taskId) {
         return;
       }
-      tableApi.grid.clearCheckboxRow();
-      tableApi.grid.setCheckboxRow(row, true);
       handleSelectionChange([row]);
     },
   },
@@ -98,8 +95,6 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
 
 function handleSelectionChange(records: OwlTimedTask[]) {
   if (records.length > 1) {
-    tableApi.grid.clearCheckboxRow();
-    tableApi.grid.setCheckboxRow(records[records.length - 1], true);
     selectedTaskId.value = records[records.length - 1].taskId!;
   } else if (records.length === 1) {
     selectedTaskId.value = records[0].taskId!;
@@ -116,4 +111,13 @@ function handleSelectionChange(records: OwlTimedTask[]) {
   </div>
 </template>
 
-<style lang="scss" scoped></style>
+<style lang="scss">
+#task-run-task-list {
+  .vxe-body--row {
+    &.row--current {
+      // 选中行bold
+      @apply font-semibold;
+    }
+  }
+}
+</style>

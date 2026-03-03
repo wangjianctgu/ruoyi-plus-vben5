@@ -30,6 +30,7 @@ const runTask = ref({
 });
 
 const selectedTaskId = ref<string>('');
+const taskLoggerListRef = ref<InstanceType<typeof TaskLoggerList>>();
 const autoRefresh = ref(true);
 const autoQueryInterval = ref<ReturnType<typeof setInterval> | null>(null);
 
@@ -43,18 +44,21 @@ const taskLoggerQueryParams = ref<Record<string, any>>({
   taskId: undefined,
 });
 
+function handleTaskSelectionChange(taskId: string) {
+  selectedTaskId.value = taskId;
+  taskLoggerQueryParams.value.taskId = taskId;
+  // 调用 TaskLoggerList 的 query 方法刷新表格
+  if (taskLoggerListRef.value) {
+    taskLoggerListRef.value.tableApi.query();
+  }
+}
+
 function getCurrentDate() {
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
-}
-
-function handleTaskSelectionChange(taskId: string) {
-  selectedTaskId.value = taskId;
-  taskLoggerQueryParams.value.taskId = taskId;
-  getTaskLoggerList();
 }
 
 function handleRun() {
@@ -108,7 +112,13 @@ async function autoGetTaskLoggerList(data?: any) {
     );
 
     if (nonRunningTasks.length > 0) {
+      // 在关闭自动刷新之前，先调用一次搜索
       stopAutoQuery();
+      await getTaskLoggerList();
+      // 刷新右侧表格显示最终数据
+      if (taskLoggerListRef.value) {
+        taskLoggerListRef.value.tableApi.query();
+      }
       message.success('任务已结束');
       autoRefresh.value = false;
     }
@@ -170,6 +180,7 @@ onUnmounted(() => {
       <div class="flex-1 overflow-hidden">
         <Card title="任务执行日志" :bordered="false">
           <TaskLoggerList
+            ref="taskLoggerListRef"
             v-model:query-params="taskLoggerQueryParams"
             v-model:auto-refresh="autoRefresh"
             @refresh-change="autoRefreshChange"

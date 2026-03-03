@@ -1,30 +1,29 @@
 <script setup lang="ts">
-import type { Job, JobOnlyRun } from '#/api/owl/job/model';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { JobOnlyRun } from '#/api/owl/job/model';
 import type { JobLogger } from '#/api/owl/owlJobLogger/model';
-import type { JobTask } from '#/api/owl/jobRun/model';
 
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
 import {
   DatePicker,
-  Input,
   message,
   Modal,
-  Popconfirm,
   Select,
   Space,
   Switch,
-  Table,
-  Tag,
 } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
-import dayjs, { Dayjs } from 'dayjs';
-
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { jobOnlyRun } from '#/api/owl/jobOnlyRun';
+import { jobRun } from '#/api/owl/jobRun';
 import { listJobLogger } from '#/api/owl/owlJobLogger';
-import { jobRun, queryTaskList } from '#/api/owl/jobRun';
+
+import { columns as jobColumns } from './job-data';
+import { columns as loggerColumns } from './logger-data';
 
 const RangePicker = DatePicker.RangePicker;
 
@@ -44,7 +43,7 @@ const runJob = ref({
 
 // 自动刷新
 const autoRefresh = ref(true);
-let autoQueryInterval: ReturnType<typeof setInterval> | null = null;
+let autoQueryInterval: null | ReturnType<typeof setInterval> = null;
 
 // 显示搜索条件
 const showSearch = ref(true);
@@ -61,13 +60,8 @@ const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   jobId: undefined,
+  jobName: undefined,
 });
-
-// 日志列表相关
-const jobLoggerLoading = ref(false);
-const jobLoggerList = ref<JobLogger[]>([]);
-const jobLoggerTotal = ref(0);
-const selectedLoggerIds = ref<string[]>([]);
 
 // 日志查询参数
 const jobLoggerQueryParams = ref({
@@ -83,97 +77,138 @@ const jobLoggerQueryParams = ref({
 const errorModalVisible = ref(false);
 const errorInfo = ref('');
 
-// 表格列定义
-const jobColumns = [
-  {
-    title: '流程编号',
-    dataIndex: 'jobId',
-    key: 'jobId',
-    width: 120,
-  },
-  {
-    title: '流程名称',
-    dataIndex: 'jobName',
-    key: 'jobName',
-    width: 200,
-  },
-  {
-    title: '频度',
-    dataIndex: 'runFreq',
-    key: 'runFreq',
-    width: 100,
-  },
-  {
-    title: '服务器节点',
-    dataIndex: 'serverNode',
-    key: 'serverNode',
-    width: 120,
-  },
-  {
-    title: '是否已启动',
-    dataIndex: 'autoRegFlag',
-    key: 'autoRegFlag',
-    width: 100,
-  },
-];
+// 存储选中的 jobId（用于防止重复点击）
+const lastJobId = ref('');
 
-const loggerColumns = [
-  {
-    title: '流程编号',
-    dataIndex: 'jobId',
-    key: 'jobId',
-    width: 120,
-    ellipsis: true,
+// Job 表格配置
+const jobGridOptions: VxeGridProps = {
+  checkboxConfig: {
+    highlight: true,
+    reserve: true,
+    trigger: 'row',
   },
-  {
-    title: '任务编号',
-    dataIndex: 'taskId',
-    key: 'taskId',
-    width: 120,
-    ellipsis: true,
+  columns: jobColumns,
+  height: 500,
+  keepSource: true,
+  pagerConfig: {},
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues = {}) => {
+        return await jobOnlyRun({
+          pageNum: page.currentPage,
+          pageSize: page.pageSize,
+          ...queryParams.value,
+          ...formValues,
+        });
+      },
+    },
   },
-  {
-    title: '数据日期',
-    dataIndex: 'dataDate',
-    key: 'dataDate',
-    width: 120,
-    ellipsis: true,
+  rowConfig: {
+    keyField: 'jobId',
+    isCurrent: true,
   },
-  {
-    title: '运行状态',
-    dataIndex: 'runStatus',
-    key: 'runStatus',
-    width: 100,
-    ellipsis: true,
+  id: 'owl-jobRun-job-index',
+};
+
+// Logger 表格配置
+const loggerGridOptions: VxeGridProps = {
+  checkboxConfig: {
+    highlight: true,
+    reserve: true,
   },
-  {
-    title: '运行时间',
-    dataIndex: 'beginTime',
-    key: 'beginTime',
-    width: 160,
-    ellipsis: true,
+  columns: loggerColumns,
+  height: 500,
+  keepSource: true,
+  pagerConfig: {},
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues = {}) => {
+        const params: any = {
+          pageNum: page.currentPage,
+          pageSize: page.pageSize,
+          taskRunType: '1',
+          ...jobLoggerQueryParams.value,
+          ...formValues,
+        };
+        if (selectedJobId.value) {
+          params.jobId = selectedJobId.value;
+        }
+        return await listJobLogger(params);
+      },
+    },
   },
-  {
-    title: '结束时间',
-    dataIndex: 'endTime',
-    key: 'endTime',
-    width: 160,
-    ellipsis: true,
+  rowConfig: {
+    keyField: 'logicId',
+    isCurrent: true,
   },
-  {
-    title: '错误信息',
-    dataIndex: 'errorMsg',
-    key: 'errorMsg',
-    width: 150,
-    ellipsis: true,
+  id: 'owl-jobRun-logger-index',
+};
+
+const [JobTable, jobTableApi] = useVbenVxeGrid({
+  formOptions: {
+    commonConfig: {
+      labelWidth: 80,
+      componentProps: {
+        allowClear: true,
+      },
+    },
+    schema: [
+      {
+        component: 'Input',
+        fieldName: 'jobId',
+        label: '流程编号',
+      },
+      {
+        component: 'Input',
+        fieldName: 'jobName',
+        label: '流程名称',
+      },
+    ],
+    wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
   },
-  {
-    title: '错误详情',
-    dataIndex: 'errorStackInfo',
-    key: 'errorStackInfo',
-    width: 100,
+  gridOptions: jobGridOptions,
+  gridEvents: {
+    cellClick: ({ row }) => {
+      handleJobRowClick(row);
+    },
   },
-];
+});
+
+const [LoggerTable, loggerTableApi] = useVbenVxeGrid({
+  formOptions: {
+    commonConfig: {
+      labelWidth: 110,
+      componentProps: {
+        allowClear: true,
+      },
+    },
+    schema: [
+      {
+        component: 'DatePicker',
+        fieldName: 'beginTime',
+        label: '运行时间',
+        componentProps: {
+          showTime: true,
+          format: 'YYYY-MM-DD HH:mm:ss',
+          valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        },
+      },
+    ],
+    wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  },
+  gridOptions: loggerGridOptions,
+});
+
+// 处理 Job 表格行点击事件
+function handleJobRowClick(row: JobOnlyRun) {
+  if (lastJobId.value === row.jobId) {
+    return;
+  }
+  selectedJobId.value = row.jobId || '';
+  lastJobId.value = row.jobId;
+  selectedRowKeys.value = [row.jobId!];
+  loggerTableApi.query();
+}
 
 // 自动刷新控制
 function autoRefreshChange(checked: boolean) {
@@ -192,29 +227,33 @@ function startAutoQuery(data?: any) {
   }, 1000);
 }
 
-function autoGetJobLoggerList(data?: any) {
-  listJobLogger(jobLoggerQueryParams.value).then((response) => {
-    jobLoggerList.value = response.rows;
-    jobLoggerTotal.value = response.total;
+async function autoGetJobLoggerList(data?: any) {
+  await loggerTableApi.query();
 
-    // 判断是否存在任务状态不为running的记录，如果有则停止自动刷新
-    if (data && data.workId && data.endDataDate) {
-      const nonRunningTasks = jobLoggerList.value.filter(
-        (task) =>
-          (task.jobId === data.workId &&
-            task.taskId === data.taskId &&
-            task.dataDate === data.endDataDate &&
-            task.runStatus === 'success') ||
-          task.runStatus === 'fail',
-      );
+  // 判断是否存在任务状态不为running的记录，如果有则停止自动刷新
+  if (data && data.workId && data.endDataDate) {
+    const response = await listJobLogger({
+      pageNum: 1,
+      pageSize: 100,
+      jobId: data.workId,
+      taskRunType: '1',
+    });
+    const nonRunningTasks = response.rows.filter(
+      (task: JobLogger) =>
+        (task.jobId === data.workId &&
+          task.taskId === data.taskId &&
+          task.dataDate === data.endDataDate &&
+          task.runStatus === 'success') ||
+        task.runStatus === 'fail',
+    );
 
-      if (nonRunningTasks.length > 0) {
-        stopAutoQuery();
-        autoRefresh.value = false;
-        message.success('任务已结束');
-      }
+    if (nonRunningTasks.length > 0) {
+      stopAutoQuery();
+      await loggerTableApi.query();
+      autoRefresh.value = false;
+      message.success('任务已结束');
     }
-  });
+  }
 }
 
 function stopAutoQuery() {
@@ -224,30 +263,25 @@ function stopAutoQuery() {
   }
 }
 
-// 查询流程列表
-function getList() {
-  loading.value = true;
-  jobOnlyRun(queryParams.value)
-    .then((response) => {
-      jobList.value = response.rows;
-      total.value = response.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-}
+// 补跑操作
+function handleRun() {
+  if (!selectedJobId.value) {
+    message.error('请选择需要补跑的流程');
+    return;
+  }
 
-// 查询日志列表
-function getJobLoggerList() {
-  jobLoggerLoading.value = true;
-  listJobLogger(jobLoggerQueryParams.value)
-    .then((response) => {
-      jobLoggerList.value = response.rows;
-      jobLoggerTotal.value = response.total;
-    })
-    .finally(() => {
-      jobLoggerLoading.value = false;
-    });
+  const data = {
+    workId: selectedJobId.value,
+    freq: runJob.value.freq,
+    startDataDate: runJob.value.dataDate[0],
+    endDataDate: runJob.value.dataDate[1],
+  };
+
+  jobRun(data).then(() => {
+    message.success('开始补跑');
+    startAutoQuery(data);
+    autoRefresh.value = true;
+  });
 }
 
 // 显示错误详情弹窗
@@ -256,331 +290,97 @@ function handleErrorMsg(error: string) {
   errorModalVisible.value = true;
 }
 
-// 搜索按钮操作
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
-// 重置按钮操作
-function resetQuery() {
-  queryParams.value.jobId = undefined;
-  handleQuery();
-}
-
-// 日志搜索按钮操作
-function jobLoggerHandleQuery() {
-  jobLoggerQueryParams.value.pageNum = 1;
-  getJobLoggerList();
-}
-
-// 日志重置按钮操作
-function jobLoggerResetQuery() {
-  jobLoggerQueryParams.value.beginTime = undefined;
-  jobLoggerHandleQuery();
-}
-
-// 流程表格单选
-function handleJobRowSelection(selectedKeys: string[], selectedRows: JobOnlyRun[]) {
-  selectedRowKeys.value = selectedKeys;
-  if (selectedRows.length > 0) {
-    selectedJobId.value = selectedRows[0].jobId!;
-    jobLoggerQueryParams.value.jobId = selectedRows[0].jobId;
-    getJobLoggerList();
-  }
-}
-
-// 双击补跑流程
-function handleRowDblclick(record: JobOnlyRun) {
-  selectedRowKeys.value = [record.jobId!];
-  selectedJobId.value = record.jobId!;
-  jobLoggerQueryParams.value.jobId = record.jobId;
-  getJobLoggerList();
-}
-
-// 日志表格多选
-function handleLoggerRowSelection(selectedKeys: string[]) {
-  selectedLoggerIds.value = selectedKeys;
-}
-
-// 删除日志
-function handleDelete() {
-  if (selectedLoggerIds.value.length === 0) {
-    message.warning('请选择要删除的记录');
-    return;
-  }
-
-  Modal.confirm({
-    title: '提示',
-    okType: 'danger',
-    content: `确认删除选中的${selectedLoggerIds.value.length}条记录吗？`,
-    onOk: async () => {
-      // 这里需要调用删除接口
-      message.success('删除成功');
-      getJobLoggerList();
-    },
-  });
-}
-
-// 流程补跑
-async function handleJobRun() {
-  if (selectedJobId.value) {
-    const data = {
-      workId: selectedJobId.value,
-      freq: runJob.value.freq,
-      startDataDate: runJob.value.dataDate[0],
-      endDataDate: runJob.value.dataDate[1],
-    };
-
-    try {
-      const tasks = await queryTaskList(selectedJobId.value);
-      if (tasks.length > 0) {
-        data.taskId = tasks[tasks.length - 1].taskId!;
-        await jobRun(data);
-        jobLoggerQueryParams.value.jobId = data.workId;
-        startAutoQuery(data);
-        autoRefresh.value = true;
-        message.success('开始执行');
-      }
-    } catch (error) {
-      console.error('执行失败:', error);
-    }
-  } else {
-    message.warning('请选择需要执行的流程');
-  }
-}
-
-// 分页变化
-function handleJobPageChange(page: number, pageSize: number) {
-  queryParams.value.pageNum = page;
-  queryParams.value.pageSize = pageSize;
-  getList();
-}
-
-function handleLoggerPageChange(page: number, pageSize: number) {
-  jobLoggerQueryParams.value.pageNum = page;
-  jobLoggerQueryParams.value.pageSize = pageSize;
-  getJobLoggerList();
-}
-
-// 组件卸载时清理定时器
 onBeforeUnmount(() => {
   stopAutoQuery();
 });
-
-// 初始化查询
-getList();
 </script>
 
 <template>
   <Page auto-content-height>
-    <div class="job-run-container">
-      <!-- 顶部操作栏 -->
-      <div class="toolbar">
-        <Space size="middle">
-          <div>
-            <label style="margin-right: 8px">频度:</label>
-            <Select
-              v-model:value="runJob.freq"
-              style="width: 120px"
-              placeholder="请选择频度"
-              :options="freqList.map((item) => ({ label: item.value, value: item.key }))"
-            />
-          </div>
-          <div>
-            <label style="margin-right: 8px">数据日期:</label>
-            <RangePicker
-              v-model:value="runJob.dataDate"
-              format="YYYY-MM-DD"
-              value-format="YYYY-MM-DD"
-            />
-          </div>
-          <a-button type="primary" @click="handleJobRun">运行</a-button>
+    <!-- 上方搜索和运行区域 -->
+    <div class="mb-4 rounded bg-white p-4">
+      <div class="mb-4">
+        <Space>
+          <span>频度：</span>
+          <Select
+            v-model:value="runJob.freq"
+            placeholder="请选择频度"
+            style="width: 120px"
+          >
+            <Select.Option
+              v-for="item in freqList"
+              :key="item.key"
+              :value="item.key"
+            >
+              {{ item.value }}
+            </Select.Option>
+          </Select>
+          <span class="ml-4">数据日期：</span>
+          <RangePicker
+            v-model:value="runJob.dataDate"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+          />
+          <a-button type="primary" @click="handleRun">补跑</a-button>
         </Space>
       </div>
+    </div>
 
-      <!-- 双栏布局 -->
-      <div class="table-container">
-        <!-- 左侧：流程列表 -->
-        <div class="left-panel">
-          <div class="panel-title">流程列表（单选）</div>
-          <div class="search-bar">
-            <Space>
-              <Input
-                v-model:value="queryParams.jobId"
-                placeholder="请输入流程编号/名称"
-                style="width: 200px"
-                allowClear
-                @pressEnter="handleQuery"
-              />
-              <a-button type="primary" @click="handleQuery">搜索</a-button>
-              <a-button @click="resetQuery">重置</a-button>
-            </Space>
-          </div>
-          <Table
-            :columns="jobColumns"
-            :data-source="jobList"
-            :loading="loading"
-            :pagination="{
-              current: queryParams.pageNum,
-              pageSize: queryParams.pageSize,
-              total: total,
-              showSizeChanger: true,
-              showTotal: (total) => `共 ${total} 条`,
-            }"
-            :row-selection="{
-              type: 'radio',
-              selectedRowKeys: selectedRowKeys,
-              onChange: handleJobRowSelection,
-            }"
-            rowKey="jobId"
+    <!-- 下方两个表格 -->
+    <div class="flex flex-col gap-4 lg:flex-row">
+      <JobTable id="owl-jobRun-job-index" class="flex-1 overflow-hidden" />
+      <LoggerTable id="owl-jobRun-logger-index" class="flex-1 overflow-hidden">
+        <template #toolbar-tools>
+          <Space>
+            <Switch
+              v-model:checked="autoRefresh"
+              checked-children="自动刷新"
+              un-checked-children="关闭刷新"
+              @change="autoRefreshChange"
+            />
+          </Space>
+        </template>
+        <template #errorStackInfo="{ row }">
+          <a-button
+            v-if="row.errorStackInfo"
+            type="link"
             size="small"
-            @row-dblclick="handleRowDblclick"
-            @change="handleJobPageChange"
+            @click="handleErrorMsg(row.errorStackInfo)"
           >
-            <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'runFreq'">
-                <Tag color="blue">{{ record.runFreq }}</Tag>
-              </template>
-              <template v-if="column.key === 'serverNode'">
-                <Tag color="green">{{ record.serverNode }}</Tag>
-              </template>
-              <template v-if="column.key === 'autoRegFlag'">
-                <Tag :color="record.autoRegFlag === '1' ? 'success' : 'default'">
-                  {{ record.autoRegFlag === '1' ? '是' : '否' }}
-                </Tag>
-              </template>
-            </template>
-          </Table>
-        </div>
-
-        <!-- 右侧：流程执行日志 -->
-        <div class="right-panel">
-          <div class="panel-title">流程执行日志</div>
-          <div class="search-bar">
-            <Space>
-              <DatePicker
-                v-model:value="jobLoggerQueryParams.beginTime"
-                format="YYYY-MM-DD HH:mm:ss"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                show-time
-                placeholder="请选择运行时间"
-                @change="jobLoggerHandleQuery"
-              />
-              <a-button type="primary" @click="jobLoggerHandleQuery">搜索</a-button>
-              <a-button @click="jobLoggerResetQuery">重置</a-button>
-              <Popconfirm
-                title="确认删除选中的日志记录吗？"
-                @confirm="handleDelete"
-              >
-                <a-button danger :disabled="selectedLoggerIds.length === 0">
-                  删除
-                </a-button>
-              </Popconfirm>
-              <Switch
-                v-model:checked="autoRefresh"
-                checked-children="自动刷新"
-                un-checked-children="关闭刷新"
-                @change="autoRefreshChange"
-              />
-            </Space>
-          </div>
-          <Table
-            :columns="loggerColumns"
-            :data-source="jobLoggerList"
-            :loading="jobLoggerLoading"
-            :pagination="{
-              current: jobLoggerQueryParams.pageNum,
-              pageSize: jobLoggerQueryParams.pageSize,
-              total: jobLoggerTotal,
-              showSizeChanger: true,
-              showTotal: (total) => `共 ${total} 条`,
-            }"
-            :row-selection="{
-              selectedRowKeys: selectedLoggerIds,
-              onChange: handleLoggerRowSelection,
-            }"
-            rowKey="logicId"
-            size="small"
-            @change="handleLoggerPageChange"
-          >
-            <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'runStatus'">
-                <Tag :color="record.runStatus === 'success' ? 'success' : record.runStatus === 'fail' ? 'error' : 'processing'">
-                  {{ record.runStatus }}
-                </Tag>
-              </template>
-              <template v-if="column.key === 'errorStackInfo'">
-                <a-button
-                  v-if="record.errorStackInfo"
-                  type="link"
-                  size="small"
-                  @click="handleErrorMsg(record.errorStackInfo)"
-                >
-                  错误详情
-                </a-button>
-              </template>
-            </template>
-          </Table>
-        </div>
-      </div>
+            错误详情
+          </a-button>
+        </template>
+      </LoggerTable>
     </div>
 
     <!-- 错误详情弹窗 -->
     <Modal
       v-model:open="errorModalVisible"
       title="错误信息"
+      width="50%"
       :footer="null"
-      width="800px"
     >
-      <pre class="error-info">{{ errorInfo }}</pre>
+      <p>{{ errorInfo }}</p>
     </Modal>
   </Page>
 </template>
 
-<style scoped>
-.job-run-container {
-  padding: 16px;
+<style scoped lang="scss">
+div#owl-jobRun-job-index {
+  .vxe-body--row {
+    &.row--current {
+      // 选中行bold
+      @apply font-semibold;
+    }
+  }
 }
 
-.toolbar {
-  margin-bottom: 20px;
-  padding: 16px;
-  background: #fff;
-  border-radius: 4px;
-}
-
-.table-container {
-  display: flex;
-  gap: 16px;
-  min-height: 600px;
-}
-
-.left-panel,
-.right-panel {
-  flex: 1;
-  background: #fff;
-  border-radius: 4px;
-  padding: 16px;
-}
-
-.panel-title {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 16px;
-}
-
-.search-bar {
-  margin-bottom: 16px;
-}
-
-.error-info {
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  background: #f5f5f5;
-  padding: 16px;
-  border-radius: 4px;
-  max-height: 400px;
-  overflow-y: auto;
+div#owl-jobRun-logger-index {
+  .vxe-body--row {
+    &.row--current {
+      // 选中行bold
+      @apply font-semibold;
+    }
+  }
 }
 </style>

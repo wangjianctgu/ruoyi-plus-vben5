@@ -107,15 +107,17 @@ const gridOptions: VxeGridProps = {
       slots: { default: 'errorStackInfo' },
     },
   ],
-  height: 'auto',
+  height: 500,
   keepSource: true,
   pagerConfig: {},
   proxyConfig: {
     ajax: {
       query: async ({ page }) => {
+        queryParams.value.pageNum = page.currentPage;
+        queryParams.value.pageSize = page.pageSize;
         const result = await props.getTaskLoggerList();
         return {
-          records: result.rows || [],
+          rows: result.rows || [],
           total: result.total || 0,
         };
       },
@@ -131,6 +133,11 @@ const gridOptions: VxeGridProps = {
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
+});
+
+// 暴露 tableApi 给父组件
+defineExpose({
+  tableApi,
 });
 
 function handleSearch() {
@@ -214,4 +221,13 @@ function onAutoRefreshChange(value: boolean) {
   </div>
 </template>
 
-<style lang="scss" scoped></style>
+<style lang="scss">
+#task-run-task-logger-list {
+  .vxe-body--row {
+    &.row--current {
+      // 选中行bold
+      @apply font-semibold;
+    }
+  }
+}
+</style>
