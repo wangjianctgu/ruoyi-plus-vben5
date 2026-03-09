@@ -23,10 +23,12 @@ import { addJob, jobInfo, updateJob } from '#/api/owl/job';
 import { taskList } from '#/api/owl/task';
 import { workCalendarListAll } from '#/api/system/workCalendar';
 import { getDictOptions } from '#/utils/dict';
+import { useRefreshStore } from '@vben/stores';
 
 const router = useRouter();
 const route = useRoute();
 const { closeCurrentTab } = useTabs();
+const refreshStore = useRefreshStore();
 const formRef = ref();
 const buttonLoading = ref(false);
 const openType = ref<'add' | 'update'>('add');
@@ -207,6 +209,8 @@ async function getJob(jobId: string) {
 
 // 关闭按钮
 async function close() {
+  // 设置刷新标记，让列表页面刷新
+  refreshStore.setRefresh('/owl/job');
   await closeCurrentTab();
 }
 
@@ -538,12 +542,12 @@ onMounted(async () => {
 
           <FormItem label="自动运行" name="autoRegFlag">
             <Switch
-              :checked="formState.autoRegFlag === '1'"
+              :checked="formState.autoRegFlag === '0'"
               checked-children="已启动"
               un-checked-children="未启动"
               @change="
                 (checked: boolean) =>
-                  (formState.autoRegFlag = checked ? '1' : '0')
+                  (formState.autoRegFlag = checked ? '0' : '1')
               "
             />
           </FormItem>

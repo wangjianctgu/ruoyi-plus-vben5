@@ -8,7 +8,11 @@ import { onBeforeUnmount, ref } from 'vue';
 import { Page } from '@vben/common-ui';
 
 import {
+  Button,
+  Card,
   DatePicker,
+  Form,
+  FormItem,
   message,
   Modal,
   Select,
@@ -191,6 +195,9 @@ const [LoggerTable, loggerTableApi] = useVbenVxeGrid({
           showTime: true,
           format: 'YYYY-MM-DD HH:mm:ss',
           valueFormat: 'YYYY-MM-DD HH:mm:ss',
+          style: {
+            width: '380px',
+          },
         },
       },
     ],
@@ -298,10 +305,9 @@ onBeforeUnmount(() => {
 <template>
   <Page auto-content-height>
     <!-- 上方搜索和运行区域 -->
-    <div class="mb-4 rounded bg-white p-4">
-      <div class="mb-4">
-        <Space>
-          <span>频度：</span>
+    <Card title="流程补跑" :bordered="false" class="mb-4">
+      <Form layout="inline">
+        <FormItem label="频度">
           <Select
             v-model:value="runJob.freq"
             placeholder="请选择频度"
@@ -315,42 +321,60 @@ onBeforeUnmount(() => {
               {{ item.value }}
             </Select.Option>
           </Select>
-          <span class="ml-4">数据日期：</span>
+        </FormItem>
+        <FormItem label="数据日期">
           <RangePicker
             v-model:value="runJob.dataDate"
             format="YYYY-MM-DD"
             value-format="YYYY-MM-DD"
           />
-          <a-button type="primary" @click="handleRun">补跑</a-button>
-        </Space>
-      </div>
-    </div>
+        </FormItem>
+        <FormItem>
+          <Button type="primary" @click="handleRun">
+            <template #icon>
+              <span class="anticon">
+                <svg viewBox="64 64 896 896" focusable="false" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372zm-76.4-567.2c-4.4-6.1-11.4-9.6-18.9-9.6h-4.8c-13.3 0-24 10.7-24 24v256c0 13.3 10.7 24 24 24h4.8c7.5 0 14.5-3.5 18.9-9.6l153.6-212.8c6.6-9.2 6.6-21.6 0-30.8L435.6 316.8z"></path></svg>
+              </span>
+            </template>
+            运行
+          </Button>
+        </FormItem>
+      </Form>
+    </Card>
 
     <!-- 下方两个表格 -->
     <div class="flex flex-col gap-4 lg:flex-row">
-      <JobTable id="owl-jobRun-job-index" class="flex-1 overflow-hidden" />
-      <LoggerTable id="owl-jobRun-logger-index" class="flex-1 overflow-hidden">
-        <template #toolbar-tools>
-          <Space>
-            <Switch
-              v-model:checked="autoRefresh"
-              checked-children="自动刷新"
-              un-checked-children="关闭刷新"
-              @change="autoRefreshChange"
-            />
-          </Space>
-        </template>
-        <template #errorStackInfo="{ row }">
-          <a-button
-            v-if="row.errorStackInfo"
-            type="link"
-            size="small"
-            @click="handleErrorMsg(row.errorStackInfo)"
-          >
-            错误详情
-          </a-button>
-        </template>
-      </LoggerTable>
+      <div class="flex-1 overflow-hidden">
+        <Card title="流程列表（单选）" :bordered="false">
+          <JobTable id="owl-jobRun-job-index" class="overflow-hidden" />
+        </Card>
+      </div>
+      <div class="flex-1 overflow-hidden">
+        <Card title="任务执行日志" :bordered="false">
+          <LoggerTable id="owl-jobRun-logger-index" class="overflow-hidden">
+            <template #toolbar-tools>
+              <Space>
+                <Switch
+                  v-model:checked="autoRefresh"
+                  checked-children="自动刷新"
+                  un-checked-children="关闭刷新"
+                  @change="autoRefreshChange"
+                />
+              </Space>
+            </template>
+            <template #errorStackInfo="{ row }">
+              <a-button
+                v-if="row.errorStackInfo"
+                type="link"
+                size="small"
+                @click="handleErrorMsg(row.errorStackInfo)"
+              >
+                错误详情
+              </a-button>
+            </template>
+          </LoggerTable>
+        </Card>
+      </div>
     </div>
 
     <!-- 错误详情弹窗 -->

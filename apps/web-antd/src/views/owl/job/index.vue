@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Job } from '#/api/owl/job/model';
 
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { onActivated, ref, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { getVxePopupContainer } from '@vben/utils';
+import { useRefreshStore } from '@vben/stores';
 
 import {
   Dropdown,
@@ -25,7 +26,10 @@ import { columns, querySchema } from './data';
 import launchModal from './launch-modal.vue';
 
 const router = useRouter();
+const route = useRoute();
 const loading = ref(false);
+const refreshStore = useRefreshStore();
+
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions: {
     commonConfig: {
@@ -139,7 +143,7 @@ async function handleAutoRegFlagChange(row: Job, checked: boolean) {
       jobId: row.jobId,
       jobName: row.jobName,
       runFreq: row.runFreq,
-      autoRegFlag: checked ? '1' : '0',
+      autoRegFlag: checked ? '0' : '1',
     });
     await tableApi.query();
   } finally {
@@ -153,6 +157,25 @@ function handleJobLog(row: Job) {
     content: '调度日志功能待实现',
   });
 }
+
+// 页面激活时检查是否需要刷新（用于 keep-alive）
+onActivated(() => {
+  if (refreshStore.shouldRefresh('/owl/job')) {
+    tableApi.query();
+    refreshStore.clearRefresh();
+  }
+});
+
+// 路由变化时检查是否需要刷新（用于非 keep-alive）
+watch(
+  () => route.path,
+  (newPath) => {
+    if (newPath === '/owl/job' && refreshStore.shouldRefresh('/owl/job')) {
+      tableApi.query();
+      refreshStore.clearRefresh();
+    }
+  },
+);
 </script>
 
 <template>
@@ -179,7 +202,7 @@ function handleJobLog(row: Job) {
       </template>
       <template #autoRegFlag="{ row }">
         <Switch
-          :checked="row.autoRegFlag === '1'"
+          :checked="row.autoRegFlag === '0'"
           :loading="loading"
           checked-children="已启动"
           un-checked-children="未启动"
