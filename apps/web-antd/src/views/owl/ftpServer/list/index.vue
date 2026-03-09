@@ -157,9 +157,8 @@ async function handleTestConnection() {
   try {
     buttonLoading.value = true;
     await testFtpServer(formData.value);
-    message.success('连接测试成功');
   } catch (error) {
-    message.error('连接测试失败');
+    // postWithMsg 会自动显示错误消息
   } finally {
     buttonLoading.value = false;
   }

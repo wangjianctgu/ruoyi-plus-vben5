@@ -8,7 +8,7 @@ enum Api {
   info = '/owl/ftpServer',
   list = '/owl/ftpServer/list',
   root = '/owl/ftpServer',
-  test = '/owl/ftpServer/test',
+  test = '/owl/ftpServer/testFTPServer',
 }
 
 /**
