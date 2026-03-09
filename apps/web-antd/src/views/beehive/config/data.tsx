@@ -22,12 +22,11 @@ export const columns: VxeGridProps['columns'] = [
   },
   { field: 'remark', title: '备注', minWidth: 200, showOverflow: true },
   { field: 'ssId', title: '子系统编号', width: 100 },
-  { field: 'createTime', title: '创建时间', width: 180 },
   {
     title: '操作',
     field: 'action',
     fixed: 'right',
-    width: 150,
+    width: 160,
     slots: { default: 'action' },
   },
 ];
@@ -52,14 +51,6 @@ export const querySchema: FormSchemaGetter = () => [
         { label: '是', value: 'Y' },
         { label: '否', value: 'N' },
       ],
-    },
-  },
-  {
-    fieldName: 'createTimeRange',
-    label: '创建时间',
-    component: 'RangePicker',
-    componentProps: {
-      valueFormat: 'YYYY-MM-DD HH:mm:ss',
     },
   },
 ];
@@ -115,6 +106,6 @@ export const drawerSchema: FormSchemaGetter = () => [
   {
     fieldName: 'remark',
     label: '备注',
-    component: 'InputTextArea',
+    component: 'Textarea',
   },
 ];
