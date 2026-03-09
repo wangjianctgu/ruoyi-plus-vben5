@@ -17,8 +17,8 @@ import {
 } from '#/api/input/bizConfig';
 import { commonDownloadExcel } from '#/utils/file/download';
 
-import { columns, querySchema } from './data';
 import BizConfigDrawer from './biz-config-drawer.vue';
+import { columns, querySchema } from './data';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
