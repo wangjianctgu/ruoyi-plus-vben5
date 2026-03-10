@@ -16,6 +16,7 @@ import {
   Select,
   Textarea,
 } from 'ant-design-vue';
+import { useTabs } from '@vben/hooks';
 
 import { queryListFilePath } from '#/api/owl/filePath';
 import { queryListFtpServer } from '#/api/owl/ftpServer';
@@ -28,6 +29,7 @@ import { SqlEditor } from '#/components/sql-editor/index';
 
 import { getDefaultScript as getDefaultScriptUtil } from './defaultScript';
 
+const { closeCurrentTab } = useTabs();
 const router = useRouter();
 const route = useRoute();
 const formRef = ref();
@@ -42,8 +44,8 @@ const dictList = reactive({
   owl_task_type: [
     { label: '文件抽取', value: '1' },
     { label: '文件导出', value: '2' },
-    { label: '数据库抽取', value: '3' },
-    { label: 'FTP取文件', value: '4' },
+    { label: 'FTP取文件', value: '3' },
+    { label: '数据库抽取', value: '4' },
     { label: '存储过程', value: '5' },
     { label: '操作系统批处理脚本', value: '6' },
     { label: 'ORACLE SQLLOADER', value: '7' },
@@ -122,7 +124,7 @@ const isShowFtpDataSource = computed(() => {
   return (
     (taskType === '1' &&
       ['无检查（远程）', '远程标识文件'].includes(checkFlagType)) ||
-    (taskType === '4' &&
+    (taskType === '3' &&
       ['无检查（远程）', '远程标识文件'].includes(checkFlagType)) ||
     (taskType === '6' &&
       ['无检查（远程）', '远程标识文件'].includes(checkFlagType)) ||
@@ -142,7 +144,7 @@ const isShowOkIdentifierName = computed(() => {
   return (
     (taskType === '1' &&
       ['本地标识文件', '远程标识文件'].includes(checkFlagType)) ||
-    (taskType === '4' && checkFlagType === '远程标识文件') ||
+    (taskType === '3' && checkFlagType === '远程标识文件') ||
     (taskType === '5' && checkFlagType === '本地标识文件') ||
     (taskType === '6' &&
       ['本地标识文件', '远程标识文件'].includes(checkFlagType)) ||
@@ -190,7 +192,7 @@ const isShowFileName = computed(() => {
   const { taskType, checkFlagType } = formState;
   return (
     (taskType === '1' && !['数据库标识', '无检查'].includes(checkFlagType)) ||
-    (taskType === '4' && checkFlagType === '无检查（远程）') ||
+    (taskType === '3' && checkFlagType === '无检查（远程）') ||
     (taskType === '6' &&
       ['无检查（本地）', '本地标识文件', '远程标识文件'].includes(
         checkFlagType,
@@ -205,8 +207,8 @@ const isShowCleanSql = computed(() => {
   const { taskType, checkFlagType } = formState;
   return (
     (taskType === '1' && !['数据库标识', '无检查'].includes(checkFlagType)) ||
-    (taskType === '3' && ['数据库标识', '无检查'].includes(checkFlagType)) ||
-    (taskType === '4' && checkFlagType === '无检查（远程）') ||
+    (taskType === '4' && ['数据库标识', '无检查'].includes(checkFlagType)) ||
+    (taskType === '3' && checkFlagType === '无检查（远程）') ||
     (taskType === '7' && !['数据库标识', '无检查'].includes(checkFlagType)) ||
     (taskType === '8' && !['数据库标识', '无检查'].includes(checkFlagType))
   );
@@ -216,8 +218,8 @@ const isShowTargetTableName = computed(() => {
   const { taskType, checkFlagType } = formState;
   return (
     (taskType === '1' && !['数据库标识', '无检查'].includes(checkFlagType)) ||
-    (taskType === '3' && ['数据库标识', '无检查'].includes(checkFlagType)) ||
-    (taskType === '4' && checkFlagType === '无检查（远程）') ||
+    (taskType === '4' && ['数据库标识', '无检查'].includes(checkFlagType)) ||
+    (taskType === '3' && checkFlagType === '无检查（远程）') ||
     (taskType === '7' && !['数据库标识', '无检查'].includes(checkFlagType)) ||
     (taskType === '8' && !['数据库标识', '无检查'].includes(checkFlagType)) ||
     (taskType === '9' &&
@@ -234,21 +236,21 @@ const isShowTargetTableName = computed(() => {
 const isShowDatabaseDataSource = computed(() => {
   const { taskType, checkFlagType } = formState;
   return (
-    (taskType === '3' && checkFlagType === '数据库标识') ||
-    (taskType === '3' && checkFlagType === '无检查')
+    (taskType === '4' && checkFlagType === '数据库标识') ||
+    (taskType === '4' && checkFlagType === '无检查')
   );
 });
 
 const isShowDatabaseCheckSql = computed(() => {
   const { taskType, checkFlagType } = formState;
-  return taskType === '3' && checkFlagType === '数据库标识';
+  return taskType === '4' && checkFlagType === '数据库标识';
 });
 
 const isShowExtractSql = computed(() => {
   const { taskType, checkFlagType } = formState;
   return (
-    (taskType === '3' && checkFlagType === '数据库标识') ||
-    (taskType === '3' && checkFlagType === '无检查')
+    (taskType === '4' && checkFlagType === '数据库标识') ||
+    (taskType === '4' && checkFlagType === '无检查')
   );
 });
 
@@ -303,7 +305,7 @@ async function getTask(taskId: string) {
 
 // 关闭按钮
 function close() {
-  router.back();
+  closeCurrentTab()
 }
 
 // 表单重置
@@ -407,11 +409,11 @@ function taskTypeChange(isSave: boolean) {
       checkFlagTypeList.value = ['无检查'];
       break;
     }
-    case '3': {
+    case '4': {
       checkFlagTypeList.value = ['数据库标识', '无检查'];
       break;
     }
-    case '4': {
+    case '3': {
       checkFlagTypeList.value = ['远程标识文件', '无检查（远程）'];
       break;
     }

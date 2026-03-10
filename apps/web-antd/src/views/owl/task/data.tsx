@@ -22,8 +22,8 @@ export const querySchema: FormSchemaGetter = () => [
       options: [
         { label: '文件抽取', value: '1' },
         { label: '文件导出', value: '2' },
-        { label: '数据库抽取', value: '3' },
-        { label: 'FTP取文件', value: '4' },
+        { label: '数据库抽取', value: '4' },
+        { label: 'FTP取文件', value: '3' },
         { label: '存储过程', value: '5' },
         { label: '操作系统批处理脚本', value: '6' },
         { label: 'ORACLE SQLLOADER', value: '7' },
@@ -43,7 +43,7 @@ export const querySchema: FormSchemaGetter = () => [
 ];
 
 export const columns: VxeGridProps['columns'] = [
-  { type: 'checkbox', width: 60 },
+  { type: 'checkbox', width: 60 ,fixed: 'left'},
   {
     title: '任务编码',
     field: 'taskId',
@@ -64,8 +64,8 @@ export const columns: VxeGridProps['columns'] = [
         const taskTypeMap: Record<string, string> = {
           '1': '文件抽取',
           '2': '文件导出',
-          '3': '数据库抽取',
-          '4': 'FTP取文件',
+          '4': '数据库抽取',
+          '3': 'FTP取文件',
           '5': '存储过程',
           '6': '操作系统批处理脚本',
           '7': 'ORACLE SQLLOADER',

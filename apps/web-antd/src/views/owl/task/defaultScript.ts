@@ -133,14 +133,14 @@ export function getDefaultScript(taskType: string, checkFlagType: string) {
   if (taskType === '2') {
     return obj2;
   }
-  if (taskType === '3' && checkFlagType === '数据库标识') {
+  if (taskType === '4' && checkFlagType === '数据库标识') {
     const data = { dbFlagSql: 'select * from OWL_TEST' };
     return { ...data, ...obj3 };
   }
-  if (taskType === '3' && checkFlagType === '无检查') {
+  if (taskType === '4' && checkFlagType === '无检查') {
     return obj3;
   }
-  if (taskType === '4') {
+  if (taskType === '3') {
     return obj4;
   }
   if (taskType === '5' && checkFlagType === '本地标识文件') {
