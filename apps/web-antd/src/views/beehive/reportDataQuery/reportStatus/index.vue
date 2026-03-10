@@ -518,11 +518,23 @@ watch(selectedTaskInstance, (newVal) => {
                         "
                       />
                     </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-400">总分校验:</span>
+                      <component
+                        :is="
+                          renderDict(
+                            item.reportStatusMap[report.reportId]
+                              .totalVerifyStatus ?? '',
+                            'beehive_verify_status',
+                          )
+                        "
+                      />
+                    </div>
                     <div
                       class="flex justify-between"
                       v-if="item.reportStatusMap[report.reportId].submitTime"
                     >
-                      <span class="text-gray-400">提交:</span>
+                      <span class="text-gray-400">提交时间:</span>
                       <span class="font-mono text-gray-600 dark:text-gray-400">
                         {{
                           formatSubmitTime(
