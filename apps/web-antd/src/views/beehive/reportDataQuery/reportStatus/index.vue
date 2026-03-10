@@ -524,7 +524,11 @@ watch(selectedTaskInstance, (newVal) => {
                     >
                       <span class="text-gray-400">提交:</span>
                       <span class="font-mono text-gray-600 dark:text-gray-400">
-                        {{ formatSubmitTime(item.reportStatusMap[report.reportId].submitTime) }}
+                        {{
+                          formatSubmitTime(
+                            item.reportStatusMap[report.reportId].submitTime,
+                          )
+                        }}
                       </span>
                     </div>
                     <div
