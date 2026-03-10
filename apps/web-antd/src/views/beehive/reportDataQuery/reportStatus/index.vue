@@ -544,6 +544,7 @@ watch(selectedTaskInstance, (newVal) => {
 
                   <!-- Urge Button -->
                   <div
+                    v-if="false"
                     class="mt-2 text-right opacity-0 transition-opacity group-hover/cell:opacity-100"
                   >
                     <Button
