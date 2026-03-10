@@ -387,7 +387,9 @@ watch(selectedTaskInstance, (newVal) => {
       <Card class="mb-4 shadow-sm" title="状态图例">
         <div class="flex flex-wrap gap-6">
           <div class="flex items-center gap-2">
-            <span class="h-3 w-3 rounded-full bg-gray-200"></span>
+            <span
+              class="h-3 w-3 rounded-full bg-gray-200 dark:bg-gray-600"
+            ></span>
             <span class="text-sm">未填报</span>
           </div>
           <div class="flex items-center gap-2">
@@ -428,20 +430,22 @@ watch(selectedTaskInstance, (newVal) => {
           <Empty description="暂无数据" />
         </div>
         <div v-else class="overflow-auto">
-          <div class="min-w-max border">
+          <div class="min-w-max border dark:border-gray-800">
             <!-- Header -->
-            <div class="flex bg-gray-50 font-bold">
+            <div class="flex bg-gray-50 font-bold dark:bg-[#1f1f1f]">
               <div
-                class="sticky left-0 z-10 flex w-64 items-center border-b border-r bg-gray-50 px-4 py-3"
+                class="sticky left-0 z-10 flex w-64 items-center border-b border-r bg-gray-50 px-4 py-3 dark:border-gray-800 dark:bg-[#1f1f1f]"
               >
                 机构名称
               </div>
               <div
                 v-for="report in reportColumns"
                 :key="report.reportId"
-                class="flex w-60 flex-col items-center border-b border-r px-4 py-3"
+                class="flex w-60 flex-col items-center border-b border-r px-4 py-3 dark:border-gray-800"
               >
-                <div class="text-sm text-gray-800">{{ report.reportName }}</div>
+                <div class="text-sm text-gray-800 dark:text-gray-200">
+                  {{ report.reportName }}
+                </div>
                 <div class="text-xs font-normal text-gray-400">
                   {{ report.reportId }}
                 </div>
@@ -452,11 +456,11 @@ watch(selectedTaskInstance, (newVal) => {
             <div
               v-for="item in visibleData"
               :key="item.id"
-              class="flex border-b transition-colors hover:bg-gray-50"
+              class="flex border-b transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-[#2a2a2a]"
             >
               <!-- Org Column -->
               <div
-                class="sticky left-0 z-10 flex w-64 items-center border-r bg-white px-4 py-2 group-hover:bg-gray-50"
+                class="sticky left-0 z-10 flex w-64 items-center border-r bg-white px-4 py-2 group-hover:bg-gray-50 dark:border-gray-800 dark:bg-[#141414] dark:group-hover:bg-[#2a2a2a]"
                 :style="{ paddingLeft: `${item.level * 20 + 16}px` }"
               >
                 <span
@@ -482,11 +486,11 @@ watch(selectedTaskInstance, (newVal) => {
               <div
                 v-for="report in reportColumns"
                 :key="report.reportId"
-                class="w-60 border-r px-2 py-2"
+                class="w-60 border-r px-2 py-2 dark:border-gray-800"
               >
                 <div
                   v-if="item.reportStatusMap?.[report.reportId]"
-                  class="report-status-cell group/cell relative cursor-pointer rounded border border-transparent p-2 hover:border-blue-200 hover:bg-blue-50/30"
+                  class="report-status-cell group/cell relative cursor-pointer rounded border border-transparent p-2 hover:border-blue-200 hover:bg-blue-50/30 dark:hover:border-blue-800 dark:hover:bg-blue-900/30"
                   @click="handleReportClick(item, report)"
                 >
                   <div class="flex flex-col gap-1 text-xs">
@@ -519,11 +523,9 @@ watch(selectedTaskInstance, (newVal) => {
                       v-if="item.reportStatusMap[report.reportId].submitTime"
                     >
                       <span class="text-gray-400">提交:</span>
-                      <span class="font-mono text-gray-600">{{
-                        formatSubmitTime(
-                          item.reportStatusMap[report.reportId].submitTime,
-                        )
-                      }}</span>
+                      <span class="font-mono text-gray-600 dark:text-gray-400">
+                        {{ formatSubmitTime(item.reportStatusMap[report.reportId].submitTime) }}
+                      </span>
                     </div>
                     <div
                       v-if="item.reportStatusMap[report.reportId].warningDesc"
@@ -569,51 +571,51 @@ watch(selectedTaskInstance, (newVal) => {
 
 <style scoped>
 .stat-card {
-  @apply rounded-lg border bg-gray-50 p-4 text-center transition-all hover:shadow-md;
+  @apply rounded-lg border bg-gray-50 p-4 text-center transition-all hover:shadow-md dark:border-gray-800 dark:bg-[#1f1f1f];
 }
 
 .stat-value {
-  @apply mb-1 text-2xl font-bold text-gray-800;
+  @apply mb-1 text-2xl font-bold text-gray-800 dark:text-gray-200;
 }
 
 .stat-label {
-  @apply text-sm text-gray-500;
+  @apply text-sm text-gray-500 dark:text-gray-400;
 }
 
 .stat-submitted {
-  @apply border-green-200 bg-green-50;
+  @apply border-green-200 bg-green-50 dark:border-green-800/50 dark:bg-green-900/20;
 }
 
 .stat-submitted .stat-value {
-  @apply text-green-600;
+  @apply text-green-600 dark:text-green-400;
 }
 
 .stat-audited {
-  @apply border-purple-200 bg-purple-50;
+  @apply border-purple-200 bg-purple-50 dark:border-purple-800/50 dark:bg-purple-900/20;
 }
 
 .stat-audited .stat-value {
-  @apply text-purple-600;
+  @apply text-purple-600 dark:text-purple-400;
 }
 
 .stat-warning {
-  @apply border-orange-200 bg-orange-50;
+  @apply border-orange-200 bg-orange-50 dark:border-orange-800/50 dark:bg-orange-900/20;
 }
 
 .stat-warning .stat-value {
-  @apply text-orange-600;
+  @apply text-orange-600 dark:text-orange-400;
 }
 
 .stat-unfilled {
-  @apply border-gray-300 bg-gray-100;
+  @apply border-gray-300 bg-gray-100 dark:border-gray-800 dark:bg-gray-800/20;
 }
 
 .stat-rate {
-  @apply border-blue-200 bg-blue-50;
+  @apply border-blue-200 bg-blue-50 dark:border-blue-800/50 dark:bg-blue-900/20;
 }
 
 .stat-rate .stat-value {
-  @apply text-blue-600;
+  @apply text-blue-600 dark:text-blue-400;
 }
 
 .report-status-cell {
@@ -627,10 +629,10 @@ watch(selectedTaskInstance, (newVal) => {
 }
 
 .overflow-auto::-webkit-scrollbar-thumb {
-  @apply rounded bg-gray-300 hover:bg-gray-400;
+  @apply rounded bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600;
 }
 
 .overflow-auto::-webkit-scrollbar-track {
-  @apply bg-gray-100;
+  @apply bg-gray-100 dark:bg-[#141414];
 }
 </style>
