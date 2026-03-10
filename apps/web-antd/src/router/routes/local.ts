@@ -43,6 +43,16 @@ const localRoutes: RouteRecordStringComponent[] = [
     name: 'OwlTaskEdit',
     path: '/owl/task/edit/:taskId?',
   },
+  {
+    component: '/system/datasource/select',
+    meta: {
+      hideInMenu: true,
+      title: '数据库查询',
+      requireHomeRedirect: true,
+    },
+    name: 'DatasourceSelect',
+    path: '/system/datasource/select/:logicId?',
+  },
 ];
 
 /**

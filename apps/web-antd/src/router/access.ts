@@ -63,6 +63,11 @@ const routeMetaMapping: Record<string, Omit<RouteMeta, 'title'>> = {
     activePath: '/output/goodsInfo',
     requireHomeRedirect: true,
   },
+
+  '/system/datasource/select/:logicId': {
+    activePath: '/system/datasource',
+    requireHomeRedirect: true,
+  },
 };
 
 /**
