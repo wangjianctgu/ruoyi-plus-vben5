@@ -263,6 +263,14 @@ const reload = () => {
       <template #action="{ row }">
         <div class="flex flex-wrap gap-2">
           <a-button
+            v-if="row.taskStatus === 'READIED'"
+            type="primary"
+            size="small"
+            @click="handleChangeStatus(row, 'INPUT', '填报')"
+          >
+            填报
+          </a-button>
+          <a-button
             v-if="row.taskStatus === 'FINISH'"
             size="small"
             @click="handleChangeStatus(row, 'INPUT', '重新填报')"
