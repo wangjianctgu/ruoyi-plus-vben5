@@ -36,6 +36,9 @@ const gridOptions = {
   columns,
   keepSource: true,
   pagerConfig: {},
+  sortConfig: {
+    defaultSort: { field: 'dataDate', order: 'desc' },
+  },
   proxyConfig: {
     ajax: {
       query: async (
@@ -46,6 +49,8 @@ const gridOptions = {
           pageNum: page.currentPage,
           pageSize: page.pageSize,
           ssId,
+          orderByColumn: 'dataDate',
+          isAsc: 'desc',
           ...formValues,
         };
         if (sort.field && sort.order) {
