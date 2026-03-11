@@ -12,6 +12,9 @@ import type {
 
 import { requestClient } from '#/api/request';
 
+/** 报表操作接口超时时间：10 分钟 */
+const REPORT_OPERATE_TIMEOUT = 10 * 60 * 1000;
+
 /**
  * 获取报表列表
  */
@@ -65,6 +68,7 @@ export function saveReportData(
     data,
     {
       params,
+      timeout: REPORT_OPERATE_TIMEOUT,
     },
   );
 }
@@ -85,6 +89,7 @@ export function calcReportData(
 ) {
   return requestClient.post<any>('/beehive/reportOperate/calc', data, {
     params,
+    timeout: REPORT_OPERATE_TIMEOUT,
   });
 }
 
@@ -105,6 +110,7 @@ export function verifyReportData(
 ) {
   return requestClient.post<any>('/beehive/reportOperate/verify', data, {
     params,
+    timeout: REPORT_OPERATE_TIMEOUT,
   });
 }
 
@@ -119,6 +125,7 @@ export function recoverReportData(params: {
 }) {
   return requestClient.post<any>('/beehive/reportOperate/recoverData', null, {
     params,
+    timeout: REPORT_OPERATE_TIMEOUT,
   });
 }
 
@@ -348,6 +355,6 @@ export function importReport(
     headers: {
       'Content-Type': 'multipart/form-data',
     },
-    timeout: 60000, // 设置60秒超时，因为文件上传可能需要较长时间
+    timeout: 60_000, // 设置60秒超时，因为文件上传可能需要较长时间
   });
 }

@@ -2,7 +2,6 @@ import type { RouteRecordStringComponent } from '@vben/types';
 
 import { $t } from '@vben/locales';
 
-
 /**
  * 该文件放非后台返回的路由 比如个人中心 等需要跳转显示的页面
  * 也可以直接在菜单管理配置
@@ -84,7 +83,6 @@ export const localMenuList: RouteRecordStringComponent[] = [
           title: 'page.dashboard.workspace',
         },
       },
-
     ],
   },
 
