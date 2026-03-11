@@ -37,7 +37,7 @@ const gridOptions = {
   keepSource: true,
   pagerConfig: {},
   sortConfig: {
-    defaultSort: { field: 'dataDate', order: 'desc' },
+    defaultSort: { field: 'dataDate', order: 'desc' as const },
   },
   proxyConfig: {
     ajax: {

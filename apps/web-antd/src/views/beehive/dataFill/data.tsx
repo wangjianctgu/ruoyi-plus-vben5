@@ -41,12 +41,6 @@ export const columns: VxeGridProps['columns'] = [
     width: 100,
   },
   {
-    title: '进度',
-    field: 'progress',
-    width: 80,
-    slots: { default: 'progress' },
-  },
-  {
     title: '填报状态',
     field: 'inputStatus',
     width: 100,

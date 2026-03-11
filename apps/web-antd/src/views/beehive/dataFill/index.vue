@@ -474,12 +474,6 @@ loadTaskInstances();
         </Space>
       </template>
 
-      <template #progress="{ row }">
-        <Tooltip :title="row.progress">
-          <ContainerOutlined style="font-size: 18px; color: #e6a23c" />
-        </Tooltip>
-      </template>
-
       <template #inputStatus="{ row }">
         <Tag :color="row.inputStatus === 'INIT' ? 'blue' : 'default'">
           {{ row.inputStatus }}
