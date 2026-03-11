@@ -145,9 +145,7 @@ function getColorForCls(cls: string) {
             <Table
               v-if="child.childs && child.childs.length > 0"
               :columns="subChildColumns"
-              :data-source="
-                child.childs.filter((c: any) => c.name && c.value)
-              "
+              :data-source="child.childs.filter((c: any) => c.name && c.value)"
               :pagination="false"
               size="small"
               :row-key="(r: any) => r.name"
@@ -160,7 +158,7 @@ function getColorForCls(cls: string) {
       <!-- No extra info -->
       <div
         v-if="viewMapEntries.length === 0 && childDetails.length === 0"
-        class="text-center text-gray-400 py-4"
+        class="py-4 text-center text-gray-400"
       >
         暂无额外校验详情
       </div>

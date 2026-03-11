@@ -438,7 +438,7 @@ async function handleCalcOperation(operId: 'calc' | 'report_calc' | 'total') {
       loadReport();
     }
   } catch (error: any) {
-    message.error(`计算出错: ${error.message || '未知错误'}`);
+    console.error(`计算出错: ${error.message || '未知错误'}`);
   } finally {
     loading.value = false;
     // @ts-ignore
@@ -554,7 +554,11 @@ function clearVerifyHighlights() {
   verifyHighlighted.value.forEach((cell) => {
     try {
       cell.classList.remove(
-        'cell-red', 'cell-yellow', 'cell-green', 'cell-blue', 'cell-warning',
+        'cell-red',
+        'cell-yellow',
+        'cell-green',
+        'cell-blue',
+        'cell-warning',
       );
       cell.style.backgroundColor = '';
       cell.style.border = '';
@@ -609,7 +613,11 @@ function applyCellColorStyles(resultL: Record<string, any>) {
 
     // 移除旧颜色类
     cell.classList.remove(
-      'cell-red', 'cell-yellow', 'cell-green', 'cell-blue', 'cell-warning',
+      'cell-red',
+      'cell-yellow',
+      'cell-green',
+      'cell-blue',
+      'cell-warning',
     );
 
     // 添加新颜色类
@@ -1377,9 +1385,9 @@ onMounted(() => {
   <Page :auto-content-height="true">
     <div class="h-full border-none bg-transparent">
       <!-- Report Switch Header -->
-      <Card class="report-switch-header mb-4 shadow-sm">
+      <Card class="mb-4 shadow-sm">
         <div class="flex items-center justify-between">
-          <Form layout="inline" size="small">
+          <Form layout="inline">
             <Form.Item label="任务名称">
               <Input :value="taskTemplateId" readonly style="width: 120px" />
             </Form.Item>
@@ -1387,7 +1395,7 @@ onMounted(() => {
               <Input
                 v-model:value="dataDate"
                 readonly
-                style="width: 100px; text-align: center"
+                style="width: 120px; text-align: center"
               />
             </Form.Item>
             <Form.Item label="机构">
@@ -1404,7 +1412,7 @@ onMounted(() => {
               <Select
                 :value="reportId"
                 placeholder="请选择报表"
-                style="width: 300px"
+                style="width: 400px"
                 show-search
                 :disabled="!bankId || reportOptions.length === 0"
                 @select="onReportSelect"
@@ -1425,22 +1433,8 @@ onMounted(() => {
               </Button>
             </Form.Item>
           </Form>
-          <Tag
-            :color="
-              inputStatus === 'SUBMITTED'
-                ? 'success'
-                : inputStatus === 'INIT'
-                  ? 'blue'
-                  : 'default'
-            "
-          >
-            {{
-              inputStatus === 'SUBMITTED'
-                ? '已提交'
-                : inputStatus === 'INIT'
-                  ? '已初始化'
-                  : inputStatus || '未知'
-            }}
+          <Tag :color="inputStatus === 'INIT' ? 'blue' : 'default'">
+            {{ inputStatus }}
           </Tag>
         </div>
       </Card>
