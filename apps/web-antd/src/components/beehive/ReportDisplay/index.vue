@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue';
+import {
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useSlots,
+  watch,
+} from 'vue';
 
 import {
   FullscreenExitOutlined,
@@ -398,10 +405,13 @@ function restoreToolbarPosition(): void {
 // 监听 reportHtml 变化
 watch(
   () => props.reportHtml,
-  () => {
-    setTimeout(() => {
+  (newVal) => {
+    // 当 reportHtml 被清空时（切换报表的清理阶段），不需要初始化
+    if (!newVal) return;
+    // 使用 nextTick 确保 v-html 的 DOM 更新完成后再初始化
+    nextTick(() => {
       initializeReportContent();
-    }, 0);
+    });
   },
   { immediate: true },
 );
@@ -786,7 +796,10 @@ defineExpose({
                 >
                   <template #icon><MinusOutlined /></template>
                 </Button>
-                <span class="zoom-text" @dblclick="resetZoom" title="双击重置">{{ zoomLevel }}%</span>
+                <span
+                  class="zoom-text"
+                  @dblclick="resetZoom"
+                  title="双击重置">{{ zoomLevel }}%</span>
                 <Button
                   type="text"
                   class="toolbar-btn"
@@ -894,7 +907,6 @@ defineExpose({
     0 20px 40px -10px rgb(0 50 100 / 10%),
     0 5px 15px -5px rgb(0 0 0 / 5%),
     inset 0 0 0 1px rgb(255 255 255 / 50%);
-  backdrop-filter: blur(20px) saturate(120%);
   backdrop-filter: blur(20px) saturate(120%);
 
   /* 确保缩放时以中心点为基准，改为 top center 配合 flex 居中更自然 */

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { nextTick, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -45,6 +45,7 @@ import {
   getFormulaCellExpandedData,
   getFormulaClickableCells,
   getReportFill,
+  initReportData,
   listReportsByTaskInstance,
   normalSubmit,
   recoverReportData,
@@ -65,7 +66,6 @@ import FormulaTraceDrawer from './components/FormulaTraceDrawer.vue';
 import ImportDialog from './components/ImportDialog.vue';
 
 const route = useRoute();
-const router = useRouter();
 
 // Query Parameters
 const reportId = ref(route.query.reportId as string);
@@ -83,6 +83,7 @@ const reportOptions = ref<any[]>([]);
 const changedData = ref<Record<string, string>>({});
 
 // Status Indicators
+const inputStatus = ref('');
 const verifyStatus = ref('NOTRUN');
 const totalVerifyStatus = ref('NOTRUN');
 const warningStatus = ref('NOTRUN');
@@ -164,6 +165,48 @@ async function loadReport() {
 
   try {
     loading.value = true;
+
+    // 先清空报表内容，强制 ReportDisplay 的 watch 能检测到变化
+    // 解决 A→B→A 切换时，因 reportHtml 值相同导致 watch 不触发、不重新渲染的问题
+    reportHtml.value = '';
+    beforeContent.value = '';
+
+    // 重置相关状态
+    changedData.value = {};
+    inputStatus.value = '';
+    verifyStatus.value = 'NOTRUN';
+    totalVerifyStatus.value = 'NOTRUN';
+    warningStatus.value = 'NOTRUN';
+
+    // 等待 DOM 更新完成（清空旧内容），再加载新内容
+    await nextTick();
+
+    // 检查填报状态，如果未初始化则先进行初始化
+    await fetchReportStatus();
+    if (
+      !inputStatus.value ||
+      inputStatus.value === 'UNINIT' ||
+      inputStatus.value === '未初始化'
+    ) {
+      try {
+        await initReportData({
+          operId: 'init',
+          taskTemplateId: taskTemplateId.value,
+          reportId: reportId.value,
+          bankId: bankId.value,
+          dataDate: dataDate.value,
+          ssId: ssId.value,
+        });
+        message.success('报表已自动初始化');
+        // 初始化后重新获取状态
+        await fetchReportStatus();
+      } catch (error) {
+        console.error('初始化失败', error);
+        message.error('报表初始化失败');
+        return;
+      }
+    }
+
     const res = await getReportFill({
       ssId: ssId.value,
       reportId: reportId.value,
@@ -178,9 +221,6 @@ async function loadReport() {
       reportHtml.value = '';
     }
     document.title = `数据填报 - ${res?.reportName || reportId.value}`;
-
-    // Reset and fetch status
-    fetchReportStatus();
   } catch (error) {
     console.error(error);
     message.error('加载报表数据失败');
@@ -201,6 +241,7 @@ async function fetchReportStatus() {
     if (res && res.length > 0) {
       const statusData = res.find((r: any) => r.reportId === reportId.value);
       if (statusData) {
+        inputStatus.value = statusData.inputStatus || '';
         verifyStatus.value = statusData.verifyStatus;
         totalVerifyStatus.value = statusData.totalVerifyStatus;
         warningStatus.value = statusData.warningStatus;
@@ -530,8 +571,20 @@ async function handleExport() {
   });
 }
 
-function handleBankChange() {
-  loadReportOptions();
+async function handleBankChange() {
+  await loadReportOptions();
+
+  // 同步 URL
+  const query = new URLSearchParams(window.location.search);
+  query.set('bankId', bankId.value);
+  window.history.replaceState(
+    {},
+    '',
+    `${window.location.pathname}?${query.toString()}`,
+  );
+
+  // 切换机构后立即重新加载报表数据
+  loadReport();
 }
 
 async function loadReportOptions() {
@@ -547,19 +600,6 @@ async function loadReportOptions() {
   } catch {
     reportOptions.value = [];
   }
-}
-
-function handleReportChange(val: string) {
-  if (!val) return;
-  reportId.value = val;
-  router.replace({
-    query: {
-      ...route.query,
-      reportId: val,
-      bankId: bankId.value,
-    },
-  });
-  loadReport();
 }
 
 // Helper to get column number from letter (A->4, B->5 etc. based on old logic)
@@ -1125,6 +1165,30 @@ function handleImportSuccess() {
   fetchReportStatus();
 }
 
+// 报表切换处理
+function onReportSelect(val: any) {
+  if (!val) return;
+  reportId.value = val;
+
+  // 切换报表时立即清空旧的高亮状态，避免残留
+  clearFormulaHighlights();
+  clearDataModHistoryHighlights();
+  clearCellFillInstructionHighlights();
+
+  // 仅更新浏览器地址栏，不触发 Vue Router 导航（避免 vben5 框架创建新标签页）
+  const query = new URLSearchParams(window.location.search);
+  query.set('reportId', val);
+  query.set('bankId', bankId.value);
+  window.history.replaceState(
+    {},
+    '',
+    `${window.location.pathname}?${query.toString()}`,
+  );
+
+  // 重新加载报表
+  loadReport();
+}
+
 onMounted(() => {
   loadReportOptions();
   loadReport();
@@ -1136,52 +1200,71 @@ onMounted(() => {
     <div class="h-full border-none bg-transparent">
       <!-- Report Switch Header -->
       <Card class="report-switch-header mb-4 shadow-sm">
-        <Form layout="inline" size="small">
-          <Form.Item label="任务名称">
-            <Input :value="taskTemplateId" readonly style="width: 120px" />
-          </Form.Item>
-          <Form.Item label="数据日期">
-            <Input
-              v-model:value="dataDate"
-              readonly
-              style="width: 100px; text-align: center"
-            />
-          </Form.Item>
-          <Form.Item label="机构">
-            <BankTreeSelect
-              v-model:value="bankId"
-              :task-template-id="taskTemplateId"
-              :ss-id="ssId"
-              :data-date="dataDate"
-              width="250px"
-              @change="handleBankChange"
-            />
-          </Form.Item>
-          <Form.Item label="报表">
-            <Select
-              v-model:value="reportId"
-              placeholder="请选择报表"
-              style="width: 300px"
-              show-search
-              :disabled="!bankId || reportOptions.length === 0"
-              @change="handleReportChange"
-            >
-              <Select.Option
-                v-for="item in reportOptions"
-                :key="item.reportId"
-                :value="item.reportId"
+        <div class="flex items-center justify-between">
+          <Form layout="inline" size="small">
+            <Form.Item label="任务名称">
+              <Input :value="taskTemplateId" readonly style="width: 120px" />
+            </Form.Item>
+            <Form.Item label="数据日期">
+              <Input
+                v-model:value="dataDate"
+                readonly
+                style="width: 100px; text-align: center"
+              />
+            </Form.Item>
+            <Form.Item label="机构">
+              <BankTreeSelect
+                v-model:value="bankId"
+                :task-template-id="taskTemplateId"
+                :ss-id="ssId"
+                :data-date="dataDate"
+                width="250px"
+                @change="handleBankChange"
+              />
+            </Form.Item>
+            <Form.Item label="报表">
+              <Select
+                :value="reportId"
+                placeholder="请选择报表"
+                style="width: 300px"
+                show-search
+                :disabled="!bankId || reportOptions.length === 0"
+                @select="onReportSelect"
               >
-                {{ item.reportName }} ({{ item.caliberId?.split('@')[0] }})
-              </Select.Option>
-            </Select>
-          </Form.Item>
-          <Form.Item>
-            <Button @click="loadReport" :loading="loading">
-              <template #icon><SyncOutlined /></template>
-              刷新
-            </Button>
-          </Form.Item>
-        </Form>
+                <Select.Option
+                  v-for="item in reportOptions"
+                  :key="item.reportId"
+                  :value="item.reportId"
+                >
+                  {{ item.reportName }} ({{ item.caliberId?.split('@')[0] }})
+                </Select.Option>
+              </Select>
+            </Form.Item>
+            <Form.Item>
+              <Button @click="loadReport" :loading="loading">
+                <template #icon><SyncOutlined /></template>
+                刷新
+              </Button>
+            </Form.Item>
+          </Form>
+          <Tag
+            :color="
+              inputStatus === 'SUBMITTED'
+                ? 'success'
+                : inputStatus === 'INIT'
+                  ? 'blue'
+                  : 'default'
+            "
+          >
+            {{
+              inputStatus === 'SUBMITTED'
+                ? '已提交'
+                : inputStatus === 'INIT'
+                  ? '已初始化'
+                  : inputStatus || '未知'
+            }}
+          </Tag>
+        </div>
       </Card>
 
       <!-- Toolbar -->
