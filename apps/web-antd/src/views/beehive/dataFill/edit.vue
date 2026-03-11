@@ -3,6 +3,7 @@ import { nextTick, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { useTabs } from '@vben/hooks';
 
 import {
   CalculatorOutlined,
@@ -64,8 +65,10 @@ import ExtendedDropdown from './components/ExtendedDropdown.vue';
 import FillInstructionSidebar from './components/FillInstructionSidebar.vue';
 import FormulaTraceDrawer from './components/FormulaTraceDrawer.vue';
 import ImportDialog from './components/ImportDialog.vue';
+import VerifyCellDetailModal from './components/VerifyCellDetailModal.vue';
 
 const route = useRoute();
+const { setTabTitle } = useTabs();
 
 // Query Parameters
 const reportId = ref(route.query.reportId as string);
@@ -81,6 +84,13 @@ const reportHtml = ref('');
 const beforeContent = ref('');
 const reportOptions = ref<any[]>([]);
 const changedData = ref<Record<string, string>>({});
+
+// Verify Results
+const verifyResults = ref<any>(null);
+const verifyHighlighted = ref<HTMLElement[]>([]);
+const cellDetailVisible = ref(false);
+const cellDetailId = ref('');
+const cellDetailData = ref<any>(null);
 
 // Status Indicators
 const inputStatus = ref('');
@@ -221,6 +231,7 @@ async function loadReport() {
       reportHtml.value = '';
     }
     document.title = `数据填报 - ${res?.reportName || reportId.value}`;
+    setTabTitle(`${reportId.value}(${bankId.value})`);
   } catch (error) {
     console.error(error);
     message.error('加载报表数据失败');
@@ -456,16 +467,183 @@ async function handleVerifyImpl(operId: 'verify' | 'warning') {
     );
 
     if (res) {
-      message.success('操作完成');
-      fetchReportStatus();
+      verifyResults.value = res;
+
+      // 1. 从校验响应中直接更新状态
+      if (res.reportStatus) {
+        updateReportStatusFromVerify(res.reportStatus);
+      } else {
+        fetchReportStatus();
+      }
+
+      // 2. 高亮校验结果单元格
+      if (res.cellStyles) {
+        highlightVerifyCells(res.cellStyles);
+      }
+
+      // 3. 根据 cls 字段为单元格添加颜色
+      if (res.resultL) {
+        applyCellColorStyles(res.resultL);
+      }
+
+      // 4. 分别显示校验/总分/预警消息
+      showVerifyMessages(operId, res);
     }
   } catch (error: any) {
-    message.error(`操作出错: ${error.message || '未知错误'}`);
+    const errMsg = error.message || '未知错误';
+    // 当错误信息过长时，requestClient 已经通过 notification 弹窗展示了。这里就不再用 toast 重复弹出了，避免长文本导致前端异常。
+    if (errMsg.length <= 100) {
+      message.error(`操作出错: ${errMsg}`);
+    }
   } finally {
     loading.value = false;
     // @ts-ignore
     buttonLoading.value[operId] = false;
   }
+}
+
+// === 校验结果处理函数 ===
+
+/** 从校验响应中直接更新校验状态（避免额外请求） */
+function updateReportStatusFromVerify(reportStatus: any) {
+  if (reportStatus.verifyStatus) {
+    verifyStatus.value = reportStatus.verifyStatus;
+  }
+  // 注意：后端字段名可能是 totalVeriftStatus（拼写错误）
+  if (reportStatus.totalVeriftStatus) {
+    totalVerifyStatus.value = reportStatus.totalVeriftStatus;
+  } else if (reportStatus.totalVerifyStatus) {
+    totalVerifyStatus.value = reportStatus.totalVerifyStatus;
+  }
+  if (reportStatus.warningStatus) {
+    warningStatus.value = reportStatus.warningStatus;
+  }
+}
+
+/** 分别显示校验、总分校验、预警消息 */
+function showVerifyMessages(operId: string, results: any) {
+  const { verifyMsg, totalVerifyMsg, warningMsg } = results;
+
+  if (operId === 'verify' && verifyMsg) {
+    notification[verifyMsg.includes('通过') ? 'success' : 'warning']({
+      message: '校验结果',
+      description: verifyMsg,
+      duration: 5,
+    });
+  }
+
+  if (totalVerifyMsg) {
+    notification[totalVerifyMsg.includes('通过') ? 'success' : 'error']({
+      message: '总分校验结果',
+      description: totalVerifyMsg,
+      duration: 5,
+    });
+  }
+
+  if (operId === 'warning' && warningMsg) {
+    notification[warningMsg.includes('通过') ? 'success' : 'warning']({
+      message: '预警结果',
+      description: warningMsg,
+      duration: 5,
+    });
+  }
+}
+
+/** 清除校验高亮状态 */
+function clearVerifyHighlights() {
+  verifyHighlighted.value.forEach((cell) => {
+    try {
+      cell.classList.remove(
+        'cell-red', 'cell-yellow', 'cell-green', 'cell-blue', 'cell-warning',
+      );
+      cell.style.backgroundColor = '';
+      cell.style.border = '';
+      cell.style.cursor = '';
+      cell.title = '';
+      // @ts-ignore
+      if (cell.__verify_click_handler__) {
+        // @ts-ignore
+        cell.removeEventListener('click', cell.__verify_click_handler__);
+        // @ts-ignore
+        delete cell.__verify_click_handler__;
+      }
+    } catch {}
+  });
+  verifyHighlighted.value = [];
+}
+
+/** 根据 cellStyles 高亮校验相关单元格 */
+function highlightVerifyCells(cellStyles: Record<string, any>) {
+  const container = getContainer();
+  if (!container || !cellStyles) return;
+
+  Object.keys(cellStyles).forEach((key) => {
+    const cell = findCell(container, key, cellStyles[key]);
+    if (cell) {
+      cell.classList.add('cell-warning');
+    }
+  });
+}
+
+const VERIFY_COLOR_MAP: Record<string, { bg: string; border: string }> = {
+  red: { bg: 'rgba(245, 108, 108, 0.25)', border: '2px solid #f56c6c' },
+  yellow: { bg: 'rgba(230, 162, 60, 0.25)', border: '2px solid #e6a23c' },
+  green: { bg: 'rgba(103, 194, 58, 0.25)', border: '2px solid #67c23a' },
+  blue: { bg: 'rgba(64, 158, 255, 0.25)', border: '2px solid #409eff' },
+};
+
+/** 根据 resultL 的 cls 字段为单元格添加颜色标记 + 点击事件 */
+function applyCellColorStyles(resultL: Record<string, any>) {
+  // 清除旧的高亮
+  clearVerifyHighlights();
+
+  const container = getContainer();
+  if (!container || !resultL) return;
+
+  Object.keys(resultL).forEach((cellId) => {
+    const cellData = resultL[cellId];
+    if (!cellData.cls) return;
+
+    const cell = findCell(container, cellId, cellData);
+    if (!cell) return;
+
+    // 移除旧颜色类
+    cell.classList.remove(
+      'cell-red', 'cell-yellow', 'cell-green', 'cell-blue', 'cell-warning',
+    );
+
+    // 添加新颜色类
+    cell.classList.add(`cell-${cellData.cls}`);
+
+    // 直接设置样式确保生效
+    const colorStyle = VERIFY_COLOR_MAP[cellData.cls];
+    if (colorStyle) {
+      cell.style.backgroundColor = colorStyle.bg;
+      cell.style.border = colorStyle.border;
+      cell.style.position = 'relative';
+    }
+
+    // 点击事件：打开详情弹窗
+    cell.style.cursor = 'pointer';
+    cell.title = '点击查看校验详情';
+
+    const handler = (evt: Event) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      handleVerifyCellClick(cellId, cellData);
+    };
+    // @ts-ignore
+    cell.__verify_click_handler__ = handler;
+    cell.addEventListener('click', handler);
+    verifyHighlighted.value.push(cell);
+  });
+}
+
+/** 点击校验状态单元格，弹出详情 */
+function handleVerifyCellClick(cellId: string, cellData: any) {
+  cellDetailId.value = cellId;
+  cellDetailData.value = cellData;
+  cellDetailVisible.value = true;
 }
 
 function handleVerify() {
@@ -1539,6 +1717,11 @@ onMounted(() => {
       v-model:visible="batchResultVisible"
       :result-data="batchResultData"
     />
+    <VerifyCellDetailModal
+      v-model:visible="cellDetailVisible"
+      :cell-id="cellDetailId"
+      :cell-data="cellDetailData"
+    />
   </Page>
 </template>
 
@@ -1550,5 +1733,124 @@ onMounted(() => {
 
 :deep(.cell-error) {
   background-color: #fcc !important;
+}
+
+/* === 校验结果单元格颜色样式 === */
+:deep(.cell-red) {
+  background-color: rgba(245, 108, 108, 0.25) !important;
+  border: 2px solid #f56c6c !important;
+  position: relative !important;
+  box-shadow: inset 0 0 0 1px #f56c6c !important;
+  cursor: pointer;
+}
+:deep(.cell-red)::after {
+  content: '!';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  background-color: #f56c6c;
+  color: white;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-weight: bold;
+  z-index: 10;
+}
+:deep(.cell-red):hover {
+  background-color: rgba(245, 108, 108, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(245, 108, 108, 0.4) !important;
+}
+
+:deep(.cell-yellow) {
+  background-color: rgba(230, 162, 60, 0.25) !important;
+  border: 2px solid #e6a23c !important;
+  position: relative !important;
+  box-shadow: inset 0 0 0 1px #e6a23c !important;
+  cursor: pointer;
+}
+:deep(.cell-yellow)::after {
+  content: '!';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  background-color: #e6a23c;
+  color: white;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-weight: bold;
+  z-index: 10;
+}
+:deep(.cell-yellow):hover {
+  background-color: rgba(230, 162, 60, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(230, 162, 60, 0.4) !important;
+}
+
+:deep(.cell-green) {
+  background-color: rgba(103, 194, 58, 0.25) !important;
+  border: 2px solid #67c23a !important;
+  position: relative !important;
+  box-shadow: inset 0 0 0 1px #67c23a !important;
+  cursor: pointer;
+}
+:deep(.cell-green)::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  background-color: #67c23a;
+  color: white;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-weight: bold;
+  z-index: 10;
+}
+:deep(.cell-green):hover {
+  background-color: rgba(103, 194, 58, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(103, 194, 58, 0.4) !important;
+}
+
+:deep(.cell-blue) {
+  background-color: rgba(64, 158, 255, 0.25) !important;
+  border: 2px solid #409eff !important;
+  position: relative !important;
+  box-shadow: inset 0 0 0 1px #409eff !important;
+  cursor: pointer;
+}
+:deep(.cell-blue)::after {
+  content: 'i';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  background-color: #409eff;
+  color: white;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-weight: bold;
+  font-style: italic;
+  z-index: 10;
+}
+:deep(.cell-blue):hover {
+  background-color: rgba(64, 158, 255, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.4) !important;
+}
+
+:deep(.cell-warning) {
+  background-color: rgba(255, 193, 7, 0.15) !important;
+  border: 1px dashed #ffc107 !important;
 }
 </style>
