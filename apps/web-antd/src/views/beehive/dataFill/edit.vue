@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
@@ -82,8 +82,10 @@ const editable = ref('Y');
 const loading = ref(false);
 const reportHtml = ref('');
 const beforeContent = ref('');
+const reportDisplayKey = ref(0);
 const reportOptions = ref<any[]>([]);
 const changedData = ref<Record<string, string>>({});
+const lastRenderedReportKey = ref('');
 
 // Verify Results
 const verifyResults = ref<any>(null);
@@ -173,13 +175,10 @@ const batchResultData = ref<any>({});
 async function loadReport() {
   if (!reportId.value || !bankId.value || !dataDate.value) return;
 
+  const requestReportKey = `${reportId.value}::${bankId.value}::${dataDate.value}`;
+
   try {
     loading.value = true;
-
-    // 先清空报表内容，强制 ReportDisplay 的 watch 能检测到变化
-    // 解决 A→B→A 切换时，因 reportHtml 值相同导致 watch 不触发、不重新渲染的问题
-    reportHtml.value = '';
-    beforeContent.value = '';
 
     // 重置相关状态
     changedData.value = {};
@@ -187,9 +186,6 @@ async function loadReport() {
     verifyStatus.value = 'NOTRUN';
     totalVerifyStatus.value = 'NOTRUN';
     warningStatus.value = 'NOTRUN';
-
-    // 等待 DOM 更新完成（清空旧内容），再加载新内容
-    await nextTick();
 
     // 检查填报状态，如果未初始化则先进行初始化
     await fetchReportStatus();
@@ -229,10 +225,18 @@ async function loadReport() {
       beforeContent.value = res.beforeContent || '';
     } else {
       reportHtml.value = '';
+      beforeContent.value = '';
     }
+    lastRenderedReportKey.value = requestReportKey;
+    reportDisplayKey.value += 1;
     document.title = `数据填报 - ${res?.reportName || reportId.value}`;
     setTabTitle(`${reportId.value}(${bankId.value})`);
   } catch (error) {
+    if (lastRenderedReportKey.value !== requestReportKey) {
+      reportHtml.value = '';
+      beforeContent.value = '';
+      reportDisplayKey.value += 1;
+    }
     console.error(error);
     message.error('加载报表数据失败');
   } finally {
@@ -441,7 +445,7 @@ async function handleSave() {
 
     if (res) {
       message.success('保存成功');
-      loadReport();
+      await loadReport();
     }
   } catch (error: any) {
     message.error(`保存数据出错: ${error.message || '未知错误'}`);
@@ -471,7 +475,7 @@ async function handleCalcOperation(operId: 'calc' | 'report_calc' | 'total') {
 
     if (res) {
       message.success('计算完成');
-      loadReport();
+      await loadReport();
     }
   } catch (error: any) {
     console.error(`计算出错: ${error.message || '未知错误'}`);
@@ -715,7 +719,7 @@ function handleRecover() {
         });
         if (res) {
           message.success('数据已恢复');
-          loadReport();
+          await loadReport();
         }
       } catch (error: any) {
         message.error(`恢复出错: ${error.message || '未知错误'}`);
@@ -806,7 +810,7 @@ async function handleBankChange() {
   );
 
   // 切换机构后立即重新加载报表数据
-  loadReport();
+  await loadReport();
 }
 
 async function loadReportOptions() {
@@ -1692,6 +1696,7 @@ onBeforeUnmount(() => {
 
         <div class="relative min-h-[500px]">
           <ReportDisplay
+            :key="reportDisplayKey"
             ref="reportDisplayRef"
             :report-html="reportHtml"
             :loading="loading"
@@ -1703,7 +1708,10 @@ onBeforeUnmount(() => {
             v-if="!reportHtml && !loading"
             class="absolute inset-0 z-10 flex items-center justify-center bg-white/50"
           >
-            <Result status="404" title="请先选择报表" />
+            <Result
+              status="404"
+              :title="reportId ? '当前报表暂无内容' : '请先选择报表'"
+            />
           </div>
         </div>
       </div>
