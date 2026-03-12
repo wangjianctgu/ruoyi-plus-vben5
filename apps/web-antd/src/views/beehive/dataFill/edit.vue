@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
@@ -355,8 +355,44 @@ function handleInputChange(event: any) {
   }
 }
 
+function handleReportInputEnter(event: KeyboardEvent) {
+  if (
+    event.key !== 'Enter' ||
+    event.isComposing ||
+    event.repeat ||
+    loading.value ||
+    buttonLoading.value.calc
+  ) {
+    return;
+  }
+
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || target.type !== 'text') {
+    return;
+  }
+
+  const originalValue = target.dataset.original || '0';
+  const currentValue = target.value || '0';
+  if (currentValue === originalValue) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+  void handleCalcOperation('calc');
+}
+
+function bindReportEnterCalc(container: HTMLElement) {
+  container.removeEventListener('keydown', handleReportInputEnter);
+  container.addEventListener('keydown', handleReportInputEnter);
+}
+
 function handleReportInitialized(container: HTMLElement) {
+  if (reportContainer.value && reportContainer.value !== container) {
+    reportContainer.value.removeEventListener('keydown', handleReportInputEnter);
+  }
   reportContainer.value = container;
+  bindReportEnterCalc(container);
   setTimeout(() => {
     saveOriginalValues();
 
@@ -1378,6 +1414,10 @@ function onReportSelect(val: any) {
 onMounted(() => {
   loadReportOptions();
   loadReport();
+});
+
+onBeforeUnmount(() => {
+  reportContainer.value?.removeEventListener('keydown', handleReportInputEnter);
 });
 </script>
 
