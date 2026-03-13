@@ -6,6 +6,7 @@ import { requestClient } from '#/api/request';
 
 enum Api {
   datasourceList = '/system/datasource/list',
+  datasourceSimpleList = '/system/datasource/datasourceList',
   datasourceDetail = '/system/datasource',
   testConnection = '/system/datasource/testDatabaseConnection',
   getUserTableTree = '/system/datasource/getUserTableTree',
@@ -21,6 +22,15 @@ enum Api {
  */
 export function datasourceList(params?: PageQuery) {
   return requestClient.get<PageResult<Datasource>>(Api.datasourceList, { params });
+}
+
+/**
+ * 查询数据源简单列表（不分页）
+ * @param params 请求参数
+ * @returns 列表
+ */
+export function querySimpleDatasourceList(params?: any) {
+  return requestClient.get<Datasource[]>(Api.datasourceSimpleList, { params });
 }
 
 /**

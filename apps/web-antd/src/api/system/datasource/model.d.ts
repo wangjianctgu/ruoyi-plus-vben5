@@ -1,5 +1,5 @@
 export interface Datasource {
-  logicId?: number;
+  logicId?: string;
   ssId: string;
   dsType: string;
   nameOrUrl: string;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -12,6 +12,7 @@ import {
   InputNumber,
   message,
   Row,
+  Table,
   Tree,
 } from 'ant-design-vue';
 
@@ -35,7 +36,7 @@ const router = useRouter();
 const route = useRoute();
 
 // 路由参数
-const logicId = ref<number>();
+const logicId = ref<string>();
 const dsName = ref<string>();
 
 // 表名搜索
@@ -53,7 +54,7 @@ const queryResult = ref<QueryResult>({});
 
 onMounted(() => {
   // 获取路由参数
-  logicId.value = Number(route.params.logicId);
+  logicId.value = route.params.logicId as string;
   dsName.value = route.query.dsName as string;
 
   // 加载表名树
@@ -145,6 +146,20 @@ function columnFormatter(row: any, column: any, cellValue: any) {
   return cellValue;
 }
 
+// 动态生成 a-table 列配置
+const tableColumns = computed(() => {
+  if (!queryResult.value.fieldheader) {
+    return [];
+  }
+  return queryResult.value.fieldheader.map((h) => ({
+    title: h.text,
+    dataIndex: h.dataIndex,
+    key: h.dataIndex,
+    width: 150,
+    ellipsis: true,
+  }));
+});
+
 // 返回数据源列表页面
 function goBack() {
   closeCurrentTab();
@@ -209,7 +224,6 @@ async function handleExportDDL() {
               v-model:checkedKeys="checkedKeys"
               :tree-data="tableTreeData"
               :field-names="{ key: 'id', title: 'text', children: 'children' }"
-              show-checkbox
               checkable
               @select="handleNodeClick"
             />
@@ -266,24 +280,18 @@ async function handleExportDDL() {
 
             <!-- 查询结果表格 -->
             <div v-if="queryResult.listTable" class="mb-4">
-              <a-table
-                :columns="
-                  queryResult.fieldheader?.map((h) => ({
-                    title: h.text,
-                    dataIndex: h.dataIndex,
-                    width: 150,
-                    ellipsis: true,
-                  })) || []
-                "
+              <Table
+                :columns="tableColumns"
                 :data-source="queryResult.listTable"
                 :scroll="{ y: 400 }"
                 :pagination="false"
                 bordered
+                size="small"
               >
                 <template #bodyCell="{ column, record }">
                   <span>{{ columnFormatter(record, column, record[column.dataIndex]) }}</span>
                 </template>
-              </a-table>
+              </Table>
               <div class="text-right mt-2 text-gray-500 text-sm">
                 共 {{ queryResult.listTable.length }} 条记录
               </div>

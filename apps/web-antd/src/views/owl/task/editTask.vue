@@ -25,6 +25,7 @@ import {
   taskInfo,
   taskTest as taskTestApi,
 } from '#/api/owl/task';
+import { querySimpleDatasourceList } from '#/api/system/datasource';
 import { SqlEditor } from '#/components/sql-editor/index';
 
 import { getDefaultScript as getDefaultScriptUtil } from './defaultScript';
@@ -82,6 +83,7 @@ const formState = reactive<any>({
 const checkFlagTypeList = ref<string[]>([]);
 const ftpServerList = ref<any[]>([]);
 const localDirList = ref<any[]>([]);
+const datasourceListData = ref<any[]>([]);
 
 const rules = {
   taskId: [
@@ -283,6 +285,14 @@ async function getSelectList() {
   } catch (error) {
     console.error('获取本地目录列表失败', error);
     message.error('获取本地目录列表失败');
+  }
+
+  try {
+    const datasourceRes = await querySimpleDatasourceList();
+    datasourceListData.value = datasourceRes || [];
+  } catch (error) {
+    console.error('获取数据源列表失败', error);
+    message.error('获取数据源列表失败');
   }
 }
 // 查询任务详情
@@ -637,9 +647,17 @@ onMounted(async () => {
             name="dbSourceId"
             v-if="isShowDatabaseDataSource"
           >
-            <Input
+            <Select
               v-model:value="formState.dbSourceId"
-              placeholder="请输入数据库数据源"
+              placeholder="请选择数据库数据源"
+              show-search
+              :filter-option="filterOption"
+              :options="
+                datasourceListData.map((item) => ({
+                  label: item.ssIdName,
+                  value: item.ssIdName,
+                }))
+              "
             />
           </FormItem>
           <FormItem
