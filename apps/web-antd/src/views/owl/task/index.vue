@@ -8,9 +8,9 @@ import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
-import { Modal, Space } from 'ant-design-vue';
+import { Modal, Popconfirm, Space } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import { taskExport, taskList, taskRemove } from '#/api/owl/task';
 import { commonDownloadExcel } from '#/utils/file/download';
 
@@ -124,19 +124,20 @@ async function handleDelete(row: Task) {
   await tableApi.query();
 }
 
-// function handleMultiDelete() {
-//   const rows = tableApi.grid.getCheckboxRecords();
-//   const ids = rows.map((row: Task) => row.taskId);
-//   Modal.confirm({
-//     title: '提示',
-//     okType: 'danger',
-//     content: `确认删除选中的${ids.length}条记录吗？`,
-//     onOk: async () => {
-//       await taskRemove(ids);
-//       await tableApi.query();
-//     },
-//   });
-// }
+/** 批量删除按钮操作 */
+function handleMultiDelete() {
+  const rows = tableApi.grid.getCheckboxRecords();
+  const ids = rows.map((row: Task) => row.taskId);
+  Modal.confirm({
+    title: '提示',
+    okType: 'danger',
+    content: `确认删除选中的${ids.length}条记录吗？`,
+    onOk: async () => {
+      await taskRemove(ids);
+      await tableApi.query();
+    },
+  });
+}
 
 function handleDownloadExcel() {
   commonDownloadExcel(taskExport, '任务数据', tableApi.formApi.form.values);
@@ -148,8 +149,16 @@ function handleDownloadExcel() {
     <BasicTable table-title="任务列表">
       <template #toolbar-tools>
         <Space>
-          <a-button type="primary" @click="handleAdd">新增</a-button>
           <a-button @click="handleDownloadExcel">导出</a-button>
+          <a-button
+            :disabled="!vxeCheckboxChecked(tableApi)"
+            danger
+            type="primary"
+            @click="handleMultiDelete"
+          >
+            删除
+          </a-button>
+          <a-button type="primary" @click="handleAdd">新增</a-button>
         </Space>
       </template>
       <template #action="{ row }">
