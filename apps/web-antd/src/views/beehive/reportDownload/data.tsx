@@ -1,6 +1,8 @@
 import type { FormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { getPopupContainer } from '@vben/utils';
+
 import { renderDict } from '#/utils/render';
 // import { useI18n } from '@vben/locales';
 
@@ -15,13 +17,16 @@ export const searchFormSchema: FormSchema[] = [
     fieldName: 'reportSetNo',
     label: '报文集',
     component: 'Select',
-    colProps: { span: 8 },
+    formItemClass: 'md:col-span-2',
     componentProps: {
+      getPopupContainer,
       placeholder: '请选择报文集',
+      popupMatchSelectWidth: 720,
       options: [], // To be filled dynamically
       fieldNames: { label: 'displayLabel', value: 'reportSetNo' },
       showSearch: true,
-      optionFilterProp: 'label',
+      optionFilterProp: 'displayLabel',
+      style: { width: '100%' },
     },
     required: true,
   },
@@ -29,11 +34,11 @@ export const searchFormSchema: FormSchema[] = [
     fieldName: 'dataDate',
     label: '数据日期',
     component: 'DatePicker',
-    colProps: { span: 6 },
     componentProps: {
       placeholder: '请选择数据日期',
       valueFormat: 'YYYY-MM-DD',
       format: 'YYYY-MM-DD',
+      style: { width: '100%' },
     },
     required: true,
   },
@@ -51,13 +56,11 @@ export const columns: VxeGridProps['columns'] = [
     title: '频度',
     minWidth: 80,
     align: 'center',
-    cellRender: {
-      name: 'DictTag',
-      props: { dictCode: 'beehive_report_freqence' },
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.reportFreqence, 'beehive_report_freqence');
+      },
     },
-    // Assuming DictTag is available via cellRender or we use slots.
-    // In VBen5 VxeTable, we often use slots for dicts or formatted text.
-    slots: { default: 'reportFreqence' },
   },
   { field: 'dataDate', title: '数据日期', minWidth: 120, align: 'center' },
   { field: 'reportSetNo', title: '报文集编号', minWidth: 120, align: 'center' },

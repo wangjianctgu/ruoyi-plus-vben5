@@ -31,7 +31,7 @@ const formOptions: VbenFormProps = {
       allowClear: true,
     },
   },
-  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+  wrapperClass: 'grid-cols-1 md:grid-cols-3',
 };
 
 const gridOptions: VxeGridProps = {
@@ -349,9 +349,6 @@ function handleRowDownloadExcel(row: any) {
         </Space>
       </template>
 
-      <template #reportFreqence="{ row }">
-        {{ row.reportFreqence }}
-      </template>
       <!-- Row Actions -->
       <template #action="{ row }">
         <Space>
