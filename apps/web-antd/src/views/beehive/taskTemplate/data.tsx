@@ -179,7 +179,7 @@ export const drawerSchema: FormSchemaGetter = () => [
   {
     component: 'Switch',
     fieldName: 'needReady',
-    label: '是否准备',
+    label: '是否准备状态',
     componentProps: {
       checkedValue: 'Y',
       unCheckedValue: 'N',

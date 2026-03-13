@@ -33,6 +33,7 @@ export function batchDownloadXmlReports(
     params,
     isReturnNativeResponse: true,
     responseType: 'blob',
+    timeout: 0,
   });
 }
 
@@ -49,6 +50,7 @@ export function batchDownloadExcelReports(
       params,
       isReturnNativeResponse: true,
       responseType: 'blob',
+      timeout: 0,
     },
   );
 }

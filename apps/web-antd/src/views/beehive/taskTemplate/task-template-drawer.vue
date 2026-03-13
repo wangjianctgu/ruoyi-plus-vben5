@@ -5,7 +5,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { cloneDeep } from '@vben/utils';
 
 import { SearchOutlined } from '@ant-design/icons-vue';
-import { Alert, Input, Table, Tree } from 'ant-design-vue';
+import { Alert, Input, message, Table, Tree } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -20,6 +20,7 @@ import {
 import { listAllSummaryType } from '#/api/system/summaryType';
 import { workCalendarList } from '#/api/system/workCalendar';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
+import { renderDict } from '#/utils/render';
 import { getSsIdFromPath } from '#/utils/ssid';
 
 import { drawerSchema } from './data';
@@ -55,6 +56,7 @@ const reportLoading = ref(false);
 const allReportList = ref<any[]>([]); // To store all reports for client-side filtering/selection
 const reportList = ref<any[]>([]); // Filtered and paginated list for display
 const selectedReportIds = ref<string[]>([]);
+const selectedTaskFrequence = ref<string | undefined>(undefined);
 const reportSearchKeyword = ref('');
 const totalReports = ref(0);
 
@@ -113,6 +115,12 @@ async function fetchOptions() {
         },
       },
       {
+        fieldName: 'taskFrequence',
+        componentProps: {
+          onChange: (val: string) => handleTaskFrequenceChange(val),
+        },
+      },
+      {
         fieldName: 'workDayId',
         componentProps: {
           options: workCalendarOptions.value,
@@ -151,18 +159,45 @@ async function handleSummaryTypeChange(summaryTypeId: string) {
   }
 }
 
+function filterSelectedReportsByTaskFrequence(taskFrequence?: string) {
+  if (!taskFrequence) {
+    return;
+  }
+
+  const reportIds = new Set(
+    (allReportList.value || [])
+      .filter((item) => item.REPORT_FREQENCE === taskFrequence)
+      .map((item) => item.REPORT_ID),
+  );
+
+  selectedReportIds.value = selectedReportIds.value.filter((reportId) =>
+    reportIds.has(reportId),
+  );
+}
+
 function handleReportFilter() {
   const filtered = (allReportList.value || []).filter((item) => {
     const keyword = reportSearchKeyword.value.toLowerCase();
+    const matchesTaskFrequence =
+      !selectedTaskFrequence.value ||
+      item.REPORT_FREQENCE === selectedTaskFrequence.value;
+
     return (
-      !keyword ||
-      (item.REPORT_ID && item.REPORT_ID.toLowerCase().includes(keyword)) ||
-      (item.REPORT_NAME && item.REPORT_NAME.toLowerCase().includes(keyword))
+      matchesTaskFrequence &&
+      (!keyword ||
+        (item.REPORT_ID && item.REPORT_ID.toLowerCase().includes(keyword)) ||
+        (item.REPORT_NAME && item.REPORT_NAME.toLowerCase().includes(keyword)))
     );
   });
 
   totalReports.value = filtered.length;
   reportList.value = filtered;
+}
+
+function handleTaskFrequenceChange(taskFrequence?: string) {
+  selectedTaskFrequence.value = taskFrequence;
+  filterSelectedReportsByTaskFrequence(taskFrequence);
+  handleReportFilter();
 }
 
 async function fetchReports(taskTemplateId?: string) {
@@ -187,6 +222,7 @@ async function fetchReports(taskTemplateId?: string) {
       .filter((item: any) => item.CHECKED === '1')
       .map((item: any) => item.REPORT_ID);
 
+    filterSelectedReportsByTaskFrequence(selectedTaskFrequence.value);
     handleReportFilter();
   } catch (error) {
     console.error('Failed to fetch reports:', error);
@@ -254,6 +290,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
           : [];
 
         await formApi.setValues(displayData);
+        selectedTaskFrequence.value = displayData.taskFrequence;
         if (record.summaryTypeId) {
           await handleSummaryTypeChange(record.summaryTypeId);
         }
@@ -261,6 +298,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
       } else {
         await formApi.setValues({
           ssId: getSsIdFromPath(),
+          taskFrequence: 'M',
           startMode: 'AUTO',
           offsetDays: 0,
           startTime: '05:00',
@@ -279,6 +317,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
           initAuto: 'N',
           taskTemplateId: '',
         });
+        selectedTaskFrequence.value = 'M';
         await fetchReports();
       }
 
@@ -341,6 +380,7 @@ async function handleConfirm() {
     }));
     await saveTaskTemplateBanks(bankData);
 
+    message.success(isUpdate.value ? '修改成功' : '新增成功');
     resetInitialized();
     emit('reload');
     drawerApi.close();
@@ -358,13 +398,21 @@ async function handleClosed() {
   bankTreeData.value = [];
   allReportList.value = [];
   reportList.value = [];
+  selectedTaskFrequence.value = undefined;
   resetInitialized();
 }
 
 const reportColumns = [
   { title: '报表编号', dataIndex: 'REPORT_ID', width: 120 },
   { title: '报表名称', dataIndex: 'REPORT_NAME', ellipsis: true },
-  { title: '频度', dataIndex: 'REPORT_FREQENCE', width: 80 },
+  {
+    title: '频度',
+    dataIndex: 'REPORT_FREQENCE',
+    width: 80,
+    customRender: ({ record }: any) => {
+      return renderDict(record.REPORT_FREQENCE, 'beehive_report_freqence');
+    },
+  },
 ];
 
 function onReportSelectChange(keys: any[]) {

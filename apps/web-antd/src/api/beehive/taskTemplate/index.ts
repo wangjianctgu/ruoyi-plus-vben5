@@ -38,14 +38,14 @@ export function getTaskTemplate(ssId: string, taskTemplateId: string) {
  * 新增任务模板
  */
 export function addTaskTemplate(data: Partial<TaskTemplate>) {
-  return requestClient.postWithMsg<void>(Api.root, data);
+  return requestClient.post<void>(Api.root, data);
 }
 
 /**
  * 修改任务模板
  */
 export function updateTaskTemplate(data: Partial<TaskTemplate>) {
-  return requestClient.putWithMsg<void>(Api.root, data);
+  return requestClient.put<void>(Api.root, data);
 }
 
 /**
@@ -71,7 +71,7 @@ export function getCheckReport(params: any) {
  * 保存任务模板报表关联
  */
 export function saveTaskTemplateReports(data: any) {
-  return requestClient.postWithMsg<void>(Api.saveTaskTemplateReports, data);
+  return requestClient.post<void>(Api.saveTaskTemplateReports, data);
 }
 
 /**
@@ -87,7 +87,7 @@ export function deployTask(data: any) {
  * 保存模板对应的机构信息
  */
 export function saveTaskTemplateBanks(data: any) {
-  return requestClient.postWithMsg<void>(Api.saveTaskTemplateBanks, data);
+  return requestClient.post<void>(Api.saveTaskTemplateBanks, data);
 }
 
 /**
