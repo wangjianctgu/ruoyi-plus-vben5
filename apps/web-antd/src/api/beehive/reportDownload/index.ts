@@ -1,3 +1,5 @@
+import type { RequestResponse } from '@vben/request';
+
 import type { ReportDownload } from './model';
 
 import { requestClient } from '#/api/request';
@@ -27,11 +29,10 @@ export function getReportGenerationDownloadPageList(
 export function batchDownloadXmlReports(
   params: ReportDownload.ReportDownloadParams,
 ) {
-  return requestClient.post(Api.BatchDownloadXml, null, {
+  return requestClient.post<RequestResponse<Blob>>(Api.BatchDownloadXml, null, {
     params,
+    isReturnNativeResponse: true,
     responseType: 'blob',
-    // Vben5 request client might need specific handling to return the blob response directly or handling errors.
-    // Usually responseType: 'blob' gets the blob.
   });
 }
 
@@ -41,8 +42,13 @@ export function batchDownloadXmlReports(
 export function batchDownloadExcelReports(
   params: ReportDownload.ReportDownloadParams,
 ) {
-  return requestClient.post(Api.BatchDownloadExcel, null, {
-    params,
-    responseType: 'blob',
-  });
+  return requestClient.post<RequestResponse<Blob>>(
+    Api.BatchDownloadExcel,
+    null,
+    {
+      params,
+      isReturnNativeResponse: true,
+      responseType: 'blob',
+    },
+  );
 }

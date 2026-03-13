@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { RequestResponse } from '@vben/request';
+
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -20,8 +22,6 @@ import { downloadByData } from '#/utils/file/download';
 import { getSsIdFromPath } from '#/utils/ssid';
 
 import { columns, searchFormSchema } from './data';
-
-
 
 const formOptions: VbenFormProps = {
   schema: searchFormSchema,
@@ -48,9 +48,7 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues = {}) => {
         // 校验必填项
-        if (
-          (!(formValues as any).reportSetNo || !(formValues as any).dataDate)
-        ) {
+        if (!(formValues as any).reportSetNo || !(formValues as any).dataDate) {
           return { rows: [], total: 0 };
         }
 
@@ -69,10 +67,63 @@ const gridOptions: VxeGridProps = {
   id: 'beehive-report-download-index',
 };
 
+const selectedRows = ref<any[]>([]);
+
+function syncSelectedRows() {
+  selectedRows.value = tableApi.grid.getCheckboxRecords();
+}
+
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
+  gridEvents: {
+    checkboxAll: syncSelectedRows,
+    checkboxChange: syncSelectedRows,
+  },
 });
+
+function decodeDownloadFilename(filename: string) {
+  try {
+    return decodeURIComponent(filename);
+  } catch {
+    return filename;
+  }
+}
+
+function getFilenameFromContentDisposition(
+  contentDisposition?: string | string[],
+) {
+  const header = Array.isArray(contentDisposition)
+    ? contentDisposition[0]
+    : contentDisposition;
+
+  if (!header) {
+    return '';
+  }
+
+  const matched = header.match(/filename\s*=\s*(?:"([^"]*)"|([^;]*))/i);
+  const rawFilename = matched?.[1] ?? matched?.[2];
+
+  if (!rawFilename) {
+    return '';
+  }
+
+  return decodeDownloadFilename(rawFilename.trim());
+}
+
+function resolveDownloadResponse(response: Blob | RequestResponse<Blob>): {
+  blob: Blob;
+  contentDisposition?: string | string[];
+} {
+  if (response instanceof Blob) {
+    return { blob: response };
+  }
+
+  return {
+    blob: response.data,
+    contentDisposition: response.headers?.['content-disposition'],
+  };
+}
 
 function getLastMonthLastDay() {
   return dayjs().subtract(1, 'month').endOf('month').format('YYYY-MM-DD');
@@ -87,10 +138,8 @@ async function loadReportSetOptions() {
     // Note: Old project fetched dictionary for fitechRangeName.
     // Here we will use the raw value or just construct label without mapping for now.
     const options = rows.map((item: any) => {
-      const displayLabel = `[${item.legalInstNo}]${item.legalInstName}-${item.fitechRangeName}-${item.reportSetName}`;
       return {
-        label: displayLabel,
-        value: item.reportSetNo,
+        displayLabel: `[${item.legalInstNo}]${item.legalInstName}-${item.fitechRangeName}-${item.reportSetName}`,
         reportSetNo: item.reportSetNo,
       };
     });
@@ -106,7 +155,7 @@ async function loadReportSetOptions() {
 
     // Set defaults
     if (options.length > 0) {
-      const defaultReportSet = options[0].value;
+      const defaultReportSet = options[0].reportSetNo;
       const defaultDate = getLastMonthLastDay();
 
       await tableApi.formApi.setValues({
@@ -114,8 +163,8 @@ async function loadReportSetOptions() {
         dataDate: defaultDate,
       });
 
-      // Trigger query
-      tableApi.query();
+      const formValues = await tableApi.formApi.getValues();
+      await tableApi.reload(formValues);
     }
   } catch (error) {
     console.error('Failed to load report sets', error);
@@ -129,9 +178,10 @@ onMounted(() => {
 // -- Action Handlers --
 
 async function handleDownloadCommon(
-  apiFunc: Function,
+  apiFunc: (
+    params: Record<string, any>,
+  ) => Promise<Blob | RequestResponse<Blob>>,
   confirmMsg: string,
-  filenamePrefix: string,
   isExcel = false,
   specificRows: any[] | null = null,
 ) {
@@ -170,7 +220,8 @@ async function handleDownloadCommon(
           // 如果需要可以添加，但批量通常意味着标准分组。
         };
 
-        const blob = await apiFunc(params);
+        const response = await apiFunc(params);
+        const { blob, contentDisposition } = resolveDownloadResponse(response);
 
         // 校验文件大小，防止下载空文件
         if (blob.size < 100) {
@@ -194,6 +245,10 @@ async function handleDownloadCommon(
           finalFilename = `${formValues.dataDate}_${formValues.reportSetNo}_${isExcel ? 'excel_' : ''}${reportIds ? 'batch' : 'all'}.zip`;
         }
 
+        finalFilename =
+          getFilenameFromContentDisposition(contentDisposition) ||
+          finalFilename;
+
         downloadByData(blob, finalFilename);
         message.success('下载成功');
       } catch (error) {
@@ -209,6 +264,7 @@ async function handleDownloadCommon(
 
 function handleBatchDownloadXml() {
   const rows = tableApi.grid.getCheckboxRecords();
+  selectedRows.value = rows;
   if (rows.length === 0) {
     message.warning('请选择要下载的报文');
     return;
@@ -216,7 +272,6 @@ function handleBatchDownloadXml() {
   handleDownloadCommon(
     batchDownloadXmlReports,
     `是否确认下载选中的 ${rows.length} 个报文的XML文件？`,
-    '',
     false,
     rows,
   );
@@ -228,7 +283,6 @@ function handleDownloadAllXml() {
   handleDownloadCommon(
     batchDownloadXmlReports,
     `是否确认下载当前查询条件下的全部报文的XML文件？`,
-    '',
     false,
     null,
   );
@@ -236,6 +290,7 @@ function handleDownloadAllXml() {
 
 function handleBatchDownloadExcel() {
   const rows = tableApi.grid.getCheckboxRecords();
+  selectedRows.value = rows;
   if (rows.length === 0) {
     message.warning('请选择要下载的报文');
     return;
@@ -243,7 +298,6 @@ function handleBatchDownloadExcel() {
   handleDownloadCommon(
     batchDownloadExcelReports,
     `是否确认批量下载选中的 ${rows.length} 个报文的Excel文件？`,
-    '',
     true,
     rows,
   );
@@ -254,7 +308,6 @@ function handleRowDownloadXml(row: any) {
   handleDownloadCommon(
     batchDownloadXmlReports,
     '是否确认下载该报文的XML文件？',
-    '',
     false,
     [row],
   );
@@ -264,7 +317,6 @@ function handleRowDownloadExcel(row: any) {
   handleDownloadCommon(
     batchDownloadExcelReports,
     '是否确认下载该报文的Excel文件？',
-    '',
     true, // isExcel
     [row],
   );
@@ -276,10 +328,19 @@ function handleRowDownloadExcel(row: any) {
     <BasicTable table-title="报文生成下载列表">
       <template #toolbar-tools>
         <Space>
-          <a-button type="primary" @click="handleBatchDownloadXml">
+          <a-button
+            type="primary"
+            :disabled="selectedRows.length === 0"
+            @click="handleBatchDownloadXml"
+          >
             批量下载XML
           </a-button>
-          <a-button type="primary" ghost @click="handleBatchDownloadExcel">
+          <a-button
+            type="primary"
+            ghost
+            :disabled="selectedRows.length === 0"
+            @click="handleBatchDownloadExcel"
+          >
             批量下载Excel
           </a-button>
           <a-button class="warning-btn" @click="handleDownloadAllXml">
