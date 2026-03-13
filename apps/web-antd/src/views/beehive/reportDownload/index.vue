@@ -352,9 +352,6 @@ function handleRowDownloadExcel(row: any) {
       <template #reportFreqence="{ row }">
         {{ row.reportFreqence }}
       </template>
-      <template #inputStatus="{ row }">
-        {{ row.inputStatus }}
-      </template>
       <!-- Row Actions -->
       <template #action="{ row }">
         <Space>

@@ -1,5 +1,7 @@
 import type { FormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { renderDict } from '#/utils/render';
 // import { useI18n } from '@vben/locales';
 
 // We need to fetch report set options dynamically.
@@ -70,7 +72,11 @@ export const columns: VxeGridProps['columns'] = [
     title: '状态',
     minWidth: 100,
     align: 'center',
-    slots: { default: 'inputStatus' },
+    slots: {
+      default: ({ row }) => {
+        return renderDict(row.inputStatus, 'beehive_report_status');
+      },
+    },
   },
   {
     title: '操作',
