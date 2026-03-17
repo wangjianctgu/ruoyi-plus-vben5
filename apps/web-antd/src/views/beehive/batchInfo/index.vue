@@ -4,7 +4,8 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { BatchInfo } from '#/api/beehive/batchInfo/model';
 
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -30,6 +31,7 @@ import BatchErrorModal from './modals/batch-error-modal.vue';
 import MonitorModal from './modals/monitor-modal.vue';
 
 const ssId = getSsIdFromPath();
+const route = useRoute();
 const showTip = ref(true);
 
 const [ErrorModal, errorModalApi] = useVbenModal({
@@ -86,6 +88,34 @@ const gridOptions: VxeGridProps = {
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
+});
+
+onMounted(async () => {
+  const taskTemplateQuery = route.query.taskTemplateId;
+  const dataDateQuery = route.query.dataDate;
+  const taskTemplateId = Array.isArray(taskTemplateQuery)
+    ? taskTemplateQuery[0]
+    : taskTemplateQuery;
+  const dataDate = Array.isArray(dataDateQuery)
+    ? dataDateQuery[0]
+    : dataDateQuery;
+  const initialFormValues: { dataDate?: string; taskTemplateId?: string } = {};
+
+  if (taskTemplateId) {
+    initialFormValues.taskTemplateId = taskTemplateId;
+  }
+
+  if (dataDate) {
+    initialFormValues.dataDate = dataDate;
+  }
+
+  if (Object.keys(initialFormValues).length === 0) {
+    return;
+  }
+
+  await gridApi.formApi.setValues(initialFormValues);
+  const formValues = await gridApi.formApi.getValues();
+  await gridApi.reload(formValues);
 });
 
 /**

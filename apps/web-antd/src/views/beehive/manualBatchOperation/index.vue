@@ -2,6 +2,7 @@
 import type { TaskInstanceVo } from '#/api/beehive/dataFill/model';
 
 import { computed, h, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -45,6 +46,7 @@ import {
 import { getSsIdFromPath } from '#/utils/ssid';
 
 const SSID = getSsIdFromPath();
+const router = useRouter();
 
 // Task related state
 const taskOptions = ref<TaskInstanceVo[]>([]);
@@ -84,6 +86,15 @@ const availableOperations = [
   { key: 'verify', label: '校验', icon: h(CheckOutlined), color: 'green' },
   { key: 'warning', label: '预警', icon: h(WarningOutlined), color: 'warning' },
   { key: 'all', label: '全部', icon: h(PlayCircleOutlined), color: 'default' },
+];
+const allOperationKeys = [
+  'clear',
+  'init',
+  'calc_reports',
+  'total',
+  'calc',
+  'verify',
+  'warning',
 ];
 const selectedOperations = ref<string[]>([]);
 const executing = ref(false);
@@ -251,10 +262,10 @@ function handleInstitutionCheck(
 // Toggle operation selection
 function toggleOperation(operationKey: string) {
   if (operationKey === 'all') {
-    // Select all operations (except 'all' key itself)
+    // Toggle all operations together, including the "all" marker itself.
     selectedOperations.value = selectedOperations.value.includes('all')
       ? []
-      : ['clear', 'init', 'calc_reports', 'total', 'calc', 'verify', 'warning'];
+      : ['all', ...allOperationKeys];
   } else {
     const index = selectedOperations.value.indexOf(operationKey);
     if (index === -1) {
@@ -264,16 +275,7 @@ function toggleOperation(operationKey: string) {
     }
 
     // Auto check 'all' if all operations are selected
-    const allOps = [
-      'clear',
-      'init',
-      'calc_reports',
-      'total',
-      'calc',
-      'verify',
-      'warning',
-    ];
-    const hasAllOps = allOps.every((op) =>
+    const hasAllOps = allOperationKeys.every((op) =>
       selectedOperations.value.includes(op),
     );
     if (hasAllOps && !selectedOperations.value.includes('all')) {
@@ -291,6 +293,16 @@ function toggleReportSelection(reportId: string) {
   if (index === -1) {
     selectedReports.value.push(reportId);
   } else {
+    selectedReports.value.splice(index, 1);
+  }
+}
+
+function setReportSelection(reportId: string, checked: boolean) {
+  const index = selectedReports.value.indexOf(reportId);
+
+  if (checked && index === -1) {
+    selectedReports.value.push(reportId);
+  } else if (!checked && index !== -1) {
     selectedReports.value.splice(index, 1);
   }
 }
@@ -352,6 +364,18 @@ async function handleExecute() {
   }
 }
 
+function handleViewBatchInfo() {
+  const { taskTemplateId, dataDate } = currentTaskInfo.value;
+
+  router.push({
+    path: './batchInfo',
+    query: {
+      ...(taskTemplateId ? { taskTemplateId } : {}),
+      ...(dataDate ? { dataDate } : {}),
+    },
+  });
+}
+
 // Watch for task changes
 watch(selectedTask, handleTaskChange);
 
@@ -373,16 +397,24 @@ loadTaskOptions();
             请选择要执行的操作类型后点击执行
           </Typography.Text>
         </div>
-        <Button
-          type="primary"
-          :icon="h(CheckCircleOutlined)"
-          :disabled="!canExecute"
-          :loading="executing"
-          size="large"
-          @click="handleExecute"
-        >
-          执行操作
-        </Button>
+        <div class="header-actions">
+          <Button
+            size="large"
+            :icon="h(InfoCircleOutlined)"
+            @click="handleViewBatchInfo"
+          >
+            查看批操作信息
+          </Button>
+          <Button
+            type="primary"
+            :icon="h(CheckCircleOutlined)"
+            :loading="executing"
+            size="large"
+            @click="handleExecute"
+          >
+            执行操作
+          </Button>
+        </div>
       </div>
 
       <div class="operation-buttons">
@@ -512,13 +544,16 @@ loadTaskOptions();
             <div
               v-for="(report, index) in availableReports"
               :key="report.reportId"
-              class="report-item"
+              class="report-item cursor-pointer"
               :class="{ selected: selectedReports.includes(report.reportId) }"
               @click="toggleReportSelection(report.reportId)"
             >
               <Checkbox
                 :checked="selectedReports.includes(report.reportId)"
-                @change="toggleReportSelection(report.reportId)"
+                @click.stop
+                @change="
+                  (e) => setReportSelection(report.reportId, e.target.checked)
+                "
               />
               <span class="report-index">{{ index + 1 }}</span>
               <Tag color="blue" class="report-id">{{ report.reportId }}</Tag>
@@ -651,6 +686,15 @@ loadTaskOptions();
 <style scoped>
 /* Responsive adjustments */
 @media (max-width: 1200px) {
+  .operation-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+  }
+
   .main-content {
     flex-direction: column;
   }
@@ -683,7 +727,14 @@ loadTaskOptions();
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 16px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
 }
 
 .operation-buttons {
@@ -695,7 +746,6 @@ loadTaskOptions();
 .operation-tag {
   padding: 6px 16px;
   font-size: 14px;
-  cursor: pointer;
   user-select: none;
   border-radius: 6px;
   transition: all 0.3s;
@@ -798,7 +848,6 @@ loadTaskOptions();
   align-items: center;
   padding: 12px;
   margin-bottom: 8px;
-  cursor: pointer;
   border: 1px solid rgb(128 128 128 / 20%);
   border-radius: 8px;
   transition: all 0.2s;
