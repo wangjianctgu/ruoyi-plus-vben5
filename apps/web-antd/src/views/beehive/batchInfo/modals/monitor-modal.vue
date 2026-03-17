@@ -11,7 +11,7 @@ import {
   LoadingOutlined,
   PauseCircleOutlined,
 } from '@ant-design/icons-vue';
-import { Spin } from 'ant-design-vue';
+import { Spin, Tooltip, Tree } from 'ant-design-vue';
 
 const rawData = ref<any[]>([]);
 const loading = ref(false);
@@ -228,7 +228,7 @@ const treeData = computed(() => transformTreeData(rawData.value));
     <div class="p-4">
       <Spin :spinning="loading">
         <div class="monitor-tree-wrapper">
-          <a-tree
+          <Tree
             :tree-data="treeData"
             default-expand-all
             block-node
@@ -246,16 +246,16 @@ const treeData = computed(() => transformTreeData(rawData.value));
                   {{ nodeData.title }}
                 </span>
                 <span class="flex items-center gap-2">
-                  <a-tooltip v-if="nodeData.tip" :title="nodeData.tip">
+                  <Tooltip v-if="nodeData.tip" :title="nodeData.tip">
                     <InfoCircleOutlined class="text-gray-400" />
-                  </a-tooltip>
+                  </Tooltip>
                   <span v-if="nodeData.plan" class="progress-tag">
                     {{ nodeData.plan }}
                   </span>
                 </span>
               </div>
             </template>
-          </a-tree>
+          </Tree>
         </div>
       </Spin>
     </div>

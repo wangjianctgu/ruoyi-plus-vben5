@@ -42,15 +42,43 @@ export function getBatchErrors(params: BatchInfo.ErrorQueryParams) {
 export function getBatchDetailsData(batchId: string) {
   return requestClient.get<BatchInfo.MonitorItem[]>(
     '/beehive/batchInfo/batchDetailsData',
-    { params: { batchId } },
+    {
+      params: { batchId },
+      isTransformResponse: false,
+    },
   );
 }
 
 /**
- * 获取任务实例列表
+ * 获取任务模板下拉选项
  */
-export function getTaskInstances(ssId: string) {
-  return requestClient.get<any[]>('/beehive/dataFill/taskInstances', {
+export async function getTaskTemplatesForCombo(ssId: string) {
+  const taskInstances = await requestClient.get<
+    Array<{ taskId?: string; taskName?: string; taskTemplateId?: string }>
+  >('/beehive/dataFill/taskInstances', {
     params: { ssId },
+    isTransformResponse: false,
   });
+
+  const templateMap = new Map<
+    string,
+    { taskTemplateId: string; taskTemplateName: string }
+  >();
+
+  for (const item of taskInstances ?? []) {
+    const taskTemplateId = item.taskTemplateId?.trim();
+    if (!taskTemplateId || templateMap.has(taskTemplateId)) {
+      continue;
+    }
+
+    const taskTemplateName =
+      item.taskName?.split('|')[0]?.trim() || taskTemplateId;
+
+    templateMap.set(taskTemplateId, {
+      taskTemplateId,
+      taskTemplateName,
+    });
+  }
+
+  return [...templateMap.values()];
 }

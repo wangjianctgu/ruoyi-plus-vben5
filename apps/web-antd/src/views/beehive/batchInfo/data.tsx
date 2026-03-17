@@ -3,7 +3,7 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { getPopupContainer } from '@vben/utils';
 
-import { getTaskInstances } from '#/api/beehive/batchInfo';
+import { getTaskTemplatesForCombo } from '#/api/beehive/batchInfo';
 import { getSsIdFromPath } from '#/utils/ssid';
 
 /**
@@ -13,7 +13,7 @@ export const querySchema: FormSchemaGetter = () => [
   {
     component: 'ApiSelect',
     componentProps: {
-      api: () => getTaskInstances(getSsIdFromPath()),
+      api: () => getTaskTemplatesForCombo(getSsIdFromPath()),
       getPopupContainer,
       // 仅展示模板名称，不带日期混淆
       labelField: 'taskTemplateName',

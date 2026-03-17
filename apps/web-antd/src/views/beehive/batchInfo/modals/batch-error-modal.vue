@@ -5,7 +5,7 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { message, Tooltip } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getBatchErrors } from '#/api/beehive/batchInfo';
@@ -65,7 +65,7 @@ function handleCopy(msg: string) {
       <BasicTable>
         <template #errorMsg="{ row }">
           <div class="flex items-start gap-2 py-2">
-            <a-tooltip placement="topLeft">
+            <Tooltip placement="topLeft">
               <template #title>
                 <div class="max-w-[400px] break-all text-xs">
                   {{ row.errorMsg }}
@@ -74,7 +74,7 @@ function handleCopy(msg: string) {
               <div class="error-text-line cursor-help">
                 {{ row.errorMsg }}
               </div>
-            </a-tooltip>
+            </Tooltip>
             <a-button
               type="text"
               size="small"
