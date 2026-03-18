@@ -69,6 +69,25 @@ import VerifyCellDetailModal from './components/VerifyCellDetailModal.vue';
 
 const route = useRoute();
 const { setTabTitle } = useTabs();
+const DEFAULT_FILL_INSTRUCTION_WINDOW_WIDTH = 360;
+const DEFAULT_FILL_INSTRUCTION_WINDOW_HEIGHT = 420;
+
+function createDefaultFillInstructionWindowState() {
+  const viewportWidth =
+    typeof window === 'undefined'
+      ? DEFAULT_FILL_INSTRUCTION_WINDOW_WIDTH + 48
+      : window.innerWidth;
+
+  return {
+    height: DEFAULT_FILL_INSTRUCTION_WINDOW_HEIGHT,
+    left: Math.max(
+      16,
+      viewportWidth - DEFAULT_FILL_INSTRUCTION_WINDOW_WIDTH - 24,
+    ),
+    top: 88,
+    width: DEFAULT_FILL_INSTRUCTION_WINDOW_WIDTH,
+  };
+}
 
 // Query Parameters
 const reportId = ref(route.query.reportId as string);
@@ -124,6 +143,9 @@ const dataTraceVisible = ref(false);
 const historyDrawerVisible = ref(false);
 const formulaDrawerVisible = ref(false);
 const batchResultVisible = ref(false);
+const fillInstructionWindowState = ref(
+  createDefaultFillInstructionWindowState(),
+);
 
 // Trace & Extended Features State
 const formulaTrace = ref({
@@ -393,7 +415,10 @@ function bindReportEnterCalc(container: HTMLElement) {
 
 function handleReportInitialized(container: HTMLElement) {
   if (reportContainer.value && reportContainer.value !== container) {
-    reportContainer.value.removeEventListener('keydown', handleReportInputEnter);
+    reportContainer.value.removeEventListener(
+      'keydown',
+      handleReportInputEnter,
+    );
   }
   reportContainer.value = container;
   bindReportEnterCalc(container);
@@ -1415,7 +1440,14 @@ function onReportSelect(val: any) {
   loadReport();
 }
 
+function handleFillInstructionWindowStateChange(
+  nextState: ReturnType<typeof createDefaultFillInstructionWindowState>,
+) {
+  fillInstructionWindowState.value = nextState;
+}
+
 onMounted(() => {
+  fillInstructionWindowState.value = createDefaultFillInstructionWindowState();
   loadReportOptions();
   loadReport();
 });
@@ -1688,6 +1720,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="rounded-b-lg bg-white p-4 dark:bg-[#1f1f1f]">
+        <!-- eslint-disable-next-line vue/no-v-html -->
         <div
           v-if="beforeContent"
           v-html="beforeContent"
@@ -1753,7 +1786,9 @@ onBeforeUnmount(() => {
       :loading="cellFillInstruction.loading"
       :current-cell-info="cellFillInstruction.currentCellInfo"
       :instruction-content="cellFillInstruction.tooltipContent"
+      :window-state="fillInstructionWindowState"
       @close="exitCellFillInstructionMode"
+      @update:window-state="handleFillInstructionWindowStateChange"
     />
     <BatchSubmitResult
       v-model:visible="batchResultVisible"
