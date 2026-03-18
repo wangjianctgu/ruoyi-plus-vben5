@@ -5,7 +5,7 @@ import { getPopupContainer } from '@vben/utils';
 
 import { lpInstList } from '#/api/system/dept';
 import { getDictOptions } from '#/utils/dict';
-import { renderDict } from '#/utils/render';
+import { renderDict, renderDictTags } from '#/utils/render';
 
 export const querySchema: FormSchemaGetter = () => [
   {
@@ -89,11 +89,20 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'reportFreqence',
     title: '频度',
+    align: 'center',
     minWidth: 150,
     slots: {
       default: ({ row }) => {
         const values = row.reportFreqence ? row.reportFreqence.split(',') : [];
-        return renderDict(values, 'beehive_report_freqence');
+        return (
+          <div class="flex justify-center">
+            {renderDictTags(
+              values,
+              getDictOptions('beehive_report_freqence'),
+              false,
+            )}
+          </div>
+        );
       },
     },
   },
