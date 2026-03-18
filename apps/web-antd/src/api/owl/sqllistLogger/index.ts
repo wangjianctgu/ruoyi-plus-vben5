@@ -22,10 +22,16 @@ export function sqllistLoggerList(params?: PageQuery) {
 /**
  * 查询SQL列执行日志信息
  * @param listId SQL列表ID
+ * @param sqlId SQL详情ID
+ * @param dataDate 数据日期
  * @returns SQL列执行日志信息
  */
-export function sqllistLoggerInfo(listId: ID) {
-  return requestClient.get<SqllistLogger>(`${Api.info}/${listId}`);
+export function sqllistLoggerInfo(listId: ID, sqlId?: ID, dataDate?: ID) {
+  let url = `${Api.info}/${listId}`;
+  if (sqlId && dataDate) {
+    url += `/${sqlId}/${dataDate}`;
+  }
+  return requestClient.get<SqllistLogger>(url);
 }
 
 /**
@@ -48,11 +54,11 @@ export function updateSqllistLogger(data: Partial<SqllistLogger>) {
 
 /**
  * SQL列执行日志删除
- * @param listIds ids
+ * @param ids 联合主键数组，格式为 [listId, sqlId, DATADATE, listId, sqlId, DATADATE, ...]
  * @returns void
  */
-export function delSqllistLogger(listIds: IDS) {
-  return requestClient.deleteWithMsg<void>(`${Api.root}/${listIds}`);
+export function delSqllistLogger(ids: string[]) {
+  return requestClient.deleteWithMsg<void>(`${Api.root}/${ids.join(',')}`);
 }
 
 /**

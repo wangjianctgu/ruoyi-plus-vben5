@@ -55,7 +55,7 @@ const gridOptions: VxeGridProps = {
     },
   },
   rowConfig: {
-    keyField: 'listId',
+    keyField: 'listId|sqlId|DATADATE',
     isCurrent: true,
   },
   id: 'owl-sqllistLogger-list-index',
@@ -80,28 +80,41 @@ function handleAdd() {
 
 async function handleUpdate(row: SqllistLogger) {
   const listId = row.listId;
-  const res = await sqllistLoggerInfo(listId!);
+  const sqlId = row.sqlId;
+  const dataDate = row.DATADATE;
+  const res = await sqllistLoggerInfo(listId!, sqlId!, dataDate!);
   formData.value = res;
   open.value = true;
   title.value = '修改SQL列执行日志';
 }
 
 async function handleDelete(row: SqllistLogger) {
-  await delSqllistLogger([row.listId!]);
+  await delSqllistLogger([row.listId!, row.sqlId!, row.DATADATE!]);
   message.success('删除成功');
   await tableApi.query();
 }
 
 function handleMultiDelete() {
   const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows
-    .map((row: SqllistLogger) => row.listId)
-    .filter((id): id is string => id !== undefined);
+  const ids = rows.flatMap((row: SqllistLogger) => {
+    const listId = row.listId;
+    const sqlId = row.sqlId;
+    const dataDate = row.DATADATE;
+    if (listId && sqlId && dataDate) {
+      return [listId, sqlId, dataDate];
+    }
+    return [];
+  });
+
+  if (ids.length === 0) {
+    message.warning('请至少选择一条数据');
+    return;
+  }
 
   Modal.confirm({
     title: '提示',
     okType: 'danger',
-    content: `确认删除选中的${ids.length}条记录吗？`,
+    content: `确认删除选中的${ids.length / 3}条记录吗？`,
     onOk: async () => {
       await delSqllistLogger(ids);
       message.success('删除成功');
