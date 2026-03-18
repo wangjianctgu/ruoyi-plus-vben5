@@ -6,6 +6,7 @@ import type {
   BeehiveReportStatus,
   TaskInstanceVo,
 } from '#/api/beehive/dataFill/model';
+import type { TaskTemplate } from '#/api/beehive/taskTemplate/model';
 
 import { h, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -41,7 +42,6 @@ import {
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
   batchReportOperation,
-  downloadTemplate,
   export3Report,
   initReportData,
   listForCombo,
@@ -60,6 +60,7 @@ const loading = ref(false);
 
 const taskInstanceOptions = ref<TaskInstanceVo[]>([]);
 const bankTreeData = ref<any[]>([]);
+const currentTaskTemplate = ref<null | TaskTemplate>(null);
 const selectedTaskInstance = ref<string | undefined>(undefined);
 const selectedBankId = ref<string | undefined>(undefined);
 const queryParams = ref({
@@ -105,6 +106,7 @@ async function loadBankTree(taskTemplateId: string, _dataDate: string) {
   try {
     const templateRes = await getTaskTemplate(ssId.value, taskTemplateId);
     if (templateRes) {
+      currentTaskTemplate.value = templateRes;
       const summaryTypeId = templateRes.summaryTypeId || '1104';
       const treeRes = await getInstTree({
         summaryTypeId,
@@ -112,6 +114,9 @@ async function loadBankTree(taskTemplateId: string, _dataDate: string) {
         ssId: ssId.value,
       });
       bankTreeData.value = (treeRes as any).treeData || [];
+    } else {
+      currentTaskTemplate.value = null;
+      bankTreeData.value = [];
     }
   } catch {
     message.error('获取机构树失败');
@@ -137,6 +142,7 @@ watch(selectedTaskInstance, async (newVal) => {
       }
     }
   } else {
+    currentTaskTemplate.value = null;
     queryParams.value.taskTemplateId = undefined;
     queryParams.value.dataDate = undefined;
     bankTreeData.value = [];
@@ -328,21 +334,37 @@ async function handleExport() {
   }
 }
 
-/** 模板下载 */
-async function handleTemplateDownload() {
-  try {
-    const blob = await downloadTemplate();
-    const url = window.URL.createObjectURL(new Blob([blob as any]));
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', '报表填报说明.xlsx');
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(url);
-  } catch {
-    message.error('下载模板失败');
+/** 填报说明 */
+function handleShowFillInstruction() {
+  if (!queryParams.value.taskTemplateId) {
+    message.warning('请先选择任务');
+    return;
   }
+
+  const taskDesc =
+    currentTaskTemplate.value?.taskDesc?.trim() || '暂无填报说明';
+
+  Modal.info({
+    title: currentTaskTemplate.value?.taskTemplateName
+      ? `${currentTaskTemplate.value.taskTemplateName} 填报说明`
+      : '填报说明',
+    width: 720,
+    okText: '关闭',
+    content: h(
+      'div',
+      {
+        style: {
+          lineHeight: '1.75',
+          maxHeight: '60vh',
+          overflowY: 'auto',
+          paddingRight: '8px',
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+        },
+      },
+      taskDesc,
+    ),
+  });
 }
 
 /** 编辑跳转 */
@@ -467,8 +489,8 @@ loadTaskInstances();
             <template #icon><DownloadOutlined /></template>
             批量导出
           </Button>
-          <Button @click="handleTemplateDownload">
-            <template #icon><ContainerOutlined /></template>
+          <Button @click="handleShowFillInstruction">
+            <template #icon><InfoCircleOutlined /></template>
             填报说明
           </Button>
         </Space>
