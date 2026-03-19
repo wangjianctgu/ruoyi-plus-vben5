@@ -8,7 +8,7 @@ enum Api {
   list = '/owl/owlTimedTask/list',
   manualLaunchCheck = '/owl/owlTimedTask/manualLaunchCheck',
   root = '/owl/owlTimedTask',
-  updateAutoRegFlag = '/owl/owlTimedTask/updateAutoRegFlag',
+  updateAutoRegFlag = '/owl/owlTimedTask/autoRegFlag',
 }
 
 export interface OwlTimedTask {

@@ -68,6 +68,8 @@ function createRequestClient(baseURL: string) {
     isReturnNativeResponse: false,
     // 需要对返回数据进行处理
     isTransformResponse: true,
+    // 超时时间（毫秒）- 默认10秒，这里设置为60秒
+    timeout: 60_000,
   });
 
   /**
