@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Table } from 'ant-design-vue';
+import { message, Table } from 'ant-design-vue';
 
 import {
   listRoleTaskTemplateByTaskTemplateId,
   saveRolesByTaskTemplateId,
 } from '#/api/beehive/taskTemplate';
-import { roleList } from '#/api/system/role';
+import { roleOptionSelect } from '#/api/system/role';
 
 const roles = ref<any[]>([]);
+const assignedRoleIds = ref<string[]>([]);
 const selectedRoleIds = ref<string[]>([]);
 const loading = ref(false);
 const currentTask = ref<any>(null);
@@ -19,6 +20,10 @@ const currentTask = ref<any>(null);
 const [BasicModal, modalApi] = useVbenModal({
   onCancel: () => modalApi.close(),
   onConfirm: async () => {
+    if (!currentTask.value?.taskTemplateId) {
+      message.error('当前任务模板信息为空');
+      return;
+    }
     modalApi.setState({ confirmLoading: true });
     try {
       const data = selectedRoleIds.value.map((roleId) => ({
@@ -26,33 +31,51 @@ const [BasicModal, modalApi] = useVbenModal({
         taskTemplateId: currentTask.value.taskTemplateId,
       }));
       await saveRolesByTaskTemplateId(currentTask.value.taskTemplateId, data);
+      message.success('角色资源权限设置成功');
       modalApi.close();
+      resetState();
+    } catch {
+      message.error('角色资源权限设置失败');
     } finally {
       modalApi.setState({ confirmLoading: false });
     }
   },
-  title: '角色设置',
-});
+  onOpenChange: async (isOpen: boolean) => {
+    if (!isOpen) {
+      resetState();
+      return;
+    }
 
-async function onOpenChange(isOpen: boolean) {
-  if (isOpen) {
+    resetState();
     const data = modalApi.getData();
     currentTask.value = data;
+    const taskName = data?.taskTemplateName || '';
+    if (taskName) {
+      modalApi.setState({ title: `角色设置 - ${taskName}` });
+    }
+
     loading.value = true;
     try {
       const [roleRes, assignedRes] = await Promise.all([
-        roleList({ pageNum: 1, pageSize: 1000 }),
+        roleOptionSelect(),
         listRoleTaskTemplateByTaskTemplateId(data.taskTemplateId),
       ]);
-      roles.value = roleRes.rows;
-      selectedRoleIds.value = assignedRes.map((item: any) =>
+      roles.value = roleRes ?? [];
+      assignedRoleIds.value = assignedRes.map((item: any) =>
         String(item.roleId),
       );
+      await nextTick();
+      setTimeout(() => {
+        syncRoleTableSelection();
+      }, 100);
+    } catch {
+      message.error('加载角色资源权限失败');
     } finally {
       loading.value = false;
     }
-  }
-}
+  },
+  title: '角色设置',
+});
 
 const columns = [
   { title: '角色名称', dataIndex: 'roleName' },
@@ -60,12 +83,35 @@ const columns = [
 ];
 
 function onSelectChange(keys: any[]) {
-  selectedRoleIds.value = keys;
+  selectedRoleIds.value = keys.map(String);
+}
+
+function syncRoleTableSelection() {
+  if (roles.value.length === 0) {
+    selectedRoleIds.value = [];
+    return;
+  }
+
+  const assignedIdSet = new Set(assignedRoleIds.value);
+  selectedRoleIds.value = roles.value
+    .map((role) => String(role.roleId))
+    .filter((roleId) => assignedIdSet.has(roleId));
+}
+
+function getRoleRowKey(role: any) {
+  return String(role.roleId);
+}
+
+function resetState() {
+  roles.value = [];
+  assignedRoleIds.value = [];
+  selectedRoleIds.value = [];
+  currentTask.value = null;
 }
 </script>
 
 <template>
-  <BasicModal @open-change="onOpenChange" class="w-[800px]">
+  <BasicModal class="w-[800px]">
     <div
       v-if="currentTask"
       class="mb-4 grid grid-cols-2 gap-4 rounded border bg-gray-50 p-4"
@@ -87,7 +133,7 @@ function onSelectChange(keys: any[]) {
         selectedRowKeys: selectedRoleIds,
         onChange: onSelectChange,
       }"
-      row-key="roleId"
+      :row-key="getRoleRowKey"
       size="small"
       bordered
       :pagination="false"

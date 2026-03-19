@@ -13,7 +13,7 @@ enum Api {
   orderedTemplateReports = '/beehive/taskTemplate/orderedTemplateReports',
   root = '/beehive/taskTemplate',
   saveOrderedTaskTemplateReports = '/beehive/taskTemplate/saveOrderedTaskTemplateReports',
-  saveRoles = '/system/roleTaskTemplate/saveByTaskTemplateId',
+  saveRoles = '/system/roleTaskTemplate/saveRolesByTaskTemplateId',
   saveTaskTemplateBanks = '/beehive/taskTemplate/saveTaskTemplateBanks',
   saveTaskTemplateReports = '/beehive/taskTemplate/saveTaskTemplateReports',
 }
@@ -123,7 +123,9 @@ export function saveTemplateReportsOrder(data: any) {
  * 查询任务模板关联的角色
  */
 export function listRoleTaskTemplateByTaskTemplateId(taskTemplateId: string) {
-  return requestClient.get<any[]>(`${Api.listRoles}/${taskTemplateId}`);
+  return requestClient.get<any[]>(Api.listRoles, {
+    params: { taskTemplateId },
+  });
 }
 
 /**

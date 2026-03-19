@@ -146,6 +146,8 @@ const batchResultVisible = ref(false);
 const fillInstructionWindowState = ref(
   createDefaultFillInstructionWindowState(),
 );
+const currentTraceCellInfo = ref<any>({});
+const dataTraceParams = ref<any>({});
 
 // Trace & Extended Features State
 const formulaTrace = ref({
@@ -444,6 +446,57 @@ function handleReportInitialized(container: HTMLElement) {
       clearCellFillInstructionHighlights();
     }
   }, 500);
+}
+
+async function handleCellDoubleClick(data: {
+  cell: HTMLTableCellElement;
+  col: number;
+  row: number;
+}) {
+  const { cell } = data;
+  if (!cell) return;
+
+  const rowId = cell.closest('tr')?.id;
+  const cellInput = cell.querySelector('input[cid]') as HTMLInputElement | null;
+  const colId =
+    cellInput?.getAttribute('cid') ||
+    cell.getAttribute('cid') ||
+    cell.getAttribute('c');
+  if (!rowId || !colId) return;
+
+  currentTraceCellInfo.value = {
+    rowId,
+    colId,
+    rowName: (
+      cell.closest('tr')?.querySelector('td:first-child') as HTMLElement
+    )?.innerText,
+    colName: (
+      reportDisplayRef.value
+        ?.getReportContainer()
+        ?.querySelector(
+          `table thead th:nth-child(${cell.cellIndex + 1})`,
+        ) as HTMLElement
+    )?.innerText,
+    colValue: cellInput?.value || cell.innerText,
+  };
+
+  dataTraceParams.value = {
+    ssId: ssId.value,
+    taskTemplateId: taskTemplateId.value,
+    reportId: reportId.value,
+    bankId: bankId.value,
+    dataDate: dataDate.value,
+    editable: editable.value,
+    rowLength: false,
+    summaryTypeId: '',
+    reportStatus: 'INPUT',
+    configZeroStatus: 'N',
+    reportZeroStatus: 'N',
+    sort: JSON.stringify([{ property: 'colValue', direction: 'ASC' }]),
+    nodeId: bankId.value,
+  };
+
+  dataTraceVisible.value = true;
 }
 
 // Operations
@@ -1734,6 +1787,7 @@ onBeforeUnmount(() => {
             :report-html="reportHtml"
             :loading="loading"
             :show-toolbar="true"
+            @cell-dbl-click="handleCellDoubleClick"
             @report-initialized="handleReportInitialized"
             @input-change="handleInputChange"
           />
@@ -1763,7 +1817,11 @@ onBeforeUnmount(() => {
       :bank-id="bankId"
       @import-success="handleImportSuccess"
     />
-    <DataTraceDrawer v-model:visible="dataTraceVisible" />
+    <DataTraceDrawer
+      v-model:visible="dataTraceVisible"
+      :cell-info="currentTraceCellInfo"
+      :trace-params="dataTraceParams"
+    />
     <FormulaTraceDrawer
       v-if="formulaDrawerVisible"
       v-model:visible="formulaDrawerVisible"
