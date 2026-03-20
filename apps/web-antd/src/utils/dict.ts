@@ -51,3 +51,18 @@ export function getDictOptions(dictName: string, formatNumber = false) {
   }
   return dataList;
 }
+
+/**
+ * 根据字典名称和值获取字典标签
+ * @param dictName 字典名称
+ * @param value 字典值
+ * @returns 字典标签
+ */
+export function getDictLabel(dictName: string, value: string | number | undefined | null): string {
+  if (value === undefined || value === null || value === '') {
+    return '';
+  }
+  const options = getDictOptions(dictName);
+  const option = options.find((item) => item.value === value);
+  return option?.label || String(value);
+}

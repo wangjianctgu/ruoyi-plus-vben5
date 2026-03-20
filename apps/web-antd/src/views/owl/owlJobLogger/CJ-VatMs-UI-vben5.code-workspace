@@ -1,16 +1,19 @@
 {
 	"folders": [
-		{
-			"name": "CJ-VatMs-UI-vben5",
-			"path": "../../../../../.."
-		},
-		{
-			"path": "../../../../../../../musevueplusv/musevueplusv-ui"
-		},
-		{
-			"path": "../../../../../../../CJ-VatMs-SE"
-		}
-	],
+    {
+      "name": "CJ-VatMs-UI-vben5",
+      "path": "../../../../../.."
+    },
+    {
+      "path": "../../../../../../../musevueplusv/musevueplusv-ui"
+    },
+    {
+      "path": "../../../../../../../CJ-VatMs-SE"
+    },
+    {
+      "path": "../../../../../../../vatMange"
+    }
+  ],
   "settings": {
     "workbench.list.smoothScrolling": true,
     "workbench.tree.indent": 10,
