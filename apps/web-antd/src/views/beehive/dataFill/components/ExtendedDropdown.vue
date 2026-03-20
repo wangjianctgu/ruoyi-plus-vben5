@@ -18,6 +18,7 @@ import { Button, Dropdown, Menu, Tag } from 'ant-design-vue';
 
 interface Props {
   formulaTrace: any;
+  calcTrace?: any;
   dataModHistory: any;
   summaryTrace?: any;
   cellFillInstruction?: any;
@@ -29,6 +30,7 @@ const props = defineProps<Props>();
 const emit = defineEmits([
   'command',
   'exitFormulaTrace',
+  'exitCalcTrace',
   'exitDataModHistory',
   'exitSummaryTrace',
   'exitInstructions',
@@ -42,6 +44,14 @@ const activeModes = computed(() => {
       label: '公式追溯',
       type: 'success',
       action: () => emit('exitFormulaTrace'),
+    });
+  }
+  if (props.calcTrace?.active) {
+    modes.push({
+      key: 'calcTrace',
+      label: '计算追溯',
+      type: 'cyan',
+      action: () => emit('exitCalcTrace'),
     });
   }
   if (props.dataModHistory?.active) {
@@ -84,6 +94,7 @@ function handleCommand(key: string) {
         'extended-btn-active': activeModes.length > 0,
         'extended-btn-loading':
           formulaTrace?.loading ||
+          calcTrace?.loading ||
           dataModHistory?.loading ||
           summaryTrace?.loading ||
           cellFillInstruction?.loading,
@@ -136,6 +147,13 @@ function handleCommand(key: string) {
             公式追溯
           </Menu.Item>
           <Menu.Item
+            key="calcTrace"
+            :class="{ 'active-item': calcTrace?.active }"
+          >
+            <template #icon><NodeIndexOutlined /></template>
+            计算追溯
+          </Menu.Item>
+          <Menu.Item
             key="dataModHistory"
             :class="{ 'active-item': dataModHistory?.active }"
           >
@@ -163,10 +181,6 @@ function handleCommand(key: string) {
           <Menu.Item key="auditQuery">
             <template #icon><FileTextOutlined /></template>
             审核查询
-          </Menu.Item>
-          <Menu.Item key="calcTrace">
-            <template #icon><NodeIndexOutlined /></template>
-            计算追溯
           </Menu.Item>
           <Menu.Item key="indicatorRelations">
             <template #icon><LinkOutlined /></template>

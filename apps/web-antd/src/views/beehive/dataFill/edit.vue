@@ -39,6 +39,8 @@ import {
 import {
   calcReportData,
   export3Report,
+  getCalculateTraceCellExpandedData,
+  getCalculateTraceClickableCells,
   getCellFillInstructionCellExpandedData,
   getCellFillInstructionClickableCells,
   getDataModHistoryCellExpandedData,
@@ -62,6 +64,7 @@ import { getSsIdFromPath } from '#/utils/ssid';
 import AdjustReasonDialog from './components/AdjustReasonDialog.vue';
 import BankTreeSelect from './components/BankTreeSelect.vue';
 import BatchSubmitResult from './components/BatchSubmitResult.vue';
+import CalcTraceModal from './components/CalcTraceModal.vue';
 import DataModHistoryDrawer from './components/DataModHistoryDrawer.vue';
 import DataTraceDrawer from './components/DataTraceDrawer.vue';
 import ExtendedDropdown from './components/ExtendedDropdown.vue';
@@ -146,6 +149,7 @@ const importDialogVisible = ref(false);
 const dataTraceVisible = ref(false);
 const historyDrawerVisible = ref(false);
 const formulaDrawerVisible = ref(false);
+const calcTraceVisible = ref(false);
 const summaryTraceDrawerVisible = ref(false);
 const batchResultVisible = ref(false);
 const fillInstructionWindowState = ref(
@@ -163,6 +167,15 @@ const formulaTrace = ref({
   loading: false,
   treeData: [] as any[],
   currentCell: { rowId: '', colId: '' },
+});
+
+const calcTrace = ref({
+  active: false,
+  clickableCells: {} as Record<string, any>,
+  highlighted: [] as HTMLElement[],
+  loading: false,
+  currentCellData: null as any,
+  currentCellId: '',
 });
 
 const dataModHistory = ref({
@@ -470,6 +483,12 @@ function handleReportInitialized(container: HTMLElement) {
       fetchFormulaClickableCells();
     } else {
       clearFormulaHighlights();
+    }
+
+    if (calcTrace.value.active) {
+      fetchCalcTraceClickableCells();
+    } else {
+      clearCalcTraceHighlights();
     }
 
     if (dataModHistory.value.active) {
@@ -966,6 +985,7 @@ function getColumnNumber(colId: string) {
 
 // Formula Trace Logic
 function enterFormulaTraceMode() {
+  if (calcTrace.value.active) exitCalcTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
@@ -1191,9 +1211,147 @@ async function onFormulaCellClick(rowId: string, colId: string) {
   }
 }
 
+// Calculate Trace Logic
+function enterCalcTraceMode() {
+  if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (dataModHistory.value.active) exitDataModHistoryMode();
+  if (summaryTrace.value.active) exitSummaryTraceMode();
+  if (cellFillInstruction.value.active) exitCellFillInstructionMode();
+
+  calcTrace.value.active = true;
+  notification.success({
+    message: '计算追溯已启用',
+    description: '点击高亮的单元格查看计算详情',
+    duration: 3,
+  });
+  fetchCalcTraceClickableCells();
+}
+
+function exitCalcTraceMode() {
+  calcTrace.value.active = false;
+  clearCalcTraceHighlights();
+  calcTraceVisible.value = false;
+  calcTrace.value.currentCellData = null;
+  calcTrace.value.currentCellId = '';
+  notification.info({
+    message: '计算追溯已关闭',
+    description: '计算追溯模式已退出',
+    duration: 2,
+  });
+}
+
+function clearCalcTraceHighlights() {
+  calcTrace.value.highlighted.forEach((cell: HTMLElement) => {
+    try {
+      cell.classList.remove('cell-calc-trace-clickable', 'cell-b_orange');
+      cell.style.backgroundColor = '';
+      cell.style.border = '';
+      cell.style.cursor = '';
+      cell.title = '';
+      // @ts-ignore
+      if (cell.__calc_trace_click_handler__) {
+        // @ts-ignore
+        cell.removeEventListener('click', cell.__calc_trace_click_handler__);
+        // @ts-ignore
+        delete cell.__calc_trace_click_handler__;
+      }
+    } catch {}
+  });
+  calcTrace.value.highlighted = [];
+}
+
+async function fetchCalcTraceClickableCells() {
+  try {
+    const data = await getCalculateTraceClickableCells({
+      bankId: bankId.value || '',
+      reportId: reportId.value || '',
+      dataDate: dataDate.value || '',
+    });
+
+    if (data) {
+      calcTrace.value.clickableCells = data;
+      highlightCalcTraceCells();
+    } else {
+      message.warning('暂无计算追溯数据');
+    }
+  } catch (error: any) {
+    message.error(error.message || '获取可追溯单元格失败');
+  }
+}
+
+function highlightCalcTraceCells() {
+  clearCalcTraceHighlights();
+  const container = getContainer();
+  if (!container) return;
+
+  Object.keys(calcTrace.value.clickableCells || {}).forEach((key) => {
+    const info = calcTrace.value.clickableCells[key] || {};
+    const parts = key.split('#');
+    const rowId = parts[0] || '';
+    const colId = parts[parts.length - 1] || '';
+    const cell = findCell(container, key, info);
+
+    if (cell) {
+      cell.classList.remove(
+        'cell-red',
+        'cell-yellow',
+        'cell-green',
+        'cell-blue',
+        'cell-warning',
+      );
+      cell.classList.add('cell-calc-trace-clickable', 'cell-b_orange');
+      Object.assign(cell.style, {
+        backgroundColor: 'rgba(255, 159, 67, 0.25)',
+        border: '2px solid #ff9f43',
+        position: 'relative',
+        cursor: 'pointer',
+      });
+      cell.title = '计算追溯';
+
+      const handler = (evt: Event) => {
+        evt.preventDefault();
+        evt.stopPropagation();
+        onCalcTraceCellClick(rowId, colId);
+      };
+      // @ts-ignore
+      cell.__calc_trace_click_handler__ = handler;
+      cell.addEventListener('click', handler);
+      calcTrace.value.highlighted.push(cell);
+    }
+  });
+}
+
+async function onCalcTraceCellClick(rowId: string, colId: string) {
+  calcTrace.value.currentCellId = `${rowId}#${colId}`;
+  calcTrace.value.currentCellData = null;
+  calcTraceVisible.value = true;
+  calcTrace.value.loading = true;
+
+  try {
+    const data = await getCalculateTraceCellExpandedData({
+      dataDate: dataDate.value || '',
+      rowId,
+      colId,
+      reportId: reportId.value || '',
+      bankId: bankId.value || '',
+    });
+
+    calcTrace.value.currentCellData = data?.datas || null;
+    if (!calcTrace.value.currentCellData) {
+      message.warning('暂无计算追溯数据');
+    }
+  } catch (error: any) {
+    calcTrace.value.currentCellData = null;
+    message.error(error.message || '加载计算追溯数据失败');
+  } finally {
+    calcTrace.value.loading = false;
+  }
+}
+
 // Data Mod History Logic
 function enterDataModHistoryMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (calcTrace.value.active) exitCalcTraceMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
@@ -1341,6 +1499,7 @@ async function onDataModHistoryCellClick(
 // Summary Trace Logic
 function enterSummaryTraceMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (calcTrace.value.active) exitCalcTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
@@ -1503,6 +1662,7 @@ async function onSummaryTraceCellClick(
 // Fill Instructions Logic
 function enterCellFillInstructionMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (calcTrace.value.active) exitCalcTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
 
@@ -1651,6 +1811,10 @@ async function onCellFillInstructionClick(
 // Handle Operations form ExtendedDropdown
 function handleExtendedOperation(command: string) {
   switch (command) {
+    case 'calcTrace': {
+      calcTrace.value.active ? exitCalcTraceMode() : enterCalcTraceMode();
+      break;
+    }
     case 'dataModHistory': {
       dataModHistory.value.active
         ? exitDataModHistoryMode()
@@ -1727,6 +1891,7 @@ function onReportSelect(val: any) {
 
   // 切换报表时立即清空旧的高亮状态，避免残留
   clearFormulaHighlights();
+  clearCalcTraceHighlights();
   clearDataModHistoryHighlights();
   clearSummaryTraceHighlights();
   clearCellFillInstructionHighlights();
@@ -1947,12 +2112,14 @@ onBeforeUnmount(() => {
 
             <ExtendedDropdown
               :formula-trace="formulaTrace"
+              :calc-trace="calcTrace"
               :data-mod-history="dataModHistory"
               :summary-trace="summaryTrace"
               :cell-fill-instruction="cellFillInstruction"
               :permissions="extendedPermissions"
               @command="handleExtendedOperation"
               @exit-formula-trace="exitFormulaTraceMode"
+              @exit-calc-trace="exitCalcTraceMode"
               @exit-data-mod-history="exitDataModHistoryMode"
               @exit-summary-trace="exitSummaryTraceMode"
               @exit-instructions="exitCellFillInstructionMode"
@@ -2083,6 +2250,12 @@ onBeforeUnmount(() => {
       :loading="formulaTrace.loading"
       :tree-data="formulaTrace.treeData"
       :cell-info="formulaTrace.currentCell"
+    />
+    <CalcTraceModal
+      v-model:visible="calcTraceVisible"
+      :loading="calcTrace.loading"
+      :cell-id="calcTrace.currentCellId"
+      :cell-data="calcTrace.currentCellData"
     />
 
     <DataModHistoryDrawer

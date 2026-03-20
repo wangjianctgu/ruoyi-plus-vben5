@@ -284,6 +284,14 @@ export function getFormulaCellExpandedData(params: any) {
   return getCellExpandedData('formulaCalcTrace', params);
 }
 
+export function getCalculateTraceClickableCells(params: any) {
+  return getClickableCells('calculateTrace', params);
+}
+
+export function getCalculateTraceCellExpandedData(params: any) {
+  return getCellExpandedData('calculateTrace', params);
+}
+
 export function getDataModHistoryClickableCells(params: any) {
   return getClickableCells('dataHistory', params);
 }
