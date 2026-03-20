@@ -19,6 +19,7 @@ import { Button, Dropdown, Menu, Tag } from 'ant-design-vue';
 interface Props {
   formulaTrace: any;
   dataModHistory: any;
+  summaryTrace?: any;
   cellFillInstruction?: any;
   permissions: Record<string, boolean>;
 }
@@ -27,9 +28,10 @@ const props = defineProps<Props>();
 
 const emit = defineEmits([
   'command',
-  'exit-formula-trace',
-  'exit-data-mod-history',
-  'exit-instructions',
+  'exitFormulaTrace',
+  'exitDataModHistory',
+  'exitSummaryTrace',
+  'exitInstructions',
 ]);
 
 const activeModes = computed(() => {
@@ -39,7 +41,7 @@ const activeModes = computed(() => {
       key: 'formulaTrace',
       label: '公式追溯',
       type: 'success',
-      action: () => emit('exit-formula-trace'),
+      action: () => emit('exitFormulaTrace'),
     });
   }
   if (props.dataModHistory?.active) {
@@ -47,7 +49,15 @@ const activeModes = computed(() => {
       key: 'dataModHistory',
       label: '修改历史',
       type: 'warning',
-      action: () => emit('exit-data-mod-history'),
+      action: () => emit('exitDataModHistory'),
+    });
+  }
+  if (props.summaryTrace?.active) {
+    modes.push({
+      key: 'summaryTrace',
+      label: '汇总追溯',
+      type: 'orange',
+      action: () => emit('exitSummaryTrace'),
     });
   }
   if (props.cellFillInstruction?.active) {
@@ -55,7 +65,7 @@ const activeModes = computed(() => {
       key: 'instructions',
       label: '填报说明',
       type: 'processing',
-      action: () => emit('exit-instructions'),
+      action: () => emit('exitInstructions'),
     });
   }
   return modes;
@@ -75,6 +85,7 @@ function handleCommand(key: string) {
         'extended-btn-loading':
           formulaTrace?.loading ||
           dataModHistory?.loading ||
+          summaryTrace?.loading ||
           cellFillInstruction?.loading,
       }"
     >
@@ -132,6 +143,13 @@ function handleCommand(key: string) {
             数据修改历史
           </Menu.Item>
           <Menu.Item
+            key="summaryTrace"
+            :class="{ 'active-item': summaryTrace?.active }"
+          >
+            <template #icon><OrderedListOutlined /></template>
+            汇总追溯
+          </Menu.Item>
+          <Menu.Item
             key="instructions"
             :class="{ 'active-item': cellFillInstruction?.active }"
           >
@@ -165,10 +183,6 @@ function handleCommand(key: string) {
           <Menu.Item key="detailTrace">
             <template #icon><OrderedListOutlined /></template>
             明细追溯
-          </Menu.Item>
-          <Menu.Item key="summaryTrace">
-            <template #icon><OrderedListOutlined /></template>
-            汇总追溯
           </Menu.Item>
 
           <Menu.Divider />

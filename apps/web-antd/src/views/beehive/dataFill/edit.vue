@@ -46,6 +46,8 @@ import {
   getFormulaCellExpandedData,
   getFormulaClickableCells,
   getReportFill,
+  getTotalTraceCellExpandedData,
+  getTotalTraceClickableCells,
   initReportData,
   listReportsByTaskInstance,
   normalSubmit,
@@ -53,6 +55,7 @@ import {
   saveReportData,
   verifyReportData,
 } from '#/api/beehive/dataFill';
+import { getTaskTemplate } from '#/api/beehive/taskTemplate';
 import { ReportDisplay } from '#/components/beehive';
 import { getSsIdFromPath } from '#/utils/ssid';
 
@@ -65,6 +68,7 @@ import ExtendedDropdown from './components/ExtendedDropdown.vue';
 import FillInstructionSidebar from './components/FillInstructionSidebar.vue';
 import FormulaTraceDrawer from './components/FormulaTraceDrawer.vue';
 import ImportDialog from './components/ImportDialog.vue';
+import TotalTraceDrawer from './components/TotalTraceDrawer.vue';
 import VerifyCellDetailModal from './components/VerifyCellDetailModal.vue';
 
 const route = useRoute();
@@ -142,12 +146,14 @@ const importDialogVisible = ref(false);
 const dataTraceVisible = ref(false);
 const historyDrawerVisible = ref(false);
 const formulaDrawerVisible = ref(false);
+const summaryTraceDrawerVisible = ref(false);
 const batchResultVisible = ref(false);
 const fillInstructionWindowState = ref(
   createDefaultFillInstructionWindowState(),
 );
 const currentTraceCellInfo = ref<any>({});
 const dataTraceParams = ref<any>({});
+const summaryTypeId = ref('');
 
 // Trace & Extended Features State
 const formulaTrace = ref({
@@ -165,6 +171,16 @@ const dataModHistory = ref({
   highlighted: [] as HTMLElement[],
   loading: false,
   historyData: {},
+  currentCell: { rowId: '', colId: '', rowName: '', colName: '', colValue: '' },
+});
+
+const summaryTrace = ref({
+  active: false,
+  clickableCells: {} as Record<string, any>,
+  highlighted: [] as HTMLElement[],
+  loading: false,
+  traceData: [] as any[],
+  total: 0,
   currentCell: { rowId: '', colId: '', rowName: '', colName: '', colValue: '' },
 });
 
@@ -195,6 +211,27 @@ const extendedPermissions = ref({
 });
 
 const batchResultData = ref<any>({});
+
+async function ensureSummaryTypeId() {
+  if (summaryTypeId.value) {
+    return summaryTypeId.value;
+  }
+  if (!ssId.value || !taskTemplateId.value) {
+    return '';
+  }
+
+  try {
+    const taskTemplate = await getTaskTemplate(
+      ssId.value,
+      taskTemplateId.value,
+    );
+    summaryTypeId.value = taskTemplate?.summaryTypeId || '1104';
+  } catch (error) {
+    console.error('加载任务模板信息失败', error);
+  }
+
+  return summaryTypeId.value;
+}
 
 async function loadReport() {
   if (!reportId.value || !bankId.value || !dataDate.value) return;
@@ -281,9 +318,9 @@ async function fetchReportStatus() {
       const statusData = res.find((r: any) => r.reportId === reportId.value);
       if (statusData) {
         inputStatus.value = statusData.inputStatus || '';
-        verifyStatus.value = statusData.verifyStatus;
-        totalVerifyStatus.value = statusData.totalVerifyStatus;
-        warningStatus.value = statusData.warningStatus;
+        verifyStatus.value = statusData.verifyStatus || 'NOTRUN';
+        totalVerifyStatus.value = statusData.totalVerifyStatus || 'NOTRUN';
+        warningStatus.value = statusData.warningStatus || 'NOTRUN';
       }
     }
   } catch (error) {
@@ -318,7 +355,8 @@ function validateInputFormat(input: HTMLInputElement): boolean {
     if (!/^-?\d*(?:\.\d*)?$/.test(value)) return false;
     if (precision > 0) {
       const parts = value.split('.');
-      if (parts.length > 1 && parts[1].length > precision) return false;
+      const decimalPart = parts[1];
+      if (decimalPart && decimalPart.length > precision) return false;
     }
     if (maxLength > 0 && value.length > maxLength) return false;
   }
@@ -440,6 +478,12 @@ function handleReportInitialized(container: HTMLElement) {
       clearDataModHistoryHighlights();
     }
 
+    if (summaryTrace.value.active) {
+      fetchSummaryTraceClickableCells();
+    } else {
+      clearSummaryTraceHighlights();
+    }
+
     if (cellFillInstruction.value.active) {
       fetchCellFillInstructionClickableCells();
     } else {
@@ -536,9 +580,11 @@ async function handleSave() {
 async function handleCalcOperation(operId: 'calc' | 'report_calc' | 'total') {
   if (collectChangedData() === false) return;
 
+  const loadingKey = operId === 'report_calc' ? 'reportCalc' : operId;
+
   try {
     loading.value = true;
-    buttonLoading.value[operId] = true;
+    buttonLoading.value[loadingKey] = true;
 
     const res = await calcReportData(
       {
@@ -559,8 +605,7 @@ async function handleCalcOperation(operId: 'calc' | 'report_calc' | 'total') {
     console.error(`计算出错: ${error.message || '未知错误'}`);
   } finally {
     loading.value = false;
-    // @ts-ignore
-    buttonLoading.value[operId] = false;
+    buttonLoading.value[loadingKey] = false;
   }
 }
 
@@ -922,6 +967,7 @@ function getColumnNumber(colId: string) {
 // Formula Trace Logic
 function enterFormulaTraceMode() {
   if (dataModHistory.value.active) exitDataModHistoryMode();
+  if (summaryTrace.value.active) exitSummaryTraceMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   formulaTrace.value.active = true;
@@ -1040,6 +1086,41 @@ function findCell(
   return null;
 }
 
+function buildCurrentCellInfo(
+  cell: HTMLElement,
+  rowId: string,
+  colId: string,
+  cellInfo: any = {},
+) {
+  const tableCell = cell as HTMLTableCellElement;
+  const cellInput = cell.querySelector('input[cid]') as HTMLInputElement | null;
+  const rowName =
+    cellInfo.row?.rowName ||
+    (
+      cell.closest('tr')?.querySelector('td:first-child') as HTMLElement | null
+    )?.innerText?.trim() ||
+    rowId;
+  const colName =
+    cellInfo.col?.colName ||
+    (
+      reportDisplayRef.value
+        ?.getReportContainer()
+        ?.querySelector(
+          `table thead th:nth-child(${tableCell.cellIndex + 1})`,
+        ) as HTMLElement | null
+    )?.innerText?.trim() ||
+    colId;
+
+  return {
+    rowId,
+    colId,
+    rowName,
+    colName,
+    colValue:
+      cellInfo.value || cellInput?.value || cell.innerText?.trim() || '0',
+  };
+}
+
 function highlightFormulaCells() {
   clearFormulaHighlights();
   const container = getContainer();
@@ -1048,8 +1129,8 @@ function highlightFormulaCells() {
   Object.keys(formulaTrace.value.clickableCells || {}).forEach((key) => {
     const info = formulaTrace.value.clickableCells[key] || {};
     const parts = key.split('#');
-    const rowId = parts[0];
-    const colId = parts[parts.length - 1];
+    const rowId = parts[0] || '';
+    const colId = parts[parts.length - 1] || '';
 
     const cell = findCell(container, key, info);
 
@@ -1113,6 +1194,7 @@ async function onFormulaCellClick(rowId: string, colId: string) {
 // Data Mod History Logic
 function enterDataModHistoryMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (summaryTrace.value.active) exitSummaryTraceMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   dataModHistory.value.active = true;
@@ -1181,8 +1263,8 @@ function highlightDataModHistoryCells() {
   Object.keys(dataModHistory.value.clickableCells || {}).forEach((key) => {
     const info = dataModHistory.value.clickableCells[key] || {};
     const parts = key.split('#');
-    const rId = parts[0];
-    const cId = parts.length > 1 ? parts[parts.length - 1] : '';
+    const rId = parts[0] || '';
+    const cId = parts.length > 1 ? parts[parts.length - 1] || '' : '';
 
     const cell = findCell(container, key, info);
 
@@ -1256,10 +1338,173 @@ async function onDataModHistoryCellClick(
   }
 }
 
+// Summary Trace Logic
+function enterSummaryTraceMode() {
+  if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (dataModHistory.value.active) exitDataModHistoryMode();
+  if (cellFillInstruction.value.active) exitCellFillInstructionMode();
+
+  summaryTrace.value.active = true;
+  void ensureSummaryTypeId();
+  notification.success({
+    message: '汇总追溯已启用',
+    description: '点击高亮的单元格查看汇总明细',
+    duration: 3,
+  });
+  fetchSummaryTraceClickableCells();
+}
+
+function exitSummaryTraceMode() {
+  summaryTrace.value.active = false;
+  clearSummaryTraceHighlights();
+  summaryTraceDrawerVisible.value = false;
+  summaryTrace.value.traceData = [];
+  summaryTrace.value.total = 0;
+  notification.info({
+    message: '汇总追溯已关闭',
+    description: '汇总追溯模式已退出',
+    duration: 2,
+  });
+}
+
+function clearSummaryTraceHighlights() {
+  if (!summaryTrace.value.highlighted) return;
+  summaryTrace.value.highlighted.forEach((cell: HTMLElement) => {
+    try {
+      cell.classList.remove('cell-summary-trace-clickable', 'cell-b_orange');
+      cell.style.backgroundColor = '';
+      cell.style.border = '';
+      cell.style.cursor = '';
+      cell.title = '';
+      // @ts-ignore
+      if (cell.__summary_trace_click_handler__) {
+        // @ts-ignore
+        cell.removeEventListener('click', cell.__summary_trace_click_handler__);
+        // @ts-ignore
+        delete cell.__summary_trace_click_handler__;
+      }
+    } catch {}
+  });
+  summaryTrace.value.highlighted = [];
+}
+
+async function fetchSummaryTraceClickableCells() {
+  try {
+    const data = await getTotalTraceClickableCells({
+      bankId: bankId.value || '',
+      reportId: reportId.value || '',
+      dataDate: dataDate.value || '',
+    });
+
+    if (data) {
+      summaryTrace.value.clickableCells = data;
+      highlightSummaryTraceCells();
+    } else {
+      message.warning('暂无汇总追溯数据');
+    }
+  } catch (error: any) {
+    message.error(error.message || '获取可追溯单元格失败');
+  }
+}
+
+function highlightSummaryTraceCells() {
+  clearSummaryTraceHighlights();
+  const container = getContainer();
+  if (!container) return;
+
+  Object.keys(summaryTrace.value.clickableCells || {}).forEach((key) => {
+    const info = summaryTrace.value.clickableCells[key] || {};
+    const parts = key.split('#');
+    const rowId = parts[0] || '';
+    const colId = parts[parts.length - 1] || '';
+    const cell = findCell(container, key, info);
+
+    if (cell) {
+      cell.classList.remove(
+        'cell-red',
+        'cell-yellow',
+        'cell-green',
+        'cell-blue',
+        'cell-warning',
+      );
+      cell.classList.add('cell-summary-trace-clickable', 'cell-b_orange');
+      Object.assign(cell.style, {
+        backgroundColor: 'rgba(255, 159, 67, 0.25)',
+        border: '2px solid #ff9f43',
+        position: 'relative',
+        cursor: 'pointer',
+      });
+      cell.title = '汇总追溯';
+
+      const handler = (evt: Event) => {
+        evt.preventDefault();
+        evt.stopPropagation();
+        onSummaryTraceCellClick(rowId, colId, info, cell);
+      };
+      // @ts-ignore
+      cell.__summary_trace_click_handler__ = handler;
+      cell.addEventListener('click', handler);
+      summaryTrace.value.highlighted.push(cell);
+    }
+  });
+}
+
+async function onSummaryTraceCellClick(
+  rowId: string,
+  colId: string,
+  cellInfo: any,
+  cell: HTMLElement,
+) {
+  summaryTrace.value.currentCell = buildCurrentCellInfo(
+    cell,
+    rowId,
+    colId,
+    cellInfo,
+  );
+  summaryTraceDrawerVisible.value = true;
+  summaryTrace.value.loading = true;
+
+  try {
+    const currentSummaryTypeId = await ensureSummaryTypeId();
+    if (!currentSummaryTypeId) {
+      throw new Error('未获取到任务模板的汇总类型');
+    }
+
+    const data = await getTotalTraceCellExpandedData({
+      dataDate: dataDate.value || '',
+      rowId,
+      colId,
+      reportId: reportId.value || '',
+      bankId: bankId.value || '',
+      summaryTypeId: currentSummaryTypeId,
+    });
+
+    let datas: any[] = [];
+    if (Array.isArray(data?.datas)) {
+      datas = data.datas;
+    } else if (Array.isArray(data)) {
+      datas = data;
+    }
+    summaryTrace.value.traceData = datas;
+    summaryTrace.value.total = data?.total ?? datas.length;
+
+    if (datas.length === 0) {
+      message.warning('暂无汇总追溯数据');
+    }
+  } catch (error: any) {
+    summaryTrace.value.traceData = [];
+    summaryTrace.value.total = 0;
+    message.error(error.message || '加载汇总追溯数据失败');
+  } finally {
+    summaryTrace.value.loading = false;
+  }
+}
+
 // Fill Instructions Logic
 function enterCellFillInstructionMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
+  if (summaryTrace.value.active) exitSummaryTraceMode();
 
   cellFillInstruction.value.active = true;
   cellFillInstruction.value.sidebarVisible = true;
@@ -1334,8 +1579,8 @@ function highlightCellFillInstructionCells() {
   Object.keys(cellFillInstruction.value.clickableCells || {}).forEach((key) => {
     const info = cellFillInstruction.value.clickableCells[key] || {};
     const parts = key.split('#');
-    const rowId = parts[0];
-    const colId = parts[parts.length - 1];
+    const rowId = parts[0] || '';
+    const colId = parts[parts.length - 1] || '';
 
     const cell = findCell(container, key, info);
 
@@ -1424,6 +1669,12 @@ function handleExtendedOperation(command: string) {
         : enterCellFillInstructionMode();
       break;
     }
+    case 'summaryTrace': {
+      summaryTrace.value.active
+        ? exitSummaryTraceMode()
+        : enterSummaryTraceMode();
+      break;
+    }
     default: {
       message.info('功能开发中');
     }
@@ -1477,6 +1728,7 @@ function onReportSelect(val: any) {
   // 切换报表时立即清空旧的高亮状态，避免残留
   clearFormulaHighlights();
   clearDataModHistoryHighlights();
+  clearSummaryTraceHighlights();
   clearCellFillInstructionHighlights();
 
   // 仅更新浏览器地址栏，不触发 Vue Router 导航（避免 vben5 框架创建新标签页）
@@ -1501,6 +1753,7 @@ function handleFillInstructionWindowStateChange(
 
 onMounted(() => {
   fillInstructionWindowState.value = createDefaultFillInstructionWindowState();
+  void ensureSummaryTypeId();
   loadReportOptions();
   loadReport();
 });
@@ -1695,11 +1948,13 @@ onBeforeUnmount(() => {
             <ExtendedDropdown
               :formula-trace="formulaTrace"
               :data-mod-history="dataModHistory"
+              :summary-trace="summaryTrace"
               :cell-fill-instruction="cellFillInstruction"
               :permissions="extendedPermissions"
               @command="handleExtendedOperation"
               @exit-formula-trace="exitFormulaTraceMode"
               @exit-data-mod-history="exitDataModHistoryMode"
+              @exit-summary-trace="exitSummaryTraceMode"
               @exit-instructions="exitCellFillInstructionMode"
             />
           </div>
@@ -1837,6 +2092,15 @@ onBeforeUnmount(() => {
       :history-data="dataModHistory.historyData"
       :cell-info="dataModHistory.currentCell"
       @close="historyDrawerVisible = false"
+    />
+    <TotalTraceDrawer
+      v-if="summaryTraceDrawerVisible"
+      v-model:visible="summaryTraceDrawerVisible"
+      :loading="summaryTrace.loading"
+      :trace-data="summaryTrace.traceData"
+      :total="summaryTrace.total"
+      :cell-info="summaryTrace.currentCell"
+      @close="summaryTraceDrawerVisible = false"
     />
 
     <FillInstructionSidebar

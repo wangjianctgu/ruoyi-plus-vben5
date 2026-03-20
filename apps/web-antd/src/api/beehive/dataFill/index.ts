@@ -300,6 +300,14 @@ export function getCellFillInstructionCellExpandedData(params: any) {
   return getCellExpandedData('cellFillInstruction', params);
 }
 
+export function getTotalTraceClickableCells(params: any) {
+  return getClickableCells('totalTrace', params);
+}
+
+export function getTotalTraceCellExpandedData(params: any) {
+  return getCellExpandedData('totalTrace', params);
+}
+
 /**
  * 获取报表状态树 (机构+报表树结构)
  */
