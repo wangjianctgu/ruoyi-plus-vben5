@@ -5,7 +5,6 @@ import {
   BarChartOutlined,
   BlockOutlined,
   CloudDownloadOutlined,
-  DownloadOutlined,
   DownOutlined,
   FileTextOutlined,
   HistoryOutlined,
@@ -232,10 +231,6 @@ function handleCommand(key: string) {
           <Menu.Item key="downloadOrgStatus">
             <template #icon><CloudDownloadOutlined /></template>
             下载机构状态
-          </Menu.Item>
-          <Menu.Item key="feature_in_dev" disabled>
-            <template #icon><DownloadOutlined /></template>
-            外部链接 (未启用)
           </Menu.Item>
         </Menu>
       </div>

@@ -566,12 +566,11 @@ async function handleCellDoubleClick(data: {
   const { cell } = data;
   if (!cell) return;
 
-  const rowId = cell.closest('tr')?.id;
   const cellInput = cell.querySelector('input[cid]') as HTMLInputElement | null;
-  const colId =
-    cellInput?.getAttribute('cid') ||
-    cell.getAttribute('cid') ||
-    cell.getAttribute('c');
+  if (!cellInput) return;
+
+  const rowId = cell.closest('tr')?.id;
+  const colId = cellInput.getAttribute('cid');
   if (!rowId || !colId) return;
 
   currentTraceCellInfo.value = {
@@ -587,7 +586,7 @@ async function handleCellDoubleClick(data: {
           `table thead th:nth-child(${cell.cellIndex + 1})`,
         ) as HTMLElement
     )?.innerText,
-    colValue: cellInput?.value || cell.innerText,
+    colValue: cellInput.value || cell.innerText,
   };
 
   dataTraceParams.value = {
