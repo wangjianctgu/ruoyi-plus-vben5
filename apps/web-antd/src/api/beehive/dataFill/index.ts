@@ -316,6 +316,14 @@ export function getTotalTraceCellExpandedData(params: any) {
   return getCellExpandedData('totalTrace', params);
 }
 
+export function getIndicatorRelationsClickableCells(params: any) {
+  return getClickableCells('cellRel', params);
+}
+
+export function getIndicatorRelationsCellExpandedData(params: any) {
+  return getCellExpandedData('cellRel', params);
+}
+
 /**
  * 获取报表状态树 (机构+报表树结构)
  */

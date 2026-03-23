@@ -47,6 +47,8 @@ import {
   getDataModHistoryClickableCells,
   getFormulaCellExpandedData,
   getFormulaClickableCells,
+  getIndicatorRelationsCellExpandedData,
+  getIndicatorRelationsClickableCells,
   getReportFill,
   getTotalTraceCellExpandedData,
   getTotalTraceClickableCells,
@@ -70,6 +72,7 @@ import DataTraceDrawer from './components/DataTraceDrawer.vue';
 import ExtendedDropdown from './components/ExtendedDropdown.vue';
 import FillInstructionSidebar from './components/FillInstructionSidebar.vue';
 import FormulaTraceDrawer from './components/FormulaTraceDrawer.vue';
+import IndicatorRelationDrawer from './components/IndicatorRelationDrawer.vue';
 import ImportDialog from './components/ImportDialog.vue';
 import TotalTraceDrawer from './components/TotalTraceDrawer.vue';
 import VerifyCellDetailModal from './components/VerifyCellDetailModal.vue';
@@ -151,6 +154,7 @@ const historyDrawerVisible = ref(false);
 const formulaDrawerVisible = ref(false);
 const calcTraceVisible = ref(false);
 const summaryTraceDrawerVisible = ref(false);
+const indicatorRelationDrawerVisible = ref(false);
 const batchResultVisible = ref(false);
 const fillInstructionWindowState = ref(
   createDefaultFillInstructionWindowState(),
@@ -194,6 +198,15 @@ const summaryTrace = ref({
   loading: false,
   traceData: [] as any[],
   total: 0,
+  currentCell: { rowId: '', colId: '', rowName: '', colName: '', colValue: '' },
+});
+
+const indicatorRelations = ref({
+  active: false,
+  clickableCells: {} as Record<string, any>,
+  highlighted: [] as HTMLElement[],
+  loading: false,
+  relations: [] as any[],
   currentCell: { rowId: '', colId: '', rowName: '', colName: '', colValue: '' },
 });
 
@@ -501,6 +514,12 @@ function handleReportInitialized(container: HTMLElement) {
       fetchSummaryTraceClickableCells();
     } else {
       clearSummaryTraceHighlights();
+    }
+
+    if (indicatorRelations.value.active) {
+      fetchIndicatorRelationsClickableCells();
+    } else {
+      clearIndicatorRelationsHighlights();
     }
 
     if (cellFillInstruction.value.active) {
@@ -988,6 +1007,7 @@ function enterFormulaTraceMode() {
   if (calcTrace.value.active) exitCalcTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
+  if (indicatorRelations.value.active) exitIndicatorRelationsMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   formulaTrace.value.active = true;
@@ -1216,6 +1236,7 @@ function enterCalcTraceMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
+  if (indicatorRelations.value.active) exitIndicatorRelationsMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   calcTrace.value.active = true;
@@ -1353,6 +1374,7 @@ function enterDataModHistoryMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
   if (calcTrace.value.active) exitCalcTraceMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
+  if (indicatorRelations.value.active) exitIndicatorRelationsMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   dataModHistory.value.active = true;
@@ -1501,6 +1523,7 @@ function enterSummaryTraceMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
   if (calcTrace.value.active) exitCalcTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
+  if (indicatorRelations.value.active) exitIndicatorRelationsMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   summaryTrace.value.active = true;
@@ -1659,12 +1682,181 @@ async function onSummaryTraceCellClick(
   }
 }
 
+// Indicator Relations Logic
+function enterIndicatorRelationsMode() {
+  if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (calcTrace.value.active) exitCalcTraceMode();
+  if (dataModHistory.value.active) exitDataModHistoryMode();
+  if (summaryTrace.value.active) exitSummaryTraceMode();
+  if (cellFillInstruction.value.active) exitCellFillInstructionMode();
+
+  indicatorRelations.value.active = true;
+  notification.success({
+    message: '指标关系已启用',
+    description: '点击高亮的单元格查看指标关联关系',
+    duration: 3,
+  });
+  fetchIndicatorRelationsClickableCells();
+}
+
+function exitIndicatorRelationsMode() {
+  indicatorRelations.value.active = false;
+  clearIndicatorRelationsHighlights();
+  indicatorRelationDrawerVisible.value = false;
+  indicatorRelations.value.relations = [];
+  indicatorRelations.value.currentCell = {
+    rowId: '',
+    colId: '',
+    rowName: '',
+    colName: '',
+    colValue: '',
+  };
+  notification.info({
+    message: '指标关系已关闭',
+    description: '指标关系模式已退出',
+    duration: 2,
+  });
+}
+
+function clearIndicatorRelationsHighlights() {
+  if (!indicatorRelations.value.highlighted) return;
+  indicatorRelations.value.highlighted.forEach((cell: HTMLElement) => {
+    try {
+      cell.classList.remove(
+        'cell-indicator-relations-clickable',
+        'cell-b_orange',
+      );
+      cell.style.backgroundColor = '';
+      cell.style.border = '';
+      cell.style.cursor = '';
+      cell.title = '';
+      // @ts-ignore
+      if (cell.__indicator_relations_click_handler__) {
+        // @ts-ignore
+        cell.removeEventListener(
+          'click',
+          // @ts-ignore
+          cell.__indicator_relations_click_handler__,
+        );
+        // @ts-ignore
+        delete cell.__indicator_relations_click_handler__;
+      }
+    } catch {}
+  });
+  indicatorRelations.value.highlighted = [];
+}
+
+async function fetchIndicatorRelationsClickableCells() {
+  try {
+    const data = await getIndicatorRelationsClickableCells({
+      bankId: bankId.value || '',
+      reportId: reportId.value || '',
+      dataDate: dataDate.value || '',
+    });
+
+    if (data) {
+      indicatorRelations.value.clickableCells = data;
+      highlightIndicatorRelationsCells();
+    } else {
+      message.warning('暂无指标关系数据');
+    }
+  } catch (error: any) {
+    message.error(error.message || '获取指标关系单元格失败');
+  }
+}
+
+function highlightIndicatorRelationsCells() {
+  clearIndicatorRelationsHighlights();
+  const container = getContainer();
+  if (!container) return;
+
+  Object.keys(indicatorRelations.value.clickableCells || {}).forEach((key) => {
+    const info = indicatorRelations.value.clickableCells[key] || {};
+    const parts = key.split('#');
+    const rowId = parts[0] || '';
+    const colId = parts[parts.length - 1] || '';
+    const cell = findCell(container, key, info);
+
+    if (cell) {
+      cell.classList.remove(
+        'cell-red',
+        'cell-yellow',
+        'cell-green',
+        'cell-blue',
+        'cell-warning',
+      );
+      cell.classList.add('cell-indicator-relations-clickable', 'cell-b_orange');
+      Object.assign(cell.style, {
+        backgroundColor: 'rgba(255, 159, 67, 0.25)',
+        border: '2px solid #ff9f43',
+        position: 'relative',
+        cursor: 'pointer',
+      });
+      cell.title = '指标关系';
+
+      const handler = (evt: Event) => {
+        evt.preventDefault();
+        evt.stopPropagation();
+        onIndicatorRelationsCellClick(rowId, colId, info, cell);
+      };
+      // @ts-ignore
+      cell.__indicator_relations_click_handler__ = handler;
+      cell.addEventListener('click', handler);
+      indicatorRelations.value.highlighted.push(cell);
+    }
+  });
+}
+
+async function onIndicatorRelationsCellClick(
+  rowId: string,
+  colId: string,
+  cellInfo: any,
+  cell: HTMLElement,
+) {
+  indicatorRelations.value.currentCell = buildCurrentCellInfo(
+    cell,
+    rowId,
+    colId,
+    cellInfo,
+  );
+  indicatorRelationDrawerVisible.value = true;
+  indicatorRelations.value.loading = true;
+
+  try {
+    const data = await getIndicatorRelationsCellExpandedData({
+      dataDate: dataDate.value || '',
+      rowId,
+      colId,
+      reportId: reportId.value || '',
+      bankId: bankId.value || '',
+    });
+
+    let datas: any[] = [];
+    if (Array.isArray(data?.datas)) {
+      datas = data.datas;
+    } else if (Array.isArray(data)) {
+      datas = data;
+    }
+
+    indicatorRelations.value.relations = datas;
+    if (datas.length === 0) {
+      message.warning('暂无指标关系数据');
+    }
+  } catch (error: any) {
+    indicatorRelations.value.relations = [];
+    message.error(error.message || '加载指标关系数据失败');
+  } finally {
+    indicatorRelations.value.loading = false;
+  }
+}
+
 // Fill Instructions Logic
 function enterCellFillInstructionMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
   if (calcTrace.value.active) exitCalcTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
+  if (indicatorRelations.value.active) exitIndicatorRelationsMode();
 
   cellFillInstruction.value.active = true;
   cellFillInstruction.value.sidebarVisible = true;
@@ -1839,6 +2031,12 @@ function handleExtendedOperation(command: string) {
         : enterSummaryTraceMode();
       break;
     }
+    case 'indicatorRelations': {
+      indicatorRelations.value.active
+        ? exitIndicatorRelationsMode()
+        : enterIndicatorRelationsMode();
+      break;
+    }
     default: {
       message.info('功能开发中');
     }
@@ -1894,6 +2092,7 @@ function onReportSelect(val: any) {
   clearCalcTraceHighlights();
   clearDataModHistoryHighlights();
   clearSummaryTraceHighlights();
+  clearIndicatorRelationsHighlights();
   clearCellFillInstructionHighlights();
 
   // 仅更新浏览器地址栏，不触发 Vue Router 导航（避免 vben5 框架创建新标签页）
@@ -2115,6 +2314,7 @@ onBeforeUnmount(() => {
               :calc-trace="calcTrace"
               :data-mod-history="dataModHistory"
               :summary-trace="summaryTrace"
+              :indicator-relations="indicatorRelations"
               :cell-fill-instruction="cellFillInstruction"
               :permissions="extendedPermissions"
               @command="handleExtendedOperation"
@@ -2122,6 +2322,7 @@ onBeforeUnmount(() => {
               @exit-calc-trace="exitCalcTraceMode"
               @exit-data-mod-history="exitDataModHistoryMode"
               @exit-summary-trace="exitSummaryTraceMode"
+              @exit-indicator-relations="exitIndicatorRelationsMode"
               @exit-instructions="exitCellFillInstructionMode"
             />
           </div>
@@ -2274,6 +2475,14 @@ onBeforeUnmount(() => {
       :total="summaryTrace.total"
       :cell-info="summaryTrace.currentCell"
       @close="summaryTraceDrawerVisible = false"
+    />
+    <IndicatorRelationDrawer
+      v-if="indicatorRelationDrawerVisible"
+      v-model:visible="indicatorRelationDrawerVisible"
+      :loading="indicatorRelations.loading"
+      :relations="indicatorRelations.relations"
+      :cell-info="indicatorRelations.currentCell"
+      @close="indicatorRelationDrawerVisible = false"
     />
 
     <FillInstructionSidebar

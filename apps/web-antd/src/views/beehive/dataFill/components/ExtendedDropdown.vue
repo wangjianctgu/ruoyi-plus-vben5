@@ -21,6 +21,7 @@ interface Props {
   calcTrace?: any;
   dataModHistory: any;
   summaryTrace?: any;
+  indicatorRelations?: any;
   cellFillInstruction?: any;
   permissions: Record<string, boolean>;
 }
@@ -33,6 +34,7 @@ const emit = defineEmits([
   'exitCalcTrace',
   'exitDataModHistory',
   'exitSummaryTrace',
+  'exitIndicatorRelations',
   'exitInstructions',
 ]);
 
@@ -70,6 +72,14 @@ const activeModes = computed(() => {
       action: () => emit('exitSummaryTrace'),
     });
   }
+  if (props.indicatorRelations?.active) {
+    modes.push({
+      key: 'indicatorRelations',
+      label: '指标关系',
+      type: 'geekblue',
+      action: () => emit('exitIndicatorRelations'),
+    });
+  }
   if (props.cellFillInstruction?.active) {
     modes.push({
       key: 'instructions',
@@ -97,6 +107,7 @@ function handleCommand(key: string) {
           calcTrace?.loading ||
           dataModHistory?.loading ||
           summaryTrace?.loading ||
+          indicatorRelations?.loading ||
           cellFillInstruction?.loading,
       }"
     >
@@ -168,6 +179,13 @@ function handleCommand(key: string) {
             汇总追溯
           </Menu.Item>
           <Menu.Item
+            key="indicatorRelations"
+            :class="{ 'active-item': indicatorRelations?.active }"
+          >
+            <template #icon><LinkOutlined /></template>
+            指标关系
+          </Menu.Item>
+          <Menu.Item
             key="instructions"
             :class="{ 'active-item': cellFillInstruction?.active }"
           >
@@ -181,10 +199,6 @@ function handleCommand(key: string) {
           <Menu.Item key="auditQuery">
             <template #icon><FileTextOutlined /></template>
             审核查询
-          </Menu.Item>
-          <Menu.Item key="indicatorRelations">
-            <template #icon><LinkOutlined /></template>
-            指标关系
           </Menu.Item>
           <Menu.Item key="dataAnalysis">
             <template #icon><BarChartOutlined /></template>
