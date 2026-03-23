@@ -43,6 +43,8 @@ import {
   getCalculateTraceClickableCells,
   getCellFillInstructionCellExpandedData,
   getCellFillInstructionClickableCells,
+  getDataAnalysisCellExpandedData,
+  getDataAnalysisClickableCells,
   getDataModHistoryCellExpandedData,
   getDataModHistoryClickableCells,
   getFormulaCellExpandedData,
@@ -74,6 +76,7 @@ import FillInstructionSidebar from './components/FillInstructionSidebar.vue';
 import FormulaTraceDrawer from './components/FormulaTraceDrawer.vue';
 import IndicatorRelationDrawer from './components/IndicatorRelationDrawer.vue';
 import ImportDialog from './components/ImportDialog.vue';
+import DataAnalysisDrawer from './components/DataAnalysisDrawer.vue';
 import TotalTraceDrawer from './components/TotalTraceDrawer.vue';
 import VerifyCellDetailModal from './components/VerifyCellDetailModal.vue';
 
@@ -155,6 +158,7 @@ const formulaDrawerVisible = ref(false);
 const calcTraceVisible = ref(false);
 const summaryTraceDrawerVisible = ref(false);
 const indicatorRelationDrawerVisible = ref(false);
+const dataAnalysisDrawerVisible = ref(false);
 const batchResultVisible = ref(false);
 const fillInstructionWindowState = ref(
   createDefaultFillInstructionWindowState(),
@@ -208,6 +212,24 @@ const indicatorRelations = ref({
   loading: false,
   relations: [] as any[],
   currentCell: { rowId: '', colId: '', rowName: '', colName: '', colValue: '' },
+});
+
+const dataAnalysis = ref({
+  active: false,
+  clickableCells: null as null | Record<string, any>,
+  highlighted: [] as HTMLElement[],
+  loading: false,
+  analysisData: [] as any[],
+  currentCell: {
+    rowId: '',
+    colId: '',
+    rowName: '',
+    colName: '',
+    colValue: '',
+    reportId: '',
+    bankId: '',
+    dataDate: '',
+  },
 });
 
 const cellFillInstruction = ref({
@@ -520,6 +542,12 @@ function handleReportInitialized(container: HTMLElement) {
       fetchIndicatorRelationsClickableCells();
     } else {
       clearIndicatorRelationsHighlights();
+    }
+
+    if (dataAnalysis.value.active) {
+      fetchDataAnalysisClickableCells();
+    } else {
+      clearDataAnalysisHighlights();
     }
 
     if (cellFillInstruction.value.active) {
@@ -1008,6 +1036,7 @@ function enterFormulaTraceMode() {
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
   if (indicatorRelations.value.active) exitIndicatorRelationsMode();
+  if (dataAnalysis.value.active) exitDataAnalysisMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   formulaTrace.value.active = true;
@@ -1237,6 +1266,7 @@ function enterCalcTraceMode() {
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
   if (indicatorRelations.value.active) exitIndicatorRelationsMode();
+  if (dataAnalysis.value.active) exitDataAnalysisMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   calcTrace.value.active = true;
@@ -1375,6 +1405,7 @@ function enterDataModHistoryMode() {
   if (calcTrace.value.active) exitCalcTraceMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
   if (indicatorRelations.value.active) exitIndicatorRelationsMode();
+  if (dataAnalysis.value.active) exitDataAnalysisMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   dataModHistory.value.active = true;
@@ -1524,6 +1555,7 @@ function enterSummaryTraceMode() {
   if (calcTrace.value.active) exitCalcTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (indicatorRelations.value.active) exitIndicatorRelationsMode();
+  if (dataAnalysis.value.active) exitDataAnalysisMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   summaryTrace.value.active = true;
@@ -1688,6 +1720,7 @@ function enterIndicatorRelationsMode() {
   if (calcTrace.value.active) exitCalcTraceMode();
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
+  if (dataAnalysis.value.active) exitDataAnalysisMode();
   if (cellFillInstruction.value.active) exitCellFillInstructionMode();
 
   indicatorRelations.value.active = true;
@@ -1850,6 +1883,218 @@ async function onIndicatorRelationsCellClick(
   }
 }
 
+// Data Analysis Logic
+function enterDataAnalysisMode() {
+  if (formulaTrace.value.active) exitFormulaTraceMode();
+  if (calcTrace.value.active) exitCalcTraceMode();
+  if (dataModHistory.value.active) exitDataModHistoryMode();
+  if (summaryTrace.value.active) exitSummaryTraceMode();
+  if (indicatorRelations.value.active) exitIndicatorRelationsMode();
+  if (cellFillInstruction.value.active) exitCellFillInstructionMode();
+
+  dataAnalysis.value.active = true;
+  notification.success({
+    message: '数据分析已启用',
+    description: '点击高亮的单元格查看本期、上期、同比等分析数据',
+    duration: 3,
+  });
+  fetchDataAnalysisClickableCells();
+}
+
+function exitDataAnalysisMode() {
+  dataAnalysis.value.active = false;
+  clearDataAnalysisHighlights();
+  dataAnalysisDrawerVisible.value = false;
+  dataAnalysis.value.analysisData = [];
+  dataAnalysis.value.clickableCells = null;
+  dataAnalysis.value.currentCell = {
+    rowId: '',
+    colId: '',
+    rowName: '',
+    colName: '',
+    colValue: '',
+    reportId: '',
+    bankId: '',
+    dataDate: '',
+  };
+  notification.info({
+    message: '数据分析已关闭',
+    description: '数据分析模式已退出',
+    duration: 2,
+  });
+}
+
+function clearDataAnalysisHighlights() {
+  if (!dataAnalysis.value.highlighted) return;
+  dataAnalysis.value.highlighted.forEach((cell: HTMLElement) => {
+    try {
+      cell.classList.remove('cell-data-analysis-clickable', 'cell-b_orange');
+      cell.style.backgroundColor = '';
+      cell.style.border = '';
+      cell.style.cursor = '';
+      cell.title = '';
+      // @ts-ignore
+      if (cell.__data_analysis_click_handler__) {
+        // @ts-ignore
+        cell.removeEventListener(
+          'click',
+          // @ts-ignore
+          cell.__data_analysis_click_handler__,
+        );
+        // @ts-ignore
+        delete cell.__data_analysis_click_handler__;
+      }
+    } catch {}
+  });
+  dataAnalysis.value.highlighted = [];
+}
+
+function buildDataAnalysisClickableCellsFromDom() {
+  const container = getContainer();
+  const cells: Record<string, any> = {};
+  if (!container) {
+    return cells;
+  }
+
+  const nodeList = container.querySelectorAll('tr[id] td[c] input');
+  nodeList.forEach((node) => {
+    const cellInput = node as HTMLInputElement;
+    const cell = cellInput.closest('td') as HTMLElement | null;
+    const rowId = cellInput.closest('tr')?.id || '';
+    const colId =
+      cellInput.getAttribute('cid') ||
+      cell?.getAttribute('cid') ||
+      cell?.getAttribute('c') ||
+      '';
+
+    if (!cell || !rowId || !colId) return;
+
+    const key = `${rowId}#${colId}`;
+    if (!cells[key]) {
+      cells[key] = {
+        row: { rowId },
+        col: { colId },
+        value: cellInput.value || cell.innerText?.trim() || '0',
+      };
+    }
+  });
+
+  return cells;
+}
+
+async function fetchDataAnalysisClickableCells() {
+  try {
+    const data = await getDataAnalysisClickableCells({
+      bankId: bankId.value || '',
+      reportId: reportId.value || '',
+      dataDate: dataDate.value || '',
+    });
+
+    if (data === null || data === undefined) {
+      dataAnalysis.value.clickableCells = buildDataAnalysisClickableCellsFromDom();
+    } else {
+      dataAnalysis.value.clickableCells = data;
+    }
+
+    highlightDataAnalysisCells();
+
+    if (
+      !dataAnalysis.value.clickableCells ||
+      Object.keys(dataAnalysis.value.clickableCells).length === 0
+    ) {
+      message.warning('暂无可分析的单元格');
+    }
+  } catch (error: any) {
+    message.error(error.message || '获取数据分析单元格失败');
+  }
+}
+
+function highlightDataAnalysisCells() {
+  clearDataAnalysisHighlights();
+  const container = getContainer();
+  if (!container) return;
+
+  Object.keys(dataAnalysis.value.clickableCells || {}).forEach((key) => {
+    const info = dataAnalysis.value.clickableCells?.[key] || {};
+    const parts = key.split('#');
+    const rowId = parts[0] || '';
+    const colId = parts[parts.length - 1] || '';
+    const cell = findCell(container, key, info);
+
+    if (cell) {
+      cell.classList.remove(
+        'cell-red',
+        'cell-yellow',
+        'cell-green',
+        'cell-blue',
+        'cell-warning',
+      );
+      cell.classList.add('cell-data-analysis-clickable', 'cell-b_orange');
+      Object.assign(cell.style, {
+        backgroundColor: 'rgba(22, 119, 255, 0.16)',
+        border: '2px solid #1677ff',
+        position: 'relative',
+        cursor: 'pointer',
+      });
+      cell.title = '数据分析';
+
+      const handler = (evt: Event) => {
+        evt.preventDefault();
+        evt.stopPropagation();
+        onDataAnalysisCellClick(rowId, colId, info, cell);
+      };
+      // @ts-ignore
+      cell.__data_analysis_click_handler__ = handler;
+      cell.addEventListener('click', handler);
+      dataAnalysis.value.highlighted.push(cell);
+    }
+  });
+}
+
+async function onDataAnalysisCellClick(
+  rowId: string,
+  colId: string,
+  cellInfo: any,
+  cell: HTMLElement,
+) {
+  dataAnalysis.value.currentCell = {
+    ...buildCurrentCellInfo(cell, rowId, colId, cellInfo),
+    reportId: reportId.value || '',
+    bankId: bankId.value || '',
+    dataDate: dataDate.value || '',
+  };
+  dataAnalysis.value.analysisData = [];
+  dataAnalysis.value.loading = true;
+  dataAnalysisDrawerVisible.value = true;
+
+  try {
+    const data = await getDataAnalysisCellExpandedData({
+      dataDate: dataDate.value || '',
+      rowId,
+      colId,
+      reportId: reportId.value || '',
+      bankId: bankId.value || '',
+    });
+
+    let datas: any[] = [];
+    if (Array.isArray(data?.datas)) {
+      datas = data.datas;
+    } else if (Array.isArray(data)) {
+      datas = data;
+    }
+
+    dataAnalysis.value.analysisData = datas;
+    if (datas.length === 0) {
+      message.warning('暂无数据分析数据');
+    }
+  } catch (error: any) {
+    dataAnalysis.value.analysisData = [];
+    message.error(error.message || '加载数据分析数据失败');
+  } finally {
+    dataAnalysis.value.loading = false;
+  }
+}
+
 // Fill Instructions Logic
 function enterCellFillInstructionMode() {
   if (formulaTrace.value.active) exitFormulaTraceMode();
@@ -1857,6 +2102,7 @@ function enterCellFillInstructionMode() {
   if (dataModHistory.value.active) exitDataModHistoryMode();
   if (summaryTrace.value.active) exitSummaryTraceMode();
   if (indicatorRelations.value.active) exitIndicatorRelationsMode();
+  if (dataAnalysis.value.active) exitDataAnalysisMode();
 
   cellFillInstruction.value.active = true;
   cellFillInstruction.value.sidebarVisible = true;
@@ -2037,6 +2283,12 @@ function handleExtendedOperation(command: string) {
         : enterIndicatorRelationsMode();
       break;
     }
+    case 'dataAnalysis': {
+      dataAnalysis.value.active
+        ? exitDataAnalysisMode()
+        : enterDataAnalysisMode();
+      break;
+    }
     default: {
       message.info('功能开发中');
     }
@@ -2093,6 +2345,7 @@ function onReportSelect(val: any) {
   clearDataModHistoryHighlights();
   clearSummaryTraceHighlights();
   clearIndicatorRelationsHighlights();
+  clearDataAnalysisHighlights();
   clearCellFillInstructionHighlights();
 
   // 仅更新浏览器地址栏，不触发 Vue Router 导航（避免 vben5 框架创建新标签页）
@@ -2315,6 +2568,7 @@ onBeforeUnmount(() => {
               :data-mod-history="dataModHistory"
               :summary-trace="summaryTrace"
               :indicator-relations="indicatorRelations"
+              :data-analysis="dataAnalysis"
               :cell-fill-instruction="cellFillInstruction"
               :permissions="extendedPermissions"
               @command="handleExtendedOperation"
@@ -2323,6 +2577,7 @@ onBeforeUnmount(() => {
               @exit-data-mod-history="exitDataModHistoryMode"
               @exit-summary-trace="exitSummaryTraceMode"
               @exit-indicator-relations="exitIndicatorRelationsMode"
+              @exit-data-analysis="exitDataAnalysisMode"
               @exit-instructions="exitCellFillInstructionMode"
             />
           </div>
@@ -2483,6 +2738,14 @@ onBeforeUnmount(() => {
       :relations="indicatorRelations.relations"
       :cell-info="indicatorRelations.currentCell"
       @close="indicatorRelationDrawerVisible = false"
+    />
+    <DataAnalysisDrawer
+      v-if="dataAnalysisDrawerVisible"
+      v-model:visible="dataAnalysisDrawerVisible"
+      :loading="dataAnalysis.loading"
+      :analysis-data="dataAnalysis.analysisData"
+      :cell-info="dataAnalysis.currentCell"
+      @close="dataAnalysisDrawerVisible = false"
     />
 
     <FillInstructionSidebar

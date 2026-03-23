@@ -22,6 +22,7 @@ interface Props {
   dataModHistory: any;
   summaryTrace?: any;
   indicatorRelations?: any;
+  dataAnalysis?: any;
   cellFillInstruction?: any;
   permissions: Record<string, boolean>;
 }
@@ -35,6 +36,7 @@ const emit = defineEmits([
   'exitDataModHistory',
   'exitSummaryTrace',
   'exitIndicatorRelations',
+  'exitDataAnalysis',
   'exitInstructions',
 ]);
 
@@ -80,6 +82,14 @@ const activeModes = computed(() => {
       action: () => emit('exitIndicatorRelations'),
     });
   }
+  if (props.dataAnalysis?.active) {
+    modes.push({
+      key: 'dataAnalysis',
+      label: '数据分析',
+      type: 'cyan',
+      action: () => emit('exitDataAnalysis'),
+    });
+  }
   if (props.cellFillInstruction?.active) {
     modes.push({
       key: 'instructions',
@@ -108,6 +118,7 @@ function handleCommand(key: string) {
           dataModHistory?.loading ||
           summaryTrace?.loading ||
           indicatorRelations?.loading ||
+          dataAnalysis?.loading ||
           cellFillInstruction?.loading,
       }"
     >
@@ -200,7 +211,10 @@ function handleCommand(key: string) {
             <template #icon><FileTextOutlined /></template>
             审核查询
           </Menu.Item>
-          <Menu.Item key="dataAnalysis">
+          <Menu.Item
+            key="dataAnalysis"
+            :class="{ 'active-item': dataAnalysis?.active }"
+          >
             <template #icon><BarChartOutlined /></template>
             数据分析
           </Menu.Item>

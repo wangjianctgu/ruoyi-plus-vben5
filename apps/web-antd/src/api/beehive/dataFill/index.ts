@@ -324,6 +324,14 @@ export function getIndicatorRelationsCellExpandedData(params: any) {
   return getCellExpandedData('cellRel', params);
 }
 
+export function getDataAnalysisClickableCells(params: any) {
+  return getClickableCells('dataAnalysis', params);
+}
+
+export function getDataAnalysisCellExpandedData(params: any) {
+  return getCellExpandedData('dataAnalysis', params);
+}
+
 /**
  * 获取报表状态树 (机构+报表树结构)
  */
