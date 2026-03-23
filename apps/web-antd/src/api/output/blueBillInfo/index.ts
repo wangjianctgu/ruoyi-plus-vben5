@@ -1,6 +1,7 @@
 /**
  * 蓝票信息 API
  */
+import { commonExport } from '#/api/helper';
 import { requestClient } from '#/api/request';
 import type { BlueBillInfo, BillInfoQuery, CheckRefuseParams } from './model';
 
@@ -35,6 +36,10 @@ export function checkAgreeBillInfo(billIds: string) {
  */
 export function checkRefuseBillInfo(data: CheckRefuseParams) {
   return requestClient.post('/output/blueBillInfo/check/refuse', data);
+}
+
+export function exportCheckBillInfo(data: Partial<BillInfoQuery>) {
+  return commonExport('/output/blueBillInfo/check/export', data);
 }
 
 // ==================== 编辑相关 ====================
@@ -77,6 +82,10 @@ export function undoBillInfo(billIds: string) {
   return requestClient.post(`/output/blueBillInfo/edit/undo/${billIds}`);
 }
 
+export function exportEditBillInfo(data: Partial<BillInfoQuery>) {
+  return commonExport('/output/blueBillInfo/edit/export', data);
+}
+
 // ==================== 开票相关 ====================
 
 /**
@@ -103,11 +112,26 @@ export function invoiceAgreeBillInfo(billIds: string) {
   return requestClient.post(`/output/blueBillInfo/invoice/agree/${billIds}`);
 }
 
+export function invoiceAgreeBillInfoRaw(billIds: string) {
+  return requestClient.post<{ code: number; data?: any; msg?: string }>(
+    `/output/blueBillInfo/invoice/agree/${billIds}`,
+    undefined,
+    {
+      errorMessageMode: 'none',
+      isTransformResponse: false,
+    },
+  );
+}
+
 /**
  * 撤销提交
  */
 export function invoiceRefuseBillInfo(billIds: string) {
   return requestClient.post(`/output/blueBillInfo/invoice/refuse/${billIds}`);
+}
+
+export function exportInvoiceBillInfo(data: Partial<BillInfoQuery>) {
+  return commonExport('/output/blueBillInfo/invoice/export', data);
 }
 
 // ==================== 完成相关 ====================
@@ -147,4 +171,8 @@ export function completeDownloadBillInfo(data: {
  */
 export function completeAgainBillInfo(billIds: string) {
   return requestClient.post(`/output/blueBillInfo/complete/again/${billIds}`);
+}
+
+export function exportCompleteBillInfo(data: Partial<BillInfoQuery>) {
+  return commonExport('/output/blueBillInfo/complete/export', data);
 }

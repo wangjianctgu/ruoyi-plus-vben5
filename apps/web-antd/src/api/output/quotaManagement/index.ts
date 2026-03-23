@@ -85,6 +85,17 @@ export function quotaManagementSendSms(data: LoginDpptParams) {
   return requestClient.putWithMsg<void>(Api.sendSms, data);
 }
 
+export function quotaManagementSendSmsRaw(data: LoginDpptParams) {
+  return requestClient.put<{ code: number; data?: any; msg?: string }>(
+    Api.sendSms,
+    data,
+    {
+      errorMessageMode: 'none',
+      isTransformResponse: false,
+    },
+  );
+}
+
 /**
  * 电子税局登录
  * @param data 请求参数
@@ -92,6 +103,17 @@ export function quotaManagementSendSms(data: LoginDpptParams) {
  */
 export function quotaManagementLoginDppt(data: LoginDpptParams) {
   return requestClient.putWithMsg<void>(Api.loginDppt, data);
+}
+
+export function quotaManagementLoginDpptRaw(data: LoginDpptParams) {
+  return requestClient.put<{ code: number; data?: any; msg?: string }>(
+    Api.loginDppt,
+    data,
+    {
+      errorMessageMode: 'none',
+      isTransformResponse: false,
+    },
+  );
 }
 
 /**
@@ -103,6 +125,17 @@ export function quotaManagementGetFaceImg(data: GetFaceImgParams) {
   return requestClient.putWithMsg<void>(Api.getFaceImg, data);
 }
 
+export function quotaManagementGetFaceImgRaw(data: GetFaceImgParams) {
+  return requestClient.put<{ code: number; data?: any; msg?: string }>(
+    Api.getFaceImg,
+    data,
+    {
+      errorMessageMode: 'none',
+      isTransformResponse: false,
+    },
+  );
+}
+
 /**
  * 获取人脸认证状态
  * @param data 请求参数
@@ -110,6 +143,17 @@ export function quotaManagementGetFaceImg(data: GetFaceImgParams) {
  */
 export function quotaManagementGetFaceState(data: GetFaceStateParams) {
   return requestClient.putWithMsg<void>(Api.getFaceState, data);
+}
+
+export function quotaManagementGetFaceStateRaw(data: GetFaceStateParams) {
+  return requestClient.put<{ code: number; data?: any; msg?: string }>(
+    Api.getFaceState,
+    data,
+    {
+      errorMessageMode: 'none',
+      isTransformResponse: false,
+    },
+  );
 }
 
 /**

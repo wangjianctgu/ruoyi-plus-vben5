@@ -48,6 +48,9 @@ export const DictEnum = {
   OUTPUT_SHARE_TAX_CODE: 'output_share_tax_code', // 减免政策代码
   OUTPUT_IS_USE_FLAG: 'output_is_use_flag', // 是否用于开票
   OUTPUT_DIGITAL_FAPIAO_TYPE: 'output_digital_fapiao_type', // 发票种类
+  OUTPUT_ISSUE_TYPE: 'output_issue_type', // 开具种类
+  OUTPUT_PDFSTATUS: 'output_pdfstatus', // PDF制版状态
+  OUTPUT_IS_REVERSE: 'output_is_reverse', // 红冲状态
   INPUT_SERVICE_TYPE: 'input_service_type', // 开票服务类型
   INPUT_ROLE_TYPE: 'input_role_type', // 责任人类型
   INPUT_CONFIG_STATUS: 'input_config_status', // 配置状态
