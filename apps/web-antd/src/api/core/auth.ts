@@ -83,6 +83,7 @@ export async function loginApi(data: AuthApi.LoginParams) {
     { ...data, clientId },
     {
       encrypt: true,
+      errorMessageMode: 'modal',
     },
   );
 }

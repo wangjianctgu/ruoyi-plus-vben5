@@ -47,6 +47,26 @@ const coreRoutes: RouteRecordRaw[] = [
     path: '/social-callback',
   },
   {
+    component: () => import('#/views/license/index.vue'),
+    meta: {
+      hideInMenu: true,
+      hideInTab: true,
+      title: 'License',
+    },
+    name: 'ViewLicense',
+    path: '/viewslicense',
+  },
+  {
+    component: () => import('#/views/license/hardware.vue'),
+    meta: {
+      hideInMenu: true,
+      hideInTab: true,
+      title: 'Hardware',
+    },
+    name: 'CopyHardware',
+    path: '/copyhardware',
+  },
+  {
     component: AuthPageLayout,
     meta: {
       hideInTab: true,

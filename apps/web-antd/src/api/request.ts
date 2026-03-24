@@ -296,6 +296,26 @@ function createRequestClient(baseURL: string) {
         // 没有data 将其他参数包装为data
         return other;
       }
+
+      if (code === 599) {
+        Modal.confirm({
+          title: 'License许可证书',
+          content: msg || 'License 校验失败',
+          okText: '联系商务',
+          cancelText: '取消',
+          centered: true,
+          onOk: () => {
+            Modal.info({
+              title: '商务联系方式',
+              content: 'TEL:13888888888',
+              okText: '知道了',
+              centered: true,
+            });
+          },
+        });
+        throw new Error(msg || 'License 校验失败');
+      }
+
       // 在此处根据自己项目的实际情况对不同的code执行不同的操作
       // 如果不希望中断当前请求，请return数据，否则直接抛出异常即可
       let timeoutMsg = '';
