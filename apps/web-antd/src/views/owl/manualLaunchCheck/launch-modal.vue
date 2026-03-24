@@ -67,7 +67,7 @@ async function handleConfirm() {
     modalApi.lock(true);
     await validate();
     await manualLaunchCheck({
-      jobIds: formData.value.jobIds,
+      workIds: formData.value.jobIds,
       dataDate: formData.value.dataDate,
     });
     emit('reload');

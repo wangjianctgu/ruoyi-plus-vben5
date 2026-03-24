@@ -80,11 +80,9 @@ function showDateDialog(row?: Job) {
   launchModalApi.open();
 }
 
-function handleJobLog(row: Job) {
-  const jobId = row.jobId || '0';
+function handleJobLog() {
   router.push({
-    path: '/owl/owlJobLogger',
-    query: { jobId },
+    path: '/owl/jobRun/owlJobLogger',
   });
 }
 </script>
@@ -106,7 +104,7 @@ function handleJobLog(row: Job) {
       <template #action="{ row }">
         <Space>
           <ghost-button @click="showDateDialog(row)">启动</ghost-button>
-          <ghost-button @click="handleJobLog(row)">调度日志</ghost-button>
+          <ghost-button @click="handleJobLog()">调度日志</ghost-button>
         </Space>
       </template>
     </BasicTable>
