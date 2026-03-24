@@ -138,7 +138,7 @@ async function handleAutoRegFlagChange(row: OwlTimedTask, checked: boolean) {
       taskId: row.taskId,
       taskName: row.taskName,
       runFreq: row.runFreq,
-      autoRegFlag: checked ? '1' : '0',
+      autoRegFlag: checked ? '0' : '1',
     });
     await tableApi.query();
   } finally {
@@ -171,7 +171,7 @@ async function handleAutoRegFlagChange(row: OwlTimedTask, checked: boolean) {
       </template>
       <template #autoRegFlag="{ row }">
         <Switch
-          :checked="row.autoRegFlag === '1'"
+          :checked="row.autoRegFlag === '0'"
           :loading="loading"
           checked-children="已启动"
           un-checked-children="未启动"
