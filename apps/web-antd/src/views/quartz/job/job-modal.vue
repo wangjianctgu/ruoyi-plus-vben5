@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -87,7 +87,7 @@ async function handleConfirm() {
 
     const api = isUpdate.value ? updateJob : addJob;
     await api(data);
-    message.success(isUpdate.value ? '修改成功' : '新增成功');
+    message.success(isUpdate.value ? '淇敼鎴愬姛' : '鏂板鎴愬姛');
     resetInitialized();
     emit('success');
     modalApi.close();
@@ -106,14 +106,18 @@ async function handleClosed() {
 const openCron = ref(false);
 const expression = ref('');
 
-function handleShowCron() {
-  const values = formApi.form.values;
+async function handleShowCron() {
+  const values = await formApi.getValues();
   expression.value = values.cronExpression || '';
   openCron.value = true;
 }
 
 function crontabFill(value: string) {
   formApi.setFieldValue('cronExpression', value);
+  openCron.value = false;
+}
+
+function handleHideCron() {
   openCron.value = false;
 }
 </script>
@@ -125,10 +129,8 @@ function crontabFill(value: string) {
         <div class="flex gap-2">
           <Input
             :value="formApi.form.values.cronExpression"
-            placeholder="请输入cron表达式"
-            @update:value="
-              (val: string) => formApi.setFieldValue('cronExpression', val)
-            "
+            placeholder="请输入 Cron 表达式"
+            @update:value="(val: string) => formApi.setFieldValue('cronExpression', val)"
           />
           <Button type="primary" @click="handleShowCron">生成表达式</Button>
         </div>
@@ -138,14 +140,17 @@ function crontabFill(value: string) {
 
   <Modal
     v-model:open="openCron"
-    title="Cron表达式生成器"
+    title="Cron琛ㄨ揪寮忕敓鎴愬櫒"
     :footer="null"
     width="800px"
+    destroy-on-close
+    @cancel="handleHideCron"
   >
     <Crontab
       v-model:expression="expression"
-      @hide="openCron = false"
+      @hide="handleHideCron"
       @fill="crontabFill"
     />
   </Modal>
 </template>
+

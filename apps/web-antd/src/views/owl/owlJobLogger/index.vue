@@ -3,7 +3,8 @@ import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -23,6 +24,7 @@ import { columns as loggerColumns } from './logger-data';
 
 const errorDialogVisible = ref(false);
 const errorDetailContent = ref('');
+const route = useRoute();
 
 // 存储选中的 jobId 和 dataDate
 const selectedJobId = ref('');
@@ -118,6 +120,26 @@ const [LoggerTable, loggerTableApi] = useVbenVxeGrid({
 const [JobLoggerTable, jobLoggerTableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions: jobLoggerGridOptions,
+});
+
+onMounted(async () => {
+  const routeJobId = route.query.jobId;
+  const jobId =
+    typeof routeJobId === 'string'
+      ? routeJobId
+      : Array.isArray(routeJobId)
+        ? routeJobId[0]
+        : '';
+
+  if (!jobId) {
+    return;
+  }
+
+  selectedJobId.value = jobId;
+  await loggerTableApi.formApi.setFieldValue('jobId', jobId);
+  await jobLoggerTableApi.formApi.setFieldValue('jobId', jobId);
+  await loggerTableApi.query();
+  await jobLoggerTableApi.query();
 });
 
 // 处理 Logger 表格行点击事件

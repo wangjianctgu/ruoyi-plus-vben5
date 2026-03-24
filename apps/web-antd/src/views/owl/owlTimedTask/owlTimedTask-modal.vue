@@ -183,71 +183,44 @@ function handleTaskIdChange(taskId: string) {
 const dayOffsetOptions = ref<Array<{ label: string; value: number }>>([]);
 
 function handleRunFreqChange(value: string) {
-  dayOffsetOptions.value = [];
+  formData.value.dayOffset = undefined;
+
+  const buildOptions = (max: number) =>
+    Array.from({ length: max }, (_, index) => {
+      const value = index + 1;
+      return {
+        label: String(value),
+        value,
+      };
+    });
+
   switch (value) {
     case 'D': {
-      // 每日
-      for (let i = -3; i <= 3; i++) {
-        dayOffsetOptions.value.push({
-          label: i === 0 ? '当天' : (i > 0 ? `后${i}天` : `前${Math.abs(i)}天`),
-          value: i,
-        });
-      }
-
-      break;
-    }
-    case 'M': {
-      // 每月
-      for (let i = -3; i <= 3; i++) {
-        dayOffsetOptions.value.push({
-          label: i === 0 ? '当月' : i > 0 ? `后${i}月` : `前${Math.abs(i)}月`,
-          value: i,
-        });
-      }
-
-      break;
-    }
-    case 'Q': {
-      // 每季
-      for (let i = -2; i <= 2; i++) {
-        dayOffsetOptions.value.push({
-          label: i === 0 ? '当季' : i > 0 ? `后${i}季` : `前${Math.abs(i)}季`,
-          value: i,
-        });
-      }
-
+      dayOffsetOptions.value = buildOptions(28);
       break;
     }
     case 'W': {
-      // 每周
-      for (let i = -3; i <= 3; i++) {
-        dayOffsetOptions.value.push({
-          label: i === 0 ? '当周' : i > 0 ? `后${i}周` : `前${Math.abs(i)}周`,
-          value: i,
-        });
-      }
-
+      dayOffsetOptions.value = buildOptions(6);
       break;
     }
-    case 'Y': {
-      // 每年
-      for (let i = -1; i <= 1; i++) {
-        dayOffsetOptions.value.push({
-          label: i === 0 ? '当年' : (i > 0 ? `后${i}年` : `前${Math.abs(i)}年`),
-          value: i,
-        });
-      }
-
+    case 'T': {
+      dayOffsetOptions.value = buildOptions(7);
       break;
     }
-    // No default
+    default: {
+      dayOffsetOptions.value = buildOptions(28);
+    }
   }
 }
 </script>
 
 <template>
   <BasicModal :title="title">
-    <Form layout="vertical">
+    <Form
+      layout="horizontal"
+      :label-col="{ style: { width: '100px' } }"
+      :wrapper-col="{ style: { width: 'calc(100% - 100px)' } }"
+    >
       <FormItem label="任务编号" v-bind="validateInfos.taskId">
         <Select
           v-model:value="formData.taskId"

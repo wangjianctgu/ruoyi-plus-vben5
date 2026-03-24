@@ -1,7 +1,6 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { Job } from '#/api/owl/job/model';
 
-import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -10,13 +9,11 @@ import { Modal, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import { jobOnlyRun } from '#/api/owl/jobOnlyRun';
-import { manualLaunchCheck } from '#/api/owl/manualLaunchCheck';
 
 import { columns, querySchema } from './data';
 import launchModal from './launch-modal.vue';
 
 const router = useRouter();
-const loading = ref(false);
 
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions: {
@@ -85,7 +82,10 @@ function showDateDialog(row?: Job) {
 
 function handleJobLog(row: Job) {
   const jobId = row.jobId || '0';
-  router.push(`/owl/owlJobLogger/index/${jobId}`);
+  router.push({
+    path: '/owl/owlJobLogger',
+    query: { jobId },
+  });
 }
 </script>
 
@@ -113,3 +113,4 @@ function handleJobLog(row: Job) {
     <LaunchModal @reload="tableApi.query()" />
   </Page>
 </template>
+

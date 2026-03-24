@@ -1,9 +1,6 @@
 import type { FormSchemaGetter } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { getPopupContainer } from '@vben/utils';
-
-import { getDictOptions } from '#/utils/dict';
 import { renderDict } from '#/utils/render';
 
 export const querySchema: FormSchemaGetter = () => [
@@ -38,9 +35,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'runFreq',
     width: 80,
     slots: {
-      default: ({ row }) => {
-        return renderDict(row.runFreq, 'owl_run_freq');
-      },
+      default: ({ row }) => renderDict(row.runFreq, 'owl_run_freq'),
     },
   },
   {
@@ -58,9 +53,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'autoRegFlag',
     width: 100,
     slots: {
-      default: ({ row }) => {
-        return row.autoRegFlag === '1' ? '是' : '否';
-      },
+      default: ({ row }) => renderDict(row.autoRegFlag, 'owl_auto_reg_flag'),
     },
   },
   {
@@ -75,9 +68,7 @@ export const columns: VxeGridProps['columns'] = [
     width: 100,
     showOverflow: 'tooltip',
     slots: {
-      default: ({ row }) => {
-        return renderDict(row.calendarFlag, 'owl_calendar_flag');
-      },
+      default: ({ row }) => renderDict(row.calendarFlag, 'owl_calendar_flag'),
     },
   },
   {
@@ -85,9 +76,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'serverNode',
     width: 100,
     slots: {
-      default: ({ row }) => {
-        return renderDict(row.serverNode, 'owl_server_node');
-      },
+      default: ({ row }) => renderDict(row.serverNode, 'owl_server_node'),
     },
   },
   {
@@ -96,6 +85,7 @@ export const columns: VxeGridProps['columns'] = [
     slots: { default: 'action' },
     title: '操作',
     resizable: false,
-    width: 120,
+    width: 180,
   },
 ];
+
