@@ -2,9 +2,9 @@
 import { computed } from 'vue';
 
 import {
+  ApartmentOutlined,
   BarChartOutlined,
   BlockOutlined,
-  CloudDownloadOutlined,
   DownOutlined,
   FileTextOutlined,
   HistoryOutlined,
@@ -23,6 +23,7 @@ interface Props {
   indicatorRelations?: any;
   dataAnalysis?: any;
   cellFillInstruction?: any;
+  downBankStatus?: any;
   permissions: Record<string, boolean>;
 }
 
@@ -37,6 +38,7 @@ const emit = defineEmits([
   'exitIndicatorRelations',
   'exitDataAnalysis',
   'exitInstructions',
+  'exitDownBankStatus',
 ]);
 
 const activeModes = computed(() => {
@@ -97,6 +99,14 @@ const activeModes = computed(() => {
       action: () => emit('exitInstructions'),
     });
   }
+  if (props.downBankStatus?.active) {
+    modes.push({
+      key: 'downBankStatus',
+      label: '下级机构状态',
+      type: 'cyan',
+      action: () => emit('exitDownBankStatus'),
+    });
+  }
   return modes;
 });
 
@@ -118,7 +128,8 @@ function handleCommand(key: string) {
           summaryTrace?.loading ||
           indicatorRelations?.loading ||
           dataAnalysis?.loading ||
-          cellFillInstruction?.loading,
+          cellFillInstruction?.loading ||
+          downBankStatus?.loading,
       }"
     >
       <span class="btn-content">
@@ -228,9 +239,12 @@ function handleCommand(key: string) {
 
           <Menu.Divider />
 
-          <Menu.Item key="downloadOrgStatus">
-            <template #icon><CloudDownloadOutlined /></template>
-            下载机构状态
+          <Menu.Item
+            key="downBankStatus"
+            :class="{ 'active-item': downBankStatus?.active }"
+          >
+            <template #icon><ApartmentOutlined /></template>
+            下级机构状态
           </Menu.Item>
         </Menu>
       </div>

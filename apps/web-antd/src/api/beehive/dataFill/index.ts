@@ -332,6 +332,10 @@ export function getDataAnalysisCellExpandedData(params: any) {
   return getCellExpandedData('dataAnalysis', params);
 }
 
+export function getDownBankCellExpandedData(params: any) {
+  return getCellExpandedData('downBank', params);
+}
+
 /**
  * 获取报表状态树 (机构+报表树结构)
  */

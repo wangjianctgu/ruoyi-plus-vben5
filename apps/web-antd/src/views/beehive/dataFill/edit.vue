@@ -47,6 +47,7 @@ import {
   getDataAnalysisClickableCells,
   getDataModHistoryCellExpandedData,
   getDataModHistoryClickableCells,
+  getDownBankCellExpandedData,
   getFormulaCellExpandedData,
   getFormulaClickableCells,
   getIndicatorRelationsCellExpandedData,
@@ -69,14 +70,15 @@ import AdjustReasonDialog from './components/AdjustReasonDialog.vue';
 import BankTreeSelect from './components/BankTreeSelect.vue';
 import BatchSubmitResult from './components/BatchSubmitResult.vue';
 import CalcTraceModal from './components/CalcTraceModal.vue';
+import DataAnalysisDrawer from './components/DataAnalysisDrawer.vue';
 import DataModHistoryDrawer from './components/DataModHistoryDrawer.vue';
 import DataTraceDrawer from './components/DataTraceDrawer.vue';
+import DownBankStatusDrawer from './components/DownBankStatusDrawer.vue';
 import ExtendedDropdown from './components/ExtendedDropdown.vue';
 import FillInstructionSidebar from './components/FillInstructionSidebar.vue';
 import FormulaTraceDrawer from './components/FormulaTraceDrawer.vue';
-import IndicatorRelationDrawer from './components/IndicatorRelationDrawer.vue';
 import ImportDialog from './components/ImportDialog.vue';
-import DataAnalysisDrawer from './components/DataAnalysisDrawer.vue';
+import IndicatorRelationDrawer from './components/IndicatorRelationDrawer.vue';
 import TotalTraceDrawer from './components/TotalTraceDrawer.vue';
 import VerifyCellDetailModal from './components/VerifyCellDetailModal.vue';
 
@@ -159,6 +161,7 @@ const calcTraceVisible = ref(false);
 const summaryTraceDrawerVisible = ref(false);
 const indicatorRelationDrawerVisible = ref(false);
 const dataAnalysisDrawerVisible = ref(false);
+const downBankStatusDrawerVisible = ref(false);
 const batchResultVisible = ref(false);
 const fillInstructionWindowState = ref(
   createDefaultFillInstructionWindowState(),
@@ -243,9 +246,16 @@ const cellFillInstruction = ref({
   currentCellInfo: null as any,
 });
 
+const downBankStatus = ref({
+  active: false,
+  loading: false,
+  statusData: [] as any[],
+});
+
 const extendedPermissions = ref({
   auditQuery: true,
   calcTrace: true,
+  downBankStatus: true,
   instructions: true,
   indicatorRelations: true,
   dataAnalysis: true,
@@ -338,6 +348,9 @@ async function loadReport() {
     }
     lastRenderedReportKey.value = requestReportKey;
     reportDisplayKey.value += 1;
+    if (downBankStatusDrawerVisible.value) {
+      void loadDownBankStatus();
+    }
     document.title = `数据填报 - ${res?.reportName || reportId.value}`;
     setTabTitle(`${reportId.value}(${bankId.value})`);
   } catch (error) {
@@ -1989,11 +2002,10 @@ async function fetchDataAnalysisClickableCells() {
       dataDate: dataDate.value || '',
     });
 
-    if (data === null || data === undefined) {
-      dataAnalysis.value.clickableCells = buildDataAnalysisClickableCellsFromDom();
-    } else {
-      dataAnalysis.value.clickableCells = data;
-    }
+    dataAnalysis.value.clickableCells =
+      data === null || data === undefined
+        ? buildDataAnalysisClickableCellsFromDom()
+        : data;
 
     highlightDataAnalysisCells();
 
@@ -2245,11 +2257,153 @@ async function onCellFillInstructionClick(
   }
 }
 
+function normalizeExpandedTreeData(data: any): any[] {
+  if (Array.isArray(data)) {
+    return data;
+  }
+  if (Array.isArray(data?.list)) {
+    return data.list;
+  }
+  if (Array.isArray(data?.treeData)) {
+    return data.treeData;
+  }
+  if (Array.isArray(data?.children)) {
+    return data.children;
+  }
+  return [];
+}
+
+async function fetchDownBankStatusData(targetBankId: string) {
+  const currentSummaryTypeId = (await ensureSummaryTypeId()) || '';
+  const data = await getDownBankCellExpandedData({
+    ssId: ssId.value || '',
+    taskTemplateId: taskTemplateId.value || '',
+    reportId: reportId.value || '',
+    bankId: targetBankId || '',
+    dataDate: dataDate.value || '',
+    summaryTypeId: currentSummaryTypeId,
+  });
+
+  return normalizeExpandedTreeData(data);
+}
+
+function replaceDownBankChildren(
+  nodes: any[],
+  targetBankId: string,
+  children: any[],
+): any[] {
+  return nodes.map((node) => {
+    if (node?.id === targetBankId) {
+      return {
+        ...node,
+        children,
+        leaf: children.length === 0,
+      };
+    }
+
+    if (Array.isArray(node?.children) && node.children.length > 0) {
+      return {
+        ...node,
+        children: replaceDownBankChildren(
+          node.children,
+          targetBankId,
+          children,
+        ),
+      };
+    }
+
+    return node;
+  });
+}
+
+async function loadDownBankStatus() {
+  if (!reportId.value || !bankId.value || !dataDate.value) {
+    downBankStatus.value.statusData = [];
+    return;
+  }
+
+  try {
+    downBankStatus.value.loading = true;
+    downBankStatus.value.statusData = await fetchDownBankStatusData(
+      bankId.value,
+    );
+    downBankStatus.value.active = downBankStatusDrawerVisible.value;
+  } catch (error: any) {
+    downBankStatus.value.statusData = [];
+    message.error(error?.message || '获取下级机构状态失败');
+  } finally {
+    downBankStatus.value.loading = false;
+  }
+}
+
+async function handleDownBankStatusExpand(targetBankId: string) {
+  if (!targetBankId) {
+    return;
+  }
+
+  try {
+    downBankStatus.value.loading = true;
+    const children = await fetchDownBankStatusData(targetBankId);
+    downBankStatus.value.statusData = replaceDownBankChildren(
+      downBankStatus.value.statusData,
+      targetBankId,
+      children,
+    );
+  } catch (error: any) {
+    message.error(error?.message || '加载下级机构状态失败');
+  } finally {
+    downBankStatus.value.loading = false;
+  }
+}
+
+function handleDownBankStatusNavigate(targetBankId: string) {
+  if (!targetBankId) {
+    return;
+  }
+
+  const query = new URLSearchParams(window.location.search);
+  query.set('reportId', reportId.value || '');
+  query.set('bankId', targetBankId);
+  query.set('taskTemplateId', taskTemplateId.value || '');
+  query.set('dataDate', dataDate.value || '');
+  if (ssId.value) {
+    query.set('ssId', ssId.value);
+  }
+
+  window.open(
+    `${window.location.pathname}?${query.toString()}`,
+    '_blank',
+    'noopener,noreferrer',
+  );
+}
+
+async function openDownBankStatusDrawer() {
+  if (!reportId.value || !bankId.value || !dataDate.value) {
+    message.warning('请先选择机构、报表和数据日期');
+    return;
+  }
+
+  downBankStatus.value.active = true;
+  downBankStatusDrawerVisible.value = true;
+  await loadDownBankStatus();
+}
+
+function exitDownBankStatusDrawer() {
+  downBankStatusDrawerVisible.value = false;
+  downBankStatus.value.active = false;
+}
+
 // Handle Operations form ExtendedDropdown
-function handleExtendedOperation(command: string) {
+async function handleExtendedOperation(command: string) {
   switch (command) {
     case 'calcTrace': {
       calcTrace.value.active ? exitCalcTraceMode() : enterCalcTraceMode();
+      break;
+    }
+    case 'dataAnalysis': {
+      dataAnalysis.value.active
+        ? exitDataAnalysisMode()
+        : enterDataAnalysisMode();
       break;
     }
     case 'dataModHistory': {
@@ -2258,10 +2412,24 @@ function handleExtendedOperation(command: string) {
         : enterDataModHistoryMode();
       break;
     }
+    case 'downBankStatus': {
+      if (downBankStatus.value.active) {
+        exitDownBankStatusDrawer();
+      } else {
+        await openDownBankStatusDrawer();
+      }
+      break;
+    }
     case 'formulaTrace': {
       formulaTrace.value.active
         ? exitFormulaTraceMode()
         : enterFormulaTraceMode();
+      break;
+    }
+    case 'indicatorRelations': {
+      indicatorRelations.value.active
+        ? exitIndicatorRelationsMode()
+        : enterIndicatorRelationsMode();
       break;
     }
     case 'instructions': {
@@ -2274,18 +2442,6 @@ function handleExtendedOperation(command: string) {
       summaryTrace.value.active
         ? exitSummaryTraceMode()
         : enterSummaryTraceMode();
-      break;
-    }
-    case 'indicatorRelations': {
-      indicatorRelations.value.active
-        ? exitIndicatorRelationsMode()
-        : enterIndicatorRelationsMode();
-      break;
-    }
-    case 'dataAnalysis': {
-      dataAnalysis.value.active
-        ? exitDataAnalysisMode()
-        : enterDataAnalysisMode();
       break;
     }
     default: {
@@ -2569,6 +2725,7 @@ onBeforeUnmount(() => {
               :indicator-relations="indicatorRelations"
               :data-analysis="dataAnalysis"
               :cell-fill-instruction="cellFillInstruction"
+              :down-bank-status="downBankStatus"
               :permissions="extendedPermissions"
               @command="handleExtendedOperation"
               @exit-formula-trace="exitFormulaTraceMode"
@@ -2578,6 +2735,7 @@ onBeforeUnmount(() => {
               @exit-indicator-relations="exitIndicatorRelationsMode"
               @exit-data-analysis="exitDataAnalysisMode"
               @exit-instructions="exitCellFillInstructionMode"
+              @exit-down-bank-status="exitDownBankStatusDrawer"
             />
           </div>
         </div>
@@ -2745,6 +2903,17 @@ onBeforeUnmount(() => {
       :analysis-data="dataAnalysis.analysisData"
       :cell-info="dataAnalysis.currentCell"
       @close="dataAnalysisDrawerVisible = false"
+    />
+    <DownBankStatusDrawer
+      v-if="downBankStatusDrawerVisible"
+      v-model:visible="downBankStatusDrawerVisible"
+      :loading="downBankStatus.loading"
+      :status-data="downBankStatus.statusData"
+      :context-info="{ reportId, bankId, dataDate }"
+      @expand-node="handleDownBankStatusExpand"
+      @navigate-to-edit="handleDownBankStatusNavigate"
+      @refresh="loadDownBankStatus"
+      @close="exitDownBankStatusDrawer"
     />
 
     <FillInstructionSidebar
