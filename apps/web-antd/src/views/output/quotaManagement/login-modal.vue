@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { ref, h } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { message } from 'ant-design-vue';
+import { Input, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
-  quotaManagementSendSms,
-  quotaManagementLoginDppt,
+  quotaManagementLoginDpptRaw,
+  quotaManagementSendSmsRaw,
 } from '#/api/output/quotaManagement';
 
 import { loginSchema } from './data';
@@ -15,9 +15,7 @@ import { loginSchema } from './data';
 const emit = defineEmits<{ reload: [] }>();
 
 const [BasicForm, formApi] = useVbenForm({
-  commonConfig: {
-    labelWidth: 120,
-  },
+  commonConfig: { labelWidth: 120 },
   schema: loginSchema(),
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1 md:grid-cols-2',
@@ -25,42 +23,46 @@ const [BasicForm, formApi] = useVbenForm({
 
 const [BasicModal, modalApi] = useVbenModal({
   fullscreenButton: false,
-  title: '电子税局登录',
+  title: '\u7535\u5b50\u7a0e\u5c40\u767b\u5f55',
   width: 550,
   async onOpenChange(isOpen) {
-    if (!isOpen) {
-      return null;
-    }
+    if (!isOpen) return null;
     modalApi.modalLoading(true);
-
-    const data = modalApi.getData() as any;
+    const data = modalApi.getData() as Record<string, any>;
     await formApi.setValues(data);
-
     modalApi.modalLoading(false);
   },
 });
 
 const countdown = ref(0);
-const timer = ref<any>(null);
+let timer: null | ReturnType<typeof setInterval> = null;
+
+function startCountdown() {
+  countdown.value = 59;
+  if (timer) clearInterval(timer);
+  timer = setInterval(() => {
+    if (countdown.value <= 0) {
+      clearInterval(timer!);
+      timer = null;
+      return;
+    }
+    countdown.value -= 1;
+  }, 1000);
+}
 
 async function handleSendSms() {
-  const formValues = await formApi.getValues();
-
-  countdown.value = 59;
-  timer.value = setInterval(() => {
-    if (countdown.value > 0) {
-      countdown.value--;
-    } else {
-      clearInterval(timer.value);
-      timer.value = null;
-    }
-  }, 1000);
-
+  const data = await formApi.getValues();
+  startCountdown();
   try {
-    await quotaManagementSendSms(formValues);
-    message.success('验证码发送成功');
+    const response = await quotaManagementSendSmsRaw(data);
+    if (response?.code === 200) {
+      message.success(response?.msg || '\u9a8c\u8bc1\u7801\u53d1\u9001\u6210\u529f');
+    } else {
+      message.error(response?.msg || '\u9a8c\u8bc1\u7801\u53d1\u9001\u5931\u8d25');
+    }
   } catch (error) {
     console.error(error);
+    message.error('\u9a8c\u8bc1\u7801\u53d1\u9001\u5931\u8d25');
   }
 }
 
@@ -68,45 +70,47 @@ async function handleConfirm() {
   try {
     modalApi.lock(true);
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     const data = await formApi.getValues();
-
-    await quotaManagementLoginDppt(data);
-    message.success('登录成功');
-    emit('reload');
-    modalApi.close();
+    const response = await quotaManagementLoginDpptRaw(data);
+    if (response?.code === 200) {
+      message.success(response?.msg || '\u767b\u5f55\u6210\u529f');
+      emit('reload');
+      modalApi.close();
+    } else {
+      message.error(response?.msg || '\u767b\u5f55\u5931\u8d25');
+    }
   } catch (error) {
     console.error(error);
+    message.error('\u767b\u5f55\u5931\u8d25');
   } finally {
     modalApi.lock(false);
   }
 }
 
 function handleClosed() {
-  if (timer.value) {
-    clearInterval(timer.value);
-    timer.value = null;
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
   }
   countdown.value = 0;
 }
 </script>
 
 <template>
-  <BasicModal @confirm="handleConfirm" @closed="handleClosed">
+  <BasicModal @closed="handleClosed" @confirm="handleConfirm">
     <BasicForm>
       <template #sms="slotProps">
         <div class="flex w-full items-center">
           <Input v-bind="slotProps" class="flex-1" />
           <a-button
-            type="primary"
-            size="small"
-            class="ml-2"
             :disabled="countdown > 0"
+            class="ml-2"
+            size="small"
+            type="primary"
             @click="handleSendSms"
           >
-            {{ countdown > 0 ? `${countdown}秒` : '发送验证码' }}
+            {{ countdown > 0 ? `${countdown}\u79d2` : '\u53d1\u9001\u9a8c\u8bc1\u7801' }}
           </a-button>
         </div>
       </template>

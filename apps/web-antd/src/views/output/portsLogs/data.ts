@@ -1,29 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-/**
- * 查询表单配置
- */
 export const querySchema = (): VbenFormSchema[] => [
-  {
-    component: 'Input',
-    fieldName: 'reqserialno',
-    label: '销方纳税人识别号',
-  },
-  {
-    component: 'Input',
-    fieldName: 'pordName',
-    label: '接口名称',
-  },
-  {
-    component: 'Input',
-    fieldName: 'pordMethod',
-    label: '接口方法名称',
-  },
+  { component: 'Input', fieldName: 'reqserialno', label: '\u9500\u65b9\u7eb3\u7a0e\u4eba\u8bc6\u522b\u53f7' },
+  { component: 'Input', fieldName: 'pordName', label: '\u63a5\u53e3\u540d\u79f0' },
+  { component: 'Input', fieldName: 'pordMethod', label: '\u63a5\u53e3\u65b9\u6cd5\u540d\u79f0' },
   {
     component: 'DatePicker',
     fieldName: 'operationDate',
-    label: '操作日期',
+    label: '\u64cd\u4f5c\u65e5\u671f',
     componentProps: {
       format: 'YYYY-MM-DD',
       valueFormat: 'YYYY-MM-DD',
@@ -32,116 +17,89 @@ export const querySchema = (): VbenFormSchema[] => [
   },
 ];
 
-/**
- * 表格列配置
- */
 export const columns: VxeGridProps['columns'] = [
   { type: 'checkbox', width: 60, fixed: 'left' },
-  {
-    field: 'reqserialno',
-    title: '销方纳税人识别号',
-    minWidth: 180,
-    fixed: 'left',
-  },
-  {
-    field: 'pordName',
-    title: '接口名称',
-    minWidth: 150,
-  },
-  {
-    field: 'pordMethod',
-    title: '接口方法名称',
-    minWidth: 150,
-  },
+  { field: 'reqserialno', title: '\u9500\u65b9\u7eb3\u7a0e\u4eba\u8bc6\u522b\u53f7', minWidth: 180, fixed: 'left' },
+  { field: 'pordName', title: '\u63a5\u53e3\u540d\u79f0', minWidth: 150 },
+  { field: 'pordMethod', title: '\u63a5\u53e3\u65b9\u6cd5\u540d\u79f0', minWidth: 150 },
   {
     field: 'requestMessage',
-    title: '请求报文',
+    title: '\u8bf7\u6c42\u62a5\u6587',
     minWidth: 200,
     showOverflow: 'tooltip',
   },
   {
     field: 'returnMessage',
-    title: '返回报文',
+    title: '\u8fd4\u56de\u62a5\u6587',
     minWidth: 200,
     showOverflow: 'tooltip',
   },
   {
     field: 'operationDate',
-    title: '操作日期',
+    title: '\u64cd\u4f5c\u65e5\u671f',
     minWidth: 180,
-    formatter: ({ cellValue }) => {
-      if (!cellValue) return '';
-      return cellValue;
-    },
+    formatter: ({ cellValue }) => cellValue || '',
   },
-  {
-    field: 'remark',
-    title: '备注',
-    minWidth: 150,
-    showOverflow: 'tooltip',
-  },
+  { field: 'remark', title: '\u5907\u6ce8', minWidth: 150, showOverflow: 'tooltip' },
   {
     field: 'action',
     fixed: 'right',
     slots: { default: 'action' },
-    title: '操作',
+    title: '\u64cd\u4f5c',
     resizable: false,
     width: 'auto',
   },
 ];
 
-/**
- * 查看表单配置
- */
 export const viewSchema = (): VbenFormSchema[] => [
   {
     component: 'Divider',
-    label: '接口日志信息',
+    label: '\u63a5\u53e3\u65e5\u5fd7\u8be6\u60c5',
     fieldName: 'divider1',
     formItemClass: 'col-span-2',
   },
   {
     component: 'Input',
     fieldName: 'reqserialno',
-    label: '销方纳税人识别号',
+    label: '\u9500\u65b9\u7eb3\u7a0e\u4eba\u8bc6\u522b\u53f7',
     componentProps: { disabled: true },
   },
   {
     component: 'Input',
     fieldName: 'pordName',
-    label: '接口名称',
+    label: '\u63a5\u53e3\u540d\u79f0',
     componentProps: { disabled: true },
   },
   {
     component: 'Input',
     fieldName: 'pordMethod',
-    label: '接口方法名称',
+    label: '\u63a5\u53e3\u65b9\u6cd5\u540d\u79f0',
     componentProps: { disabled: true },
   },
   {
     component: 'Textarea',
     fieldName: 'requestMessage',
-    label: '请求报文',
+    label: '\u8bf7\u6c42\u62a5\u6587',
     componentProps: { disabled: true, rows: 8 },
     formItemClass: 'col-span-2',
   },
   {
     component: 'Textarea',
     fieldName: 'returnMessage',
-    label: '返回报文',
+    label: '\u8fd4\u56de\u62a5\u6587',
     componentProps: { disabled: true, rows: 8 },
     formItemClass: 'col-span-2',
   },
   {
     component: 'Input',
     fieldName: 'operationDate',
-    label: '操作日期',
+    label: '\u64cd\u4f5c\u65e5\u671f',
     componentProps: { disabled: true },
   },
   {
     component: 'Input',
     fieldName: 'remark',
-    label: '备注',
+    label: '\u5907\u6ce8',
     componentProps: { disabled: true },
     formItemClass: 'col-span-2',
   },
