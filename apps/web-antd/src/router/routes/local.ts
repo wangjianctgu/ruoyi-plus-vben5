@@ -48,6 +48,16 @@ const localRoutes: RouteRecordStringComponent[] = [
     name: 'DatasourceSelect',
     path: '/system/datasource/select/:logicId?',
   },
+  {
+    component: '/beehive/dataFill/advancedCompare/index',
+    meta: {
+      hideInMenu: true,
+      title: '高级对比',
+      requireHomeRedirect: true,
+    },
+    name: 'BeehiveDataFillAdvancedCompare',
+    path: '/beehive/dataFill/advancedCompare',
+  },
 ];
 
 /**

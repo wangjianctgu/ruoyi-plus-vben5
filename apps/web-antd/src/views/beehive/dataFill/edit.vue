@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
@@ -83,6 +83,7 @@ import TotalTraceDrawer from './components/TotalTraceDrawer.vue';
 import VerifyCellDetailModal from './components/VerifyCellDetailModal.vue';
 
 const route = useRoute();
+const router = useRouter();
 const { setTabTitle } = useTabs();
 const DEFAULT_FILL_INSTRUCTION_WINDOW_WIDTH = 360;
 const DEFAULT_FILL_INSTRUCTION_WINDOW_HEIGHT = 420;
@@ -2452,6 +2453,25 @@ async function handleExtendedOperation(command: string) {
 
 function handleOperation(key: string) {
   switch (key) {
+    case 'advancedCompare': {
+      if (!reportId.value || !bankId.value || !dataDate.value) {
+        message.warning('请先选择机构、报表和数据日期');
+        break;
+      }
+
+      const { href } = router.resolve({
+        path: '/beehive/dataFill/advancedCompare',
+        query: {
+          bankId: bankId.value,
+          dataDate: dataDate.value,
+          reportId: reportId.value,
+          ssId: ssId.value,
+          taskTemplateId: taskTemplateId.value,
+        },
+      });
+      window.open(href, '_blank', 'noopener,noreferrer');
+      break;
+    }
     case 'adjustReason': {
       adjustDialogVisible.value = true;
 
@@ -2714,7 +2734,7 @@ onBeforeUnmount(() => {
               class="!border-yellow-600 !text-yellow-600"
             >
               <template #icon><SyncOutlined /></template>
-              高级比对
+              高级对比
             </Button>
 
             <ExtendedDropdown

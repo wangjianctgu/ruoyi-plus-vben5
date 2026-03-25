@@ -2,6 +2,17 @@ import type {
   AdjustmentReasonAddParams,
   AdjustmentReasonParams,
   AdjustmentReasonVo,
+  AdvancedCompareAbnormalResult,
+  AdvancedCompareContextParams,
+  AdvancedCompareExportParams,
+  AdvancedCompareMemo,
+  AdvancedCompareMemoDeleteParams,
+  AdvancedCompareMemoSaveParams,
+  AdvancedCompareMeta,
+  AdvancedCompareTrend,
+  AdvancedCompareTrendParams,
+  AdvancedCompareValues,
+  AdvancedCompareValuesParams,
   BatchReportSubmitResultVo,
   BeehiveReportStatus,
   DataFillTableVo,
@@ -258,6 +269,70 @@ export function getClickableCells(
       params,
     },
   );
+}
+
+const ADVANCED_COMPARE_ROOT = '/beehive/dataFill/advancedCompare';
+
+export function getAdvancedCompareMeta(params: AdvancedCompareContextParams) {
+  return requestClient.get<AdvancedCompareMeta>(`${ADVANCED_COMPARE_ROOT}/meta`, {
+    params,
+  });
+}
+
+export function getAdvancedCompareValues(params: AdvancedCompareValuesParams) {
+  const query = new URLSearchParams();
+  query.set('ssId', params.ssId);
+  query.set('reportId', params.reportId);
+  query.set('bankId', params.bankId);
+  query.set('dataDate', params.dataDate);
+  if (params.taskTemplateId) {
+    query.set('taskTemplateId', params.taskTemplateId);
+  }
+  if (params.balanceRange !== undefined) {
+    query.set('balanceRange', String(params.balanceRange));
+  }
+  if (params.rateRange !== undefined) {
+    query.set('rateRange', String(params.rateRange));
+  }
+  params.columns.forEach((column) => query.append('columns', column));
+  return requestClient.get<AdvancedCompareValues>(
+    `${ADVANCED_COMPARE_ROOT}/values?${query.toString()}`,
+  );
+}
+
+export function getAdvancedCompareTrend(params: AdvancedCompareTrendParams) {
+  return requestClient.get<AdvancedCompareTrend>(`${ADVANCED_COMPARE_ROOT}/trend`, {
+    params,
+  });
+}
+
+export function getAdvancedCompareMemos(params: AdvancedCompareTrendParams) {
+  return requestClient.get<AdvancedCompareMemo[]>(`${ADVANCED_COMPARE_ROOT}/memos`, {
+    params,
+  });
+}
+
+export function saveAdvancedCompareMemo(data: AdvancedCompareMemoSaveParams) {
+  return requestClient.post<void>(`${ADVANCED_COMPARE_ROOT}/memos`, data);
+}
+
+export function deleteAdvancedCompareMemo(data: AdvancedCompareMemoDeleteParams) {
+  return requestClient.delete<void>(`${ADVANCED_COMPARE_ROOT}/memos`, { data });
+}
+
+export function getAdvancedCompareAbnormalResults(
+  params: AdvancedCompareTrendParams,
+) {
+  return requestClient.get<AdvancedCompareAbnormalResult[]>(
+    `${ADVANCED_COMPARE_ROOT}/abnormal-results`,
+    { params },
+  );
+}
+
+export function exportAdvancedCompare(data: AdvancedCompareExportParams) {
+  return requestClient.post<Blob>(`${ADVANCED_COMPARE_ROOT}/export`, data, {
+    responseType: 'blob',
+  });
 }
 
 /**
