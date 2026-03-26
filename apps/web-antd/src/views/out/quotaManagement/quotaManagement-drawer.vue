@@ -10,7 +10,7 @@ import {
   quotaManagementDetail,
   quotaManagementAdd,
   quotaManagementUpdate,
-} from '#/api/output/quotaManagement';
+} from '#/api/out/quotaManagement';
 import { defaultFormValueGetter, useBeforeCloseDiff } from '#/utils/popup';
 
 import { drawerSchema, viewSchema } from './data';

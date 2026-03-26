@@ -5,8 +5,8 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { Space } from 'ant-design-vue';
 
-import type { PortsLogs } from '#/api/output/portsLogs/model';
-import { portsLogsExport, portsLogsList } from '#/api/output/portsLogs';
+import type { PortsLogs } from '#/api/out/portsLogs/model';
+import { portsLogsExport, portsLogsList } from '#/api/out/portsLogs';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';

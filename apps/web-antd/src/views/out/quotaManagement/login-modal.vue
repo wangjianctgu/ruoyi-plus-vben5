@@ -8,7 +8,7 @@ import { useVbenForm } from '#/adapter/form';
 import {
   quotaManagementLoginDpptRaw,
   quotaManagementSendSmsRaw,
-} from '#/api/output/quotaManagement';
+} from '#/api/out/quotaManagement';
 
 import { loginSchema } from './data';
 

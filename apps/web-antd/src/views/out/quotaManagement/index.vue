@@ -5,13 +5,13 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { Page, useVbenModal } from '@vben/common-ui';
 import { Modal, Space, message } from 'ant-design-vue';
 
-import type { QuotaManagement } from '#/api/output/quotaManagement/model';
+import type { QuotaManagement } from '#/api/out/quotaManagement/model';
 import {
   quotaManagementExport,
   quotaManagementList,
   quotaManagementQuotaUpdate,
   quotaManagementRemove,
-} from '#/api/output/quotaManagement';
+} from '#/api/out/quotaManagement';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';

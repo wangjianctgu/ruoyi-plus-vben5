@@ -6,7 +6,7 @@ import { useVbenForm } from '#/adapter/form';
 import {
   quotaManagementGetFaceImgRaw,
   quotaManagementGetFaceStateRaw,
-} from '#/api/output/quotaManagement';
+} from '#/api/out/quotaManagement';
 
 import { faceAuthSchema } from './data';
 

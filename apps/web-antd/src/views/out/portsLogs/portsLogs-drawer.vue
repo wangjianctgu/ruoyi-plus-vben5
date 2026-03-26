@@ -5,7 +5,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
 import { useVbenForm } from '#/adapter/form';
-import { portsLogsDetail } from '#/api/output/portsLogs';
+import { portsLogsDetail } from '#/api/out/portsLogs';
 
 import { viewSchema } from './data';
 
