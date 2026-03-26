@@ -2,6 +2,7 @@
 import type { SummaryRela } from '#/api/system/summaryRela/model';
 
 import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 
@@ -41,10 +42,19 @@ interface CascaderOption {
   value: string;
 }
 
+interface QueryResultContext {
+  bankId: string;
+  dataDate: string;
+  reportFreqence: string;
+  reportId: string;
+}
+
 const ssId = ref(getSsIdFromPath());
+const router = useRouter();
 const loading = ref(false);
 const hasQueried = ref(false);
 const queryResult = ref<null | string>(null);
+const queryResultContext = ref<null | QueryResultContext>(null);
 
 const queryParams = ref({
   frequenceReport: [] as string[],
@@ -274,9 +284,17 @@ async function handleLoadBanks(selectedOptions: CascaderOption[]) {
   }
 }
 
+function getSelectedReportId() {
+  return queryParams.value.frequenceReport.at(-1) || '';
+}
+
+function getSelectedBankId() {
+  return queryParams.value.summaryBank.at(-1) || '';
+}
+
 async function handleQuery() {
-  const selectedBankId =
-    queryParams.value.summaryBank[queryParams.value.summaryBank.length - 1];
+  const selectedReportId = getSelectedReportId();
+  const selectedBankId = getSelectedBankId();
 
   if (queryParams.value.frequenceReport.length !== 2) {
     message.warning('请选择频度和报表');
@@ -296,20 +314,45 @@ async function handleQuery() {
     hasQueried.value = true;
     const res = await queryReportFill({
       ssId: ssId.value,
-      reportId: queryParams.value.frequenceReport[1],
+      reportId: selectedReportId,
       reportFreqence: queryParams.value.frequenceReport[0],
       bankId: selectedBankId,
       dataDate: queryParams.value.dataDate,
       statisTerms: queryParams.value.statisTerms,
     });
     queryResult.value = res || '';
+    queryResultContext.value = {
+      bankId: selectedBankId,
+      dataDate: queryParams.value.dataDate,
+      reportFreqence: queryParams.value.frequenceReport[0] || '',
+      reportId: selectedReportId,
+    };
   } catch (error) {
     console.error(error);
     message.error('查询失败');
     queryResult.value = null;
+    queryResultContext.value = null;
   } finally {
     loading.value = false;
   }
+}
+
+function handleAdvancedCompare() {
+  if (!queryResultContext.value) {
+    message.warning('请先完成查询');
+    return;
+  }
+
+  const { href } = router.resolve({
+    path: '/beehive/dataFill/advancedCompare',
+    query: {
+      bankId: queryResultContext.value.bankId,
+      dataDate: queryResultContext.value.dataDate,
+      reportId: queryResultContext.value.reportId,
+      ssId: ssId.value,
+    },
+  });
+  window.open(href, '_blank', 'noopener,noreferrer');
 }
 
 function resetQuery() {
@@ -320,6 +363,7 @@ function resetQuery() {
     statisTerms: 'DATEDATA',
   };
   queryResult.value = null;
+  queryResultContext.value = null;
   hasQueried.value = false;
 }
 
@@ -391,8 +435,16 @@ onMounted(() => {
       <!-- 结果展示 -->
       <Card v-if="queryResult" class="report-result-card shadow-sm">
         <template #title>
-          <div class="flex items-center gap-4">
+          <div class="flex w-full items-center justify-between gap-4">
             <span>查询结果</span>
+            <Button
+              type="dashed"
+              class="!border-yellow-600 !text-yellow-600"
+              @click="handleAdvancedCompare"
+            >
+              <template #icon><SyncOutlined /></template>
+              高级对比
+            </Button>
           </div>
         </template>
 
@@ -456,8 +508,8 @@ onMounted(() => {
 .page-container {
   display: flex;
   flex-direction: column;
-  height: 100%;
   gap: 16px;
+  height: 100%;
   padding: 16px;
 }
 
@@ -469,34 +521,34 @@ onMounted(() => {
 /* 查询结果 Card - 占据剩余空间 */
 .report-result-card,
 .result-placeholder-card {
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  overflow: hidden;
   min-height: 0; /* 重要：允许 flex 子元素缩小 */
+  overflow: hidden;
 }
 
 /* 确保 Card 内容区域也使用 flex 布局 */
 .report-result-card :deep(.ant-card-body),
 .result-placeholder-card :deep(.ant-card-body) {
-  flex: 1;
-  overflow: hidden;
-  padding: 0;
   display: flex;
+  flex: 1;
   flex-direction: column;
+  padding: 0;
+  overflow: hidden;
 }
 
 /* 占位符卡片的内容居中 */
 .result-placeholder-card :deep(.ant-card-body) {
-  padding: 20px;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  padding: 20px;
 }
 
 /* 报表显示容器 - 填充剩余空间并可滚动 */
 .report-display-wrapper {
   flex: 1;
-  overflow: auto;
   min-height: 0; /* 重要：允许 flex 子元素缩小 */
+  overflow: auto;
 }
 </style>
