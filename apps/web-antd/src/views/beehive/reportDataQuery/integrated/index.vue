@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import type { SummaryRela } from '#/api/system/summaryRela/model';
+
 import { onMounted, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
-
-import ReportDisplay from '#/components/beehive/ReportDisplay/index.vue';
 
 import {
   ArrowDownOutlined,
@@ -26,10 +26,20 @@ import {
 
 import { queryReportFill } from '#/api/beehive/dataFill';
 import { listReportAll } from '#/api/beehive/reportDesign';
-import { deptList } from '#/api/system/dept';
 import { dictDataInfo } from '#/api/system/dict/dict-data';
+import { summaryRelaListByTypeId } from '#/api/system/summaryRela';
 import { listAllSummaryType } from '#/api/system/summaryType';
+import ReportDisplay from '#/components/beehive/ReportDisplay/index.vue';
 import { getSsIdFromPath } from '#/utils/ssid';
+
+interface CascaderOption {
+  children?: CascaderOption[];
+  disabled?: boolean;
+  isLeaf?: boolean;
+  label: string;
+  loading?: boolean;
+  value: string;
+}
 
 const ssId = ref(getSsIdFromPath());
 const loading = ref(false);
@@ -43,8 +53,8 @@ const queryParams = ref({
   statisTerms: 'DATEDATA',
 });
 
-const frequenceOptions = ref<any[]>([]);
-const summaryOptions = ref<any[]>([]);
+const frequenceOptions = ref<CascaderOption[]>([]);
+const summaryOptions = ref<CascaderOption[]>([]);
 
 const statisTermsOptions = [
   { label: '本期值', value: 'DATEDATA' },
@@ -72,11 +82,9 @@ async function loadFrequenceReportOptions() {
 async function loadSummaryBankOptions() {
   try {
     const res = await listAllSummaryType();
-    console.log('Available summary types:', res);
-    const filtered = res.filter(
+    const filtered = (res || []).filter(
       (item) => item.ssId?.toUpperCase() === ssId.value.toUpperCase(),
     );
-    console.log(`Filtered summary types for ${ssId.value}:`, filtered);
     summaryOptions.value = filtered.map((item) => ({
       label: item.summaryTypeName,
       value: item.summaryTypeId,
@@ -88,7 +96,7 @@ async function loadSummaryBankOptions() {
   }
 }
 
-async function handleLoadReports(selectedOptions: any[]) {
+async function handleLoadReports(selectedOptions: CascaderOption[]) {
   const targetOption = selectedOptions[selectedOptions.length - 1];
   targetOption.loading = true;
 
@@ -98,7 +106,6 @@ async function handleLoadReports(selectedOptions: any[]) {
       reportFreqence: targetOption.value,
       ssId: ssId.value,
     });
-    console.log(`Loaded reports for frequency ${targetOption.value}:`, res);
     targetOption.loading = false;
     targetOption.children =
       !res || res.length === 0
@@ -131,17 +138,117 @@ async function handleLoadReports(selectedOptions: any[]) {
   }
 }
 
-async function handleLoadBanks(selectedOptions: any[]) {
+function formatInstLabel(instId: string, instName?: string) {
+  return instName ? `[${instId}] ${instName}` : `[${instId}]`;
+}
+
+function normalizeInstId(instId?: string) {
+  return instId?.trim().toUpperCase() || '';
+}
+
+function normalizeInstName(instName?: string) {
+  return instName?.trim() || undefined;
+}
+
+function buildSummaryBankTree(relations: SummaryRela[]): CascaderOption[] {
+  const nodeMap = new Map<
+    string,
+    {
+      children: string[];
+      hasName: boolean;
+      label: string;
+    }
+  >();
+  const childIds = new Set<string>();
+  const orderedIds: string[] = [];
+
+  const ensureNode = (instId: string, instName?: string) => {
+    if (!instId) {
+      return;
+    }
+    if (!nodeMap.has(instId)) {
+      nodeMap.set(instId, {
+        children: [],
+        hasName: !!instName,
+        label: formatInstLabel(instId, instName),
+      });
+      orderedIds.push(instId);
+      return;
+    }
+    if (instName) {
+      nodeMap.get(instId)!.hasName = true;
+      nodeMap.get(instId)!.label = formatInstLabel(instId, instName);
+    }
+  };
+
+  relations.forEach((item) => {
+    const superiorInstId = normalizeInstId(item.superiorInstId);
+    const subordinateInstId = normalizeInstId(item.subordinateInstId);
+    const superiorInstName = normalizeInstName(item.superiorInstName);
+    const subordinateInstName = normalizeInstName(item.subordinateInstName);
+
+    ensureNode(superiorInstId, superiorInstName);
+    ensureNode(subordinateInstId, subordinateInstName);
+    childIds.add(subordinateInstId);
+
+    const parentNode = nodeMap.get(superiorInstId);
+    if (
+      parentNode &&
+      subordinateInstId &&
+      !parentNode.children.includes(subordinateInstId)
+    ) {
+      parentNode.children.push(subordinateInstId);
+    }
+  });
+
+  const buildTree = (
+    instIds: string[],
+    pathVisited: Set<string> = new Set(),
+  ): CascaderOption[] => {
+    return instIds.flatMap((instId) => {
+      if (!instId || pathVisited.has(instId) || !nodeMap.has(instId)) {
+        return [];
+      }
+
+      const currentNode = nodeMap.get(instId)!;
+      const nextPathVisited = new Set(pathVisited);
+      nextPathVisited.add(instId);
+      const children = buildTree(currentNode.children, nextPathVisited);
+
+      if (!currentNode.hasName) {
+        return children;
+      }
+
+      return [
+        {
+          label: currentNode.label,
+          value: instId,
+          isLeaf: children.length === 0,
+          ...(children.length > 0 ? { children } : {}),
+        },
+      ];
+    });
+  };
+
+  const rootIds = orderedIds.filter((instId) => !childIds.has(instId));
+
+  return buildTree(rootIds.length > 0 ? rootIds : orderedIds);
+}
+
+async function handleLoadBanks(selectedOptions: CascaderOption[]) {
   const targetOption = selectedOptions[selectedOptions.length - 1];
+  if (targetOption.children?.length) {
+    return;
+  }
   targetOption.loading = true;
 
   // Level 1: SummaryType -> Load Banks
   try {
-    const res = await deptList();
+    const res = await summaryRelaListByTypeId(targetOption.value);
     targetOption.loading = false;
-    const flattened = flattenDept(res || []);
+    const banks = buildSummaryBankTree(res || []);
     targetOption.children =
-      flattened.length === 0
+      banks.length === 0
         ? [
             {
               label: '该汇总关系下暂无可用机构',
@@ -150,11 +257,7 @@ async function handleLoadBanks(selectedOptions: any[]) {
               disabled: true,
             },
           ]
-        : flattened.map((d: any) => ({
-            label: `[${d.deptNo || d.deptId}] ${d.deptName}`,
-            value: d.deptId.toString(), // Old project uses dept.id
-            isLeaf: true,
-          }));
+        : banks;
     summaryOptions.value = [...summaryOptions.value];
   } catch (error) {
     console.error('加载机构列表失败', error);
@@ -171,20 +274,15 @@ async function handleLoadBanks(selectedOptions: any[]) {
   }
 }
 
-function flattenDept(depts: any[], result: any[] = []) {
-  depts.forEach((d) => {
-    result.push(d);
-    if (d.children?.length) flattenDept(d.children, result);
-  });
-  return result;
-}
-
 async function handleQuery() {
+  const selectedBankId =
+    queryParams.value.summaryBank[queryParams.value.summaryBank.length - 1];
+
   if (queryParams.value.frequenceReport.length !== 2) {
     message.warning('请选择频度和报表');
     return;
   }
-  if (queryParams.value.summaryBank.length !== 2) {
+  if (queryParams.value.summaryBank.length < 2 || !selectedBankId) {
     message.warning('请选择汇总关系和机构');
     return;
   }
@@ -200,7 +298,7 @@ async function handleQuery() {
       ssId: ssId.value,
       reportId: queryParams.value.frequenceReport[1],
       reportFreqence: queryParams.value.frequenceReport[0],
-      bankId: queryParams.value.summaryBank[1],
+      bankId: selectedBankId,
       dataDate: queryParams.value.dataDate,
       statisTerms: queryParams.value.statisTerms,
     });
@@ -255,6 +353,7 @@ onMounted(() => {
               v-model:value="queryParams.summaryBank"
               :options="summaryOptions"
               :load-data="handleLoadBanks"
+              change-on-select
               placeholder="请选择汇总关系和机构"
               style="width: 300px"
               expand-trigger="hover"
@@ -290,7 +389,7 @@ onMounted(() => {
       </Card>
 
       <!-- 结果展示 -->
-      <Card v-if="queryResult" class="shadow-sm report-result-card">
+      <Card v-if="queryResult" class="report-result-card shadow-sm">
         <template #title>
           <div class="flex items-center gap-4">
             <span>查询结果</span>
@@ -334,7 +433,10 @@ onMounted(() => {
         </div>
       </Card>
 
-      <Card v-else-if="!hasQueried" class="result-placeholder-card py-20 text-center shadow-sm">
+      <Card
+        v-else-if="!hasQueried"
+        class="result-placeholder-card py-20 text-center shadow-sm"
+      >
         <Empty description="请选择查询条件进行报表数据查询">
           <template #image>
             <SearchOutlined style="font-size: 64px; color: #bfbfbf" />
@@ -398,4 +500,3 @@ onMounted(() => {
   min-height: 0; /* 重要：允许 flex 子元素缩小 */
 }
 </style>
-
