@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { Webservice } from '#/api/out/webservice/model';
@@ -101,7 +101,7 @@ function handleMultiDelete() {
 function handleDownloadExcel() {
   commonDownloadExcel(
     webserviceExport,
-    'Webservice服务信息',
+    '接口服务信息',
     tableApi.formApi.form.values,
     {},
   );
@@ -114,7 +114,7 @@ function handleDownloadExcel() {
       <template #toolbar-tools>
         <Space>
           <a-button
-            v-access:code="['system:webservice:export']"
+            v-access:code="['out:webservice:export']"
             @click="handleDownloadExcel"
           >
             {{ $t('pages.common.export') }}
@@ -123,14 +123,14 @@ function handleDownloadExcel() {
             :disabled="!vxeCheckboxChecked(tableApi)"
             danger
             type="primary"
-            v-access:code="['system:webservice:remove']"
+            v-access:code="['out:webservice:remove']"
             @click="handleMultiDelete"
           >
             {{ $t('pages.common.delete') }}
           </a-button>
           <a-button
             type="primary"
-            v-access:code="['system:webservice:add']"
+            v-access:code="['out:webservice:add']"
             @click="handleAdd"
           >
             {{ $t('pages.common.add') }}
@@ -140,7 +140,7 @@ function handleDownloadExcel() {
       <template #action="{ row }">
         <Space>
           <ghost-button
-            v-access:code="['system:webservice:edit']"
+            v-access:code="['out:webservice:edit']"
             @click.stop="handleEdit(row)"
           >
             {{ $t('pages.common.edit') }}
@@ -153,7 +153,7 @@ function handleDownloadExcel() {
           >
             <ghost-button
               danger
-              v-access:code="['system:webservice:remove']"
+              v-access:code="['out:webservice:remove']"
               @click.stop=""
             >
               {{ $t('pages.common.delete') }}

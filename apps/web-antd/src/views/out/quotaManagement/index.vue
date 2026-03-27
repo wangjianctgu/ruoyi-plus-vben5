@@ -157,7 +157,7 @@ function handleQuotaUpdate(record: QuotaManagement) {
       <template #toolbar-tools>
         <Space>
           <a-button
-            v-access:code="['output:quotaManagement:export']"
+            v-access:code="['out:quotaManagement:export']"
             @click="handleDownloadExcel"
           >
             {{ $t('pages.common.export') }}
@@ -166,14 +166,14 @@ function handleQuotaUpdate(record: QuotaManagement) {
             :disabled="!vxeCheckboxChecked(tableApi)"
             danger
             type="primary"
-            v-access:code="['output:quotaManagement:remove']"
+            v-access:code="['out:quotaManagement:remove']"
             @click="handleMultiDelete"
           >
             {{ $t('pages.common.delete') }}
           </a-button>
           <a-button
             type="primary"
-            v-access:code="['output:quotaManagement:add']"
+            v-access:code="['out:quotaManagement:add']"
             @click="handleAdd"
           >
             {{ $t('pages.common.add') }}
@@ -183,38 +183,38 @@ function handleQuotaUpdate(record: QuotaManagement) {
       <template #action="{ row }">
         <Space>
           <ghost-button
-            v-access:code="['output:quotaManagement:loginDppt']"
+            v-access:code="['out:quotaManagement:loginDppt']"
             @click.stop="handleLoginDppt(row)"
           >
             {{ '\u767b\u5f55' }}
           </ghost-button>
           <ghost-button
-            v-access:code="['output:quotaManagement:faceAuth']"
+            v-access:code="['out:quotaManagement:faceAuth']"
             @click.stop="handleFaceAuth(row)"
           >
             {{ '\u8ba4\u8bc1' }}
           </ghost-button>
           <ghost-button
-            v-access:code="['output:quotaManagement:edit']"
+            v-access:code="['out:quotaManagement:edit']"
             @click.stop="handleEdit(row)"
           >
             {{ $t('pages.common.edit') }}
           </ghost-button>
           <ghost-button
             danger
-            v-access:code="['output:quotaManagement:remove']"
+            v-access:code="['out:quotaManagement:remove']"
             @click.stop="handleDelete(row)"
           >
             {{ $t('pages.common.delete') }}
           </ghost-button>
           <ghost-button
-            v-access:code="['output:quotaManagement:view']"
+            v-access:code="['out:quotaManagement:view']"
             @click.stop="handleView(row)"
           >
             {{ $t('pages.common.view') }}
           </ghost-button>
           <ghost-button
-            v-access:code="['output:quotaManagement:quotaUpdate']"
+            v-access:code="['out:quotaManagement:quotaUpdate']"
             @click.stop="handleQuotaUpdate(row)"
           >
             {{ '\u989d\u5ea6\u66f4\u65b0' }}

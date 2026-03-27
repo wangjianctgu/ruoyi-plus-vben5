@@ -114,7 +114,7 @@ function handleDownloadExcel() {
       <template #toolbar-tools>
         <Space>
           <a-button
-            v-access:code="['system:website:export']"
+            v-access:code="['out:website:export']"
             @click="handleDownloadExcel"
           >
             {{ $t('pages.common.export') }}
@@ -123,14 +123,14 @@ function handleDownloadExcel() {
             :disabled="!vxeCheckboxChecked(tableApi)"
             danger
             type="primary"
-            v-access:code="['system:website:remove']"
+            v-access:code="['out:website:remove']"
             @click="handleMultiDelete"
           >
             {{ $t('pages.common.delete') }}
           </a-button>
           <a-button
             type="primary"
-            v-access:code="['system:website:add']"
+            v-access:code="['out:website:add']"
             @click="handleAdd"
           >
             {{ $t('pages.common.add') }}
@@ -140,7 +140,7 @@ function handleDownloadExcel() {
       <template #action="{ row }">
         <Space>
           <ghost-button
-            v-access:code="['system:website:edit']"
+            v-access:code="['out:website:edit']"
             @click.stop="handleEdit(row)"
           >
             {{ $t('pages.common.edit') }}
@@ -148,12 +148,12 @@ function handleDownloadExcel() {
           <Popconfirm
             :get-popup-container="getVxePopupContainer"
             placement="left"
-            title="确认删除？"
+            title="确认删除吗？"
             @confirm="handleDelete(row)"
           >
             <ghost-button
               danger
-              v-access:code="['system:website:remove']"
+              v-access:code="['out:website:remove']"
               @click.stop=""
             >
               {{ $t('pages.common.delete') }}

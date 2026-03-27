@@ -74,13 +74,13 @@ const rowSelection = computed<TableProps['rowSelection']>(() => ({
 }));
 
 const thirdColumns: TableProps['columns'] = [
-  { title: '鎺ュ彛ID', dataIndex: 'serviceId', width: 160 },
-  { title: '鎺ュ彛鍚嶇О', dataIndex: 'serviceName', width: 160 },
-  { title: '鎺ュ彛鎻忚堪', dataIndex: 'serviceDes', width: 220 },
-  { title: '璇锋眰鍙傛暟JSON妗堜緥', dataIndex: 'serviceRequestParams', width: 220 },
-  { title: '鍝嶅簲鎴愬姛JSON妗堜緥', dataIndex: 'serviceResponseSuccess', width: 220 },
-  { title: '鍝嶅簲澶辫触JSON妗堜緥', dataIndex: 'serviceResponseFail', width: 220 },
-  { title: '鎿嶄綔', dataIndex: 'action', width: 80, fixed: 'right' },
+  { title: '接口ID', dataIndex: 'serviceId', width: 160 },
+  { title: '接口名称', dataIndex: 'serviceName', width: 160 },
+  { title: '接口描述', dataIndex: 'serviceDes', width: 220 },
+  { title: '请求参数JSON案例', dataIndex: 'serviceRequestParams', width: 220 },
+  { title: '响应成功JSON案例', dataIndex: 'serviceResponseSuccess', width: 220 },
+  { title: '响应失败JSON案例', dataIndex: 'serviceResponseFail', width: 220 },
+  { title: '操作', dataIndex: 'action', width: 80, fixed: 'right' },
 ];
 
 const [BasicModal, modalApi] = useVbenModal({
@@ -168,16 +168,16 @@ async function handleClosed() {
   <BasicModal v-bind="$attrs" :title="title" class="w-[1300px]">
     <BasicForm />
 
-    <Divider orientation="center">Webservice鏈嶅姟淇℃伅</Divider>
+    <Divider orientation="center">Webservice服务信息</Divider>
 
     <Space class="mb-3">
       <Button type="primary" @click="handleAddThirdWebservice">
         <template #icon><PlusOutlined /></template>
-        娣诲姞
+        添加
       </Button>
       <Button danger @click="handleDeleteThirdWebservice">
         <template #icon><DeleteOutlined /></template>
-        鍒犻櫎
+        删除
       </Button>
     </Space>
 
@@ -222,11 +222,10 @@ async function handleClosed() {
         </template>
         <template v-else-if="column.dataIndex === 'action'">
           <a-button type="link" danger @click="handleDeleteThirdWebserviceByRow(record)">
-            鍒犻櫎
+            删除
           </a-button>
         </template>
       </template>
     </Table>
   </BasicModal>
 </template>
-

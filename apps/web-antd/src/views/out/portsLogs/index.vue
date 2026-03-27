@@ -69,7 +69,7 @@ function handleDownloadExcel() {
       <template #toolbar-tools>
         <Space>
           <a-button
-            v-access:code="['output:portsLogs:export']"
+            v-access:code="['out:portsLogs:export']"
             @click="handleDownloadExcel"
           >
             {{ $t('pages.common.export') }}
@@ -79,7 +79,7 @@ function handleDownloadExcel() {
       <template #action="{ row }">
         <Space>
           <ghost-button
-            v-access:code="['output:portsLogs:view']"
+            v-access:code="['out:portsLogs:view']"
             @click.stop="handleView(row)"
           >
             {{ $t('pages.common.view') }}

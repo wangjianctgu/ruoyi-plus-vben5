@@ -5,9 +5,9 @@ import { commonExport } from '#/api/helper';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  root = '/output/portsLogs',
-  list = '/output/portsLogs/list',
-  export = '/output/portsLogs/export',
+  root = '/out/portsLogs',
+  list = '/out/portsLogs/list',
+  export = '/out/portsLogs/export',
 }
 
 /**

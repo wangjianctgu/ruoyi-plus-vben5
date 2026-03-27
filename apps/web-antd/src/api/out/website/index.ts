@@ -5,9 +5,9 @@ import { commonExport } from '#/api/helper';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  root = '/system/website',
-  list = '/system/website/list',
-  export = '/system/website/export',
+  root = '/out/website',
+  list = '/out/website/list',
+  export = '/out/website/export',
 }
 
 export function websiteList(params?: WebsiteQuery) {

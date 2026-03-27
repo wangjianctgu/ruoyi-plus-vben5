@@ -5,9 +5,9 @@ import { commonExport } from '#/api/helper';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  root = '/system/webservice',
-  list = '/system/webservice/list',
-  export = '/system/webservice/export',
+  root = '/out/webservice',
+  list = '/out/webservice/list',
+  export = '/out/webservice/export',
 }
 
 export function webserviceList(params?: WebserviceQuery) {

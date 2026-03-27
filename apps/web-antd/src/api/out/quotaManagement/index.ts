@@ -12,14 +12,14 @@ import { commonExport } from '#/api/helper';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  root = '/output/quotaManagement',
-  list = '/output/quotaManagement/list',
-  export = '/output/quotaManagement/export',
-  sendSms = '/output/quotaManagement/sendSms',
-  loginDppt = '/output/quotaManagement/loginDppt',
-  getFaceImg = '/output/quotaManagement/getFaceImg',
-  getFaceState = '/output/quotaManagement/getFaceState',
-  quotaUpdate = '/output/quotaManagement/quotaUpdate',
+  root = '/out/quotaManagement',
+  list = '/out/quotaManagement/list',
+  export = '/out/quotaManagement/export',
+  sendSms = '/out/quotaManagement/sendSms',
+  loginDppt = '/out/quotaManagement/loginDppt',
+  getFaceImg = '/out/quotaManagement/getFaceImg',
+  getFaceState = '/out/quotaManagement/getFaceState',
+  quotaUpdate = '/out/quotaManagement/quotaUpdate',
 }
 
 /**
