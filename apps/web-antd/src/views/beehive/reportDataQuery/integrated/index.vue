@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RequestResponse } from '@vben/request';
 import type { SummaryRela } from '#/api/system/summaryRela/model';
 
 import { onMounted, ref } from 'vue';
@@ -25,13 +26,17 @@ import {
   Select,
 } from 'ant-design-vue';
 
-import { queryReportFill } from '#/api/beehive/dataFill';
+import {
+  exportIntegratedReport,
+  queryReportFill,
+} from '#/api/beehive/dataFill';
 import { listReportAll } from '#/api/beehive/reportDesign';
 import { dictDataInfo } from '#/api/system/dict/dict-data';
 import { summaryRelaListByTypeId } from '#/api/system/summaryRela';
 import { listAllSummaryType } from '#/api/system/summaryType';
 import ReportDisplay from '#/components/beehive/ReportDisplay/index.vue';
 import { getSsIdFromPath } from '#/utils/ssid';
+import { downloadByData } from '#/utils/file/download';
 
 interface CascaderOption {
   children?: CascaderOption[];
@@ -52,6 +57,7 @@ interface QueryResultContext {
 const ssId = ref(getSsIdFromPath());
 const router = useRouter();
 const loading = ref(false);
+const exportLoading = ref(false);
 const hasQueried = ref(false);
 const queryResult = ref<null | string>(null);
 const queryResultContext = ref<null | QueryResultContext>(null);
@@ -292,6 +298,30 @@ function getSelectedBankId() {
   return queryParams.value.summaryBank.at(-1) || '';
 }
 
+function decodeDownloadFilename(filename: string) {
+  try {
+    return decodeURIComponent(filename.replaceAll('+', '%20'));
+  } catch {
+    return filename;
+  }
+}
+
+function getFilenameFromContentDisposition(header?: string | string[]) {
+  if (!header) {
+    return '';
+  }
+
+  const headerValue = Array.isArray(header) ? header.join(';') : header;
+  const matched = headerValue.match(/filename\*?=(?:utf-8''|\"?)([^\";]+)/i);
+  if (matched?.[1]) {
+    return decodeDownloadFilename(matched[1].trim().replaceAll('"', ''));
+  }
+
+  const fallbackMatched = headerValue.match(/filename\s*=\s*(?:"([^"]*)"|([^;]*))/i);
+  const fallbackFilename = fallbackMatched?.[1] ?? fallbackMatched?.[2];
+  return fallbackFilename ? decodeDownloadFilename(fallbackFilename.trim()) : '';
+}
+
 async function handleQuery() {
   const selectedReportId = getSelectedReportId();
   const selectedBankId = getSelectedBankId();
@@ -367,8 +397,62 @@ function resetQuery() {
   hasQueried.value = false;
 }
 
-function handleExport(command: string) {
-  message.info(`导出功能 [${command}] 正在开发中`);
+async function handleExport(command: string) {
+  if (!queryResultContext.value) {
+    message.warning('请先完成查询');
+    return;
+  }
+
+  const includeStatistics =
+    command === 'stats' ? true : command === 'report' ? false : undefined;
+  if (includeStatistics === undefined) {
+    message.warning('暂不支持该导出类型');
+    return;
+  }
+
+  try {
+    exportLoading.value = true;
+    const response = await exportIntegratedReport({
+      ssId: ssId.value,
+      reportId: queryResultContext.value.reportId,
+      dataDate: queryResultContext.value.dataDate,
+      bankId: queryResultContext.value.bankId,
+      includeStatistics,
+    });
+
+    const nativeResponse = response as RequestResponse<Blob>;
+    const contentType = nativeResponse.headers?.['content-type'];
+    const contentTypeValue = Array.isArray(contentType)
+      ? contentType.join(';')
+      : contentType;
+
+    if (contentTypeValue?.includes('application/json')) {
+      const result = JSON.parse(await nativeResponse.data.text());
+      throw new Error(result?.msg || '导出失败');
+    }
+
+    const filename =
+      getFilenameFromContentDisposition(
+        nativeResponse.headers?.['content-disposition'],
+      ) ||
+      `${queryResultContext.value.reportId}_${queryResultContext.value.dataDate}_${queryResultContext.value.bankId}${includeStatistics ? '_统计' : ''}.xlsx`;
+
+    downloadByData(nativeResponse.data, filename);
+    message.success('导出成功');
+  } catch (error: any) {
+    if (error?.response?.data instanceof Blob) {
+      try {
+        const result = JSON.parse(await error.response.data.text());
+        message.error(result?.msg || '导出失败');
+        return;
+      } catch {
+        // ignore parse errors and fall through to generic message
+      }
+    }
+    message.error(error?.message || '导出失败');
+  } finally {
+    exportLoading.value = false;
+  }
 }
 
 onMounted(() => {
@@ -458,7 +542,12 @@ onMounted(() => {
           >
             <template #toolbar-right>
               <Dropdown>
-                <Button size="small" type="text" class="toolbar-btn">
+                <Button
+                  size="small"
+                  type="text"
+                  class="toolbar-btn"
+                  :loading="exportLoading"
+                >
                   导出 <ArrowDownOutlined />
                 </Button>
                 <template #overlay>

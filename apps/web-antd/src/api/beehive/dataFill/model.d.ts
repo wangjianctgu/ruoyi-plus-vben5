@@ -80,6 +80,14 @@ export interface ExportReportParams {
   exportType?: 'both' | 'inst' | 'report';
 }
 
+export interface IntegratedExportParams {
+  ssId: string;
+  reportId: string;
+  dataDate: string;
+  bankId: string;
+  includeStatistics?: boolean;
+}
+
 export interface BatchReportSubmitResultVo {
   resultInfo?: any;
   reportStatusStore?: BeehiveReportStatus[];

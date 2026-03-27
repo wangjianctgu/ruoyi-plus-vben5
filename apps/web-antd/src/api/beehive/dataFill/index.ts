@@ -1,9 +1,12 @@
+import type { RequestResponse } from '@vben/request';
+
 import type {
   AdjustmentReasonAddParams,
   AdjustmentReasonParams,
   AdjustmentReasonVo,
   AdvancedCompareAbnormalResult,
   AdvancedCompareContextParams,
+  IntegratedExportParams,
   AdvancedCompareExportParams,
   AdvancedCompareMemo,
   AdvancedCompareMemoDeleteParams,
@@ -209,6 +212,20 @@ export function export3Report(data: ExportReportParams) {
   return requestClient.post<Blob>('/beehive/dataFill/export3Report', data, {
     responseType: 'blob',
   });
+}
+
+/**
+ * 综合查询导出
+ */
+export function exportIntegratedReport(params: IntegratedExportParams) {
+  return requestClient.get<RequestResponse<Blob>>(
+    '/beehive/dataFill/integrated/export',
+    {
+      params,
+      isReturnNativeResponse: true,
+      responseType: 'blob',
+    },
+  );
 }
 
 /**
