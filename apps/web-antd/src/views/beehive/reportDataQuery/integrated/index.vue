@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { RequestResponse } from '@vben/request';
+
 import type { SummaryRela } from '#/api/system/summaryRela/model';
 
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
@@ -23,11 +24,13 @@ import {
   Form,
   Menu,
   message,
+  notification,
   Select,
 } from 'ant-design-vue';
 
 import {
   exportIntegratedReport,
+  lookVerifyReportData,
   queryReportFill,
 } from '#/api/beehive/dataFill';
 import { listReportAll } from '#/api/beehive/reportDesign';
@@ -35,8 +38,10 @@ import { dictDataInfo } from '#/api/system/dict/dict-data';
 import { summaryRelaListByTypeId } from '#/api/system/summaryRela';
 import { listAllSummaryType } from '#/api/system/summaryType';
 import ReportDisplay from '#/components/beehive/ReportDisplay/index.vue';
-import { getSsIdFromPath } from '#/utils/ssid';
 import { downloadByData } from '#/utils/file/download';
+import { getSsIdFromPath } from '#/utils/ssid';
+
+import VerifyCellDetailModal from '../../dataFill/components/VerifyCellDetailModal.vue';
 
 interface CascaderOption {
   children?: CascaderOption[];
@@ -58,9 +63,19 @@ const ssId = ref(getSsIdFromPath());
 const router = useRouter();
 const loading = ref(false);
 const exportLoading = ref(false);
+const buttonLoading = ref({
+  verify: false,
+});
 const hasQueried = ref(false);
 const queryResult = ref<null | string>(null);
 const queryResultContext = ref<null | QueryResultContext>(null);
+const reportDisplayRef = ref();
+const reportContainer = ref<HTMLElement | null>(null);
+const verifyResults = ref<any>(null);
+const verifyHighlighted = ref<HTMLElement[]>([]);
+const cellDetailVisible = ref(false);
+const cellDetailId = ref('');
+const cellDetailData = ref<any>(null);
 
 const queryParams = ref({
   frequenceReport: [] as string[],
@@ -312,14 +327,210 @@ function getFilenameFromContentDisposition(header?: string | string[]) {
   }
 
   const headerValue = Array.isArray(header) ? header.join(';') : header;
-  const matched = headerValue.match(/filename\*?=(?:utf-8''|\"?)([^\";]+)/i);
+  const matched = headerValue.match(/filename\*?=(?:utf-8''|"?)([^";]+)/i);
   if (matched?.[1]) {
     return decodeDownloadFilename(matched[1].trim().replaceAll('"', ''));
   }
 
-  const fallbackMatched = headerValue.match(/filename\s*=\s*(?:"([^"]*)"|([^;]*))/i);
+  const fallbackMatched = headerValue.match(
+    /filename\s*=\s*(?:"([^"]*)"|([^;]*))/i,
+  );
   const fallbackFilename = fallbackMatched?.[1] ?? fallbackMatched?.[2];
-  return fallbackFilename ? decodeDownloadFilename(fallbackFilename.trim()) : '';
+  return fallbackFilename
+    ? decodeDownloadFilename(fallbackFilename.trim())
+    : '';
+}
+
+function getContainer(): HTMLElement | null {
+  return reportDisplayRef.value?.getReportContainer() || reportContainer.value;
+}
+
+function handleReportInitialized(container: HTMLElement) {
+  reportContainer.value = container;
+}
+
+function getColumnNumber(colId: string) {
+  const colMap: Record<string, string> = {
+    A: '4',
+    B: '5',
+    C: '6',
+    D: '7',
+    E: '8',
+    F: '9',
+  };
+  return colMap[colId] || colId;
+}
+
+function findCell(
+  container: HTMLElement,
+  key: string,
+  info: any,
+): HTMLElement | null {
+  if (!container || !key) return null;
+
+  const parts = key.split('#');
+  if (parts.length < 2) return null;
+  const rowId = parts[0];
+  const colId = parts[parts.length - 1] || '';
+
+  const inputSelector = `tr[id="${rowId}"] input[cid="${colId}"]`;
+  const input = container.querySelector(inputSelector);
+  if (input) return input.closest('td') as HTMLElement;
+
+  if (info?.row && info?.col) {
+    const realRow = info.row.realRowNum;
+    const realCol = info.col.realColNum;
+    if (typeof realRow === 'number' && typeof realCol === 'number') {
+      const table = container.querySelector('table');
+      if (table) {
+        const row = table.rows[realRow];
+        if (row) {
+          const cell = row.cells[realCol];
+          if (cell) return cell as HTMLElement;
+        }
+      }
+    }
+  }
+
+  let cell = container.querySelector(
+    `tr[id="${rowId}"] td[c="${colId}"]`,
+  ) as HTMLElement | null;
+  if (cell) return cell;
+
+  const colNumber = getColumnNumber(colId);
+  if (colNumber && colNumber !== colId) {
+    cell = container.querySelector(
+      `tr[id="${rowId}"] td[c="${colNumber}"]`,
+    ) as HTMLElement | null;
+    if (cell) return cell;
+  }
+
+  return null;
+}
+
+function clearVerifyHighlights() {
+  verifyHighlighted.value.forEach((cell) => {
+    try {
+      cell.classList.remove(
+        'cell-red',
+        'cell-yellow',
+        'cell-green',
+        'cell-blue',
+        'cell-warning',
+      );
+      cell.style.backgroundColor = '';
+      cell.style.border = '';
+      cell.style.cursor = '';
+      cell.style.position = '';
+      cell.title = '';
+      // @ts-ignore
+      if (cell.__verify_click_handler__) {
+        // @ts-ignore
+        cell.removeEventListener('click', cell.__verify_click_handler__);
+        // @ts-ignore
+        delete cell.__verify_click_handler__;
+      }
+    } catch {}
+  });
+  verifyHighlighted.value = [];
+}
+
+function resetVerifyState() {
+  clearVerifyHighlights();
+  verifyResults.value = null;
+  cellDetailVisible.value = false;
+  cellDetailId.value = '';
+  cellDetailData.value = null;
+}
+
+function highlightVerifyCells(cellStyles: Record<string, any>) {
+  const container = getContainer();
+  if (!container || !cellStyles) return;
+
+  Object.keys(cellStyles).forEach((key) => {
+    const cell = findCell(container, key, cellStyles[key]);
+    if (cell) {
+      cell.classList.add('cell-warning');
+      verifyHighlighted.value.push(cell);
+    }
+  });
+}
+
+const VERIFY_COLOR_MAP: Record<string, { bg: string; border: string }> = {
+  red: { bg: 'rgba(245, 108, 108, 0.25)', border: '2px solid #f56c6c' },
+  yellow: { bg: 'rgba(230, 162, 60, 0.25)', border: '2px solid #e6a23c' },
+  green: { bg: 'rgba(103, 194, 58, 0.25)', border: '2px solid #67c23a' },
+  blue: { bg: 'rgba(64, 158, 255, 0.25)', border: '2px solid #409eff' },
+};
+
+function applyCellColorStyles(resultL: Record<string, any>) {
+  clearVerifyHighlights();
+
+  const container = getContainer();
+  if (!container || !resultL) return;
+
+  Object.keys(resultL).forEach((cellId) => {
+    const cellData = resultL[cellId];
+    if (!cellData?.cls) return;
+
+    const cell = findCell(container, cellId, cellData);
+    if (!cell) return;
+
+    cell.classList.remove(
+      'cell-red',
+      'cell-yellow',
+      'cell-green',
+      'cell-blue',
+      'cell-warning',
+    );
+    cell.classList.add(`cell-${cellData.cls}`);
+
+    const colorStyle = VERIFY_COLOR_MAP[cellData.cls];
+    if (colorStyle) {
+      cell.style.backgroundColor = colorStyle.bg;
+      cell.style.border = colorStyle.border;
+      cell.style.position = 'relative';
+    }
+
+    cell.style.cursor = 'pointer';
+    cell.title = '点击查看校验详情';
+
+    const handler = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      handleVerifyCellClick(cellId, cellData);
+    };
+    // @ts-ignore
+    cell.__verify_click_handler__ = handler;
+    cell.addEventListener('click', handler);
+    verifyHighlighted.value.push(cell);
+  });
+}
+
+function handleVerifyCellClick(cellId: string, cellData: any) {
+  cellDetailId.value = cellId;
+  cellDetailData.value = cellData;
+  cellDetailVisible.value = true;
+}
+
+function showVerifyMessages(results: any) {
+  const { totalVerifyMsg, verifyMsg } = results || {};
+
+  if (verifyMsg) {
+    notification[verifyMsg.includes('通过') ? 'success' : 'warning']({
+      message: '校验结果',
+      description: verifyMsg,
+      duration: 5,
+    });
+  }
+
+  if (totalVerifyMsg) {
+    notification[totalVerifyMsg.includes('通过') ? 'success' : 'error']({
+      message: '总分校验结果',
+      description: totalVerifyMsg,
+      duration: 5,
+    });
+  }
 }
 
 async function handleQuery() {
@@ -342,6 +553,7 @@ async function handleQuery() {
   try {
     loading.value = true;
     hasQueried.value = true;
+    resetVerifyState();
     const res = await queryReportFill({
       ssId: ssId.value,
       reportId: selectedReportId,
@@ -386,6 +598,7 @@ function handleAdvancedCompare() {
 }
 
 function resetQuery() {
+  resetVerifyState();
   queryParams.value = {
     frequenceReport: [],
     summaryBank: [],
@@ -397,14 +610,55 @@ function resetQuery() {
   hasQueried.value = false;
 }
 
+async function handleVerify() {
+  if (!queryResultContext.value) {
+    message.warning('请先完成查询');
+    return;
+  }
+
+  try {
+    buttonLoading.value.verify = true;
+
+    const res = await lookVerifyReportData({
+      ssId: ssId.value,
+      reportId: queryResultContext.value.reportId,
+      bankId: queryResultContext.value.bankId,
+      dataDate: queryResultContext.value.dataDate,
+      operId: 'verify',
+    });
+
+    verifyResults.value = res;
+    clearVerifyHighlights();
+
+    if (res?.resultL && Object.keys(res.resultL).length > 0) {
+      applyCellColorStyles(res.resultL);
+    } else if (res?.cellStyles && Object.keys(res.cellStyles).length > 0) {
+      highlightVerifyCells(res.cellStyles);
+    }
+
+    showVerifyMessages(res);
+  } catch (error: any) {
+    const errMsg = error?.message || '未知错误';
+    if (errMsg.length <= 100) {
+      message.error(`校验失败: ${errMsg}`);
+    }
+  } finally {
+    buttonLoading.value.verify = false;
+  }
+}
+
 async function handleExport(command: string) {
   if (!queryResultContext.value) {
     message.warning('请先完成查询');
     return;
   }
 
-  const includeStatistics =
-    command === 'stats' ? true : command === 'report' ? false : undefined;
+  let includeStatistics: boolean | undefined;
+  if (command === 'stats') {
+    includeStatistics = true;
+  } else if (command === 'report') {
+    includeStatistics = false;
+  }
   if (includeStatistics === undefined) {
     message.warning('暂不支持该导出类型');
     return;
@@ -458,6 +712,10 @@ async function handleExport(command: string) {
 onMounted(() => {
   loadFrequenceReportOptions();
   loadSummaryBankOptions();
+});
+
+onBeforeUnmount(() => {
+  clearVerifyHighlights();
 });
 </script>
 
@@ -534,11 +792,13 @@ onMounted(() => {
 
         <div class="report-display-wrapper">
           <ReportDisplay
+            ref="reportDisplayRef"
             :report-html="queryResult"
             :loading="loading"
             :show-toolbar="true"
             :enable-zoom="true"
             :enable-resize="true"
+            @report-initialized="handleReportInitialized"
           >
             <template #toolbar-right>
               <Dropdown>
@@ -561,7 +821,13 @@ onMounted(() => {
                   </Menu>
                 </template>
               </Dropdown>
-              <Button size="small" type="text" class="toolbar-btn">
+              <Button
+                size="small"
+                type="text"
+                class="toolbar-btn"
+                :loading="buttonLoading.verify"
+                @click="handleVerify"
+              >
                 <template #icon><CheckOutlined /></template>
                 校验
               </Button>
@@ -588,6 +854,12 @@ onMounted(() => {
       <Card v-else class="result-placeholder-card py-20 shadow-sm">
         <Empty description="暂无查询结果" />
       </Card>
+
+      <VerifyCellDetailModal
+        v-model:visible="cellDetailVisible"
+        :cell-id="cellDetailId"
+        :cell-data="cellDetailData"
+      />
     </div>
   </Page>
 </template>
@@ -639,5 +911,131 @@ onMounted(() => {
   flex: 1;
   min-height: 0; /* 重要：允许 flex 子元素缩小 */
   overflow: auto;
+}
+
+:deep(.cell-red) {
+  background-color: rgba(245, 108, 108, 0.25) !important;
+  border: 2px solid #f56c6c !important;
+  position: relative !important;
+  box-shadow: inset 0 0 0 1px #f56c6c !important;
+  cursor: pointer;
+}
+
+:deep(.cell-red)::after {
+  content: '!';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  background-color: #f56c6c;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-weight: bold;
+  z-index: 10;
+}
+
+:deep(.cell-red):hover {
+  background-color: rgba(245, 108, 108, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(245, 108, 108, 0.4) !important;
+}
+
+:deep(.cell-yellow) {
+  background-color: rgba(230, 162, 60, 0.25) !important;
+  border: 2px solid #e6a23c !important;
+  position: relative !important;
+  box-shadow: inset 0 0 0 1px #e6a23c !important;
+  cursor: pointer;
+}
+
+:deep(.cell-yellow)::after {
+  content: '!';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  background-color: #e6a23c;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-weight: bold;
+  z-index: 10;
+}
+
+:deep(.cell-yellow):hover {
+  background-color: rgba(230, 162, 60, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(230, 162, 60, 0.4) !important;
+}
+
+:deep(.cell-green) {
+  background-color: rgba(103, 194, 58, 0.25) !important;
+  border: 2px solid #67c23a !important;
+  position: relative !important;
+  box-shadow: inset 0 0 0 1px #67c23a !important;
+  cursor: pointer;
+}
+
+:deep(.cell-green)::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  background-color: #67c23a;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-weight: bold;
+  z-index: 10;
+}
+
+:deep(.cell-green):hover {
+  background-color: rgba(103, 194, 58, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(103, 194, 58, 0.4) !important;
+}
+
+:deep(.cell-blue) {
+  background-color: rgba(64, 158, 255, 0.25) !important;
+  border: 2px solid #409eff !important;
+  position: relative !important;
+  box-shadow: inset 0 0 0 1px #409eff !important;
+  cursor: pointer;
+}
+
+:deep(.cell-blue)::after {
+  content: 'i';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  background-color: #409eff;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+  font-style: italic;
+  font-weight: bold;
+  z-index: 10;
+}
+
+:deep(.cell-blue):hover {
+  background-color: rgba(64, 158, 255, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.4) !important;
+}
+
+:deep(.cell-warning) {
+  background-color: rgba(255, 193, 7, 0.15) !important;
+  border: 1px dashed #ffc107 !important;
 }
 </style>

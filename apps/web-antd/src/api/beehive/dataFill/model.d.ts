@@ -88,6 +88,24 @@ export interface IntegratedExportParams {
   includeStatistics?: boolean;
 }
 
+export interface ReportVerifyParams {
+  bankId: string;
+  dataDate: string;
+  operId: string;
+  reportId: string;
+  ssId: string;
+  taskTemplateId?: string;
+}
+
+export interface ReportVerifyResult {
+  cellStyles?: Record<string, string>;
+  reportStatus?: BeehiveReportStatus;
+  resultL?: Record<string, any>;
+  verifyMsg?: string;
+  totalVerifyMsg?: string;
+  warningMsg?: string;
+}
+
 export interface BatchReportSubmitResultVo {
   resultInfo?: any;
   reportStatusStore?: BeehiveReportStatus[];
@@ -171,8 +189,7 @@ export interface AdvancedCompareMeta {
   rows: AdvancedCompareRow[];
 }
 
-export interface AdvancedCompareValuesParams
-  extends AdvancedCompareContextParams {
+export interface AdvancedCompareValuesParams extends AdvancedCompareContextParams {
   columns: string[];
   balanceRange?: number | string;
   rateRange?: number | string;
@@ -188,8 +205,7 @@ export interface AdvancedCompareValues {
   items: AdvancedCompareValueItem[];
 }
 
-export interface AdvancedCompareTrendParams
-  extends AdvancedCompareContextParams {
+export interface AdvancedCompareTrendParams extends AdvancedCompareContextParams {
   rowId: string;
   colId: string;
   metricKey: string;
@@ -215,8 +231,7 @@ export interface AdvancedCompareMemo {
   createTime?: string;
 }
 
-export interface AdvancedCompareMemoSaveParams
-  extends AdvancedCompareContextParams {
+export interface AdvancedCompareMemoSaveParams extends AdvancedCompareContextParams {
   rowId: string;
   colId: string;
   theMemo?: string;
@@ -241,8 +256,7 @@ export interface AdvancedCompareAbnormalResult {
   analysisTime?: string;
 }
 
-export interface AdvancedCompareExportParams
-  extends AdvancedCompareContextParams {
+export interface AdvancedCompareExportParams extends AdvancedCompareContextParams {
   columns: string[];
   unit?: number;
   precision?: number;

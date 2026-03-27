@@ -20,6 +20,8 @@ import type {
   BeehiveReportStatus,
   DataFillTableVo,
   ExportReportParams,
+  ReportVerifyParams,
+  ReportVerifyResult,
   ReportStatusParams,
   TaskInstanceVo,
 } from './model';
@@ -112,20 +114,31 @@ export function calcReportData(
  * operId: verify, warning
  */
 export function verifyReportData(
-  params: {
-    bankId: string;
-    dataDate: string;
-    operId: string;
-    reportId: string;
-    ssId: string;
-    taskTemplateId: string;
-  },
+  params: ReportVerifyParams,
   data: Record<string, string>,
 ) {
-  return requestClient.post<any>('/beehive/reportOperate/verify', data, {
-    params,
-    timeout: REPORT_OPERATE_TIMEOUT,
-  });
+  return requestClient.post<ReportVerifyResult>(
+    '/beehive/reportOperate/verify',
+    data,
+    {
+      params,
+      timeout: REPORT_OPERATE_TIMEOUT,
+    },
+  );
+}
+
+/**
+ * 查看模式校验报表数据
+ * operId: verify, warning
+ */
+export function lookVerifyReportData(params: ReportVerifyParams) {
+  return requestClient.get<ReportVerifyResult>(
+    '/beehive/reportOperate/lookVerify',
+    {
+      params,
+      timeout: REPORT_OPERATE_TIMEOUT,
+    },
+  );
 }
 
 /**
@@ -291,9 +304,12 @@ export function getClickableCells(
 const ADVANCED_COMPARE_ROOT = '/beehive/dataFill/advancedCompare';
 
 export function getAdvancedCompareMeta(params: AdvancedCompareContextParams) {
-  return requestClient.get<AdvancedCompareMeta>(`${ADVANCED_COMPARE_ROOT}/meta`, {
-    params,
-  });
+  return requestClient.get<AdvancedCompareMeta>(
+    `${ADVANCED_COMPARE_ROOT}/meta`,
+    {
+      params,
+    },
+  );
 }
 
 export function getAdvancedCompareValues(params: AdvancedCompareValuesParams) {
@@ -318,22 +334,30 @@ export function getAdvancedCompareValues(params: AdvancedCompareValuesParams) {
 }
 
 export function getAdvancedCompareTrend(params: AdvancedCompareTrendParams) {
-  return requestClient.get<AdvancedCompareTrend>(`${ADVANCED_COMPARE_ROOT}/trend`, {
-    params,
-  });
+  return requestClient.get<AdvancedCompareTrend>(
+    `${ADVANCED_COMPARE_ROOT}/trend`,
+    {
+      params,
+    },
+  );
 }
 
 export function getAdvancedCompareMemos(params: AdvancedCompareTrendParams) {
-  return requestClient.get<AdvancedCompareMemo[]>(`${ADVANCED_COMPARE_ROOT}/memos`, {
-    params,
-  });
+  return requestClient.get<AdvancedCompareMemo[]>(
+    `${ADVANCED_COMPARE_ROOT}/memos`,
+    {
+      params,
+    },
+  );
 }
 
 export function saveAdvancedCompareMemo(data: AdvancedCompareMemoSaveParams) {
   return requestClient.post<void>(`${ADVANCED_COMPARE_ROOT}/memos`, data);
 }
 
-export function deleteAdvancedCompareMemo(data: AdvancedCompareMemoDeleteParams) {
+export function deleteAdvancedCompareMemo(
+  data: AdvancedCompareMemoDeleteParams,
+) {
   return requestClient.delete<void>(`${ADVANCED_COMPARE_ROOT}/memos`, { data });
 }
 
