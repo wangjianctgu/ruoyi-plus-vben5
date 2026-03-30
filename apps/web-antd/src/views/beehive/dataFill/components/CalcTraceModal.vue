@@ -12,6 +12,8 @@ import {
   Timeline,
 } from 'ant-design-vue';
 
+import { decodeHtmlEntities } from '#/utils/html';
+
 const props = defineProps<{
   cellData: any;
   cellId: string;
@@ -74,13 +76,19 @@ function formatDisplayValue(value: unknown, fallback = '-') {
   if (!hasDisplayValue(value)) {
     return fallback;
   }
-  const normalized = String(value).trim();
+  const normalized = decodeHtmlEntities(value).trim();
   return normalized || fallback;
 }
 
 function buildCellId(data: any) {
-  const rowId = formatDisplayValue(data?.row?.rowId ?? data?.formula?.rowId, '');
-  const colId = formatDisplayValue(data?.col?.colId ?? data?.formula?.colId, '');
+  const rowId = formatDisplayValue(
+    data?.row?.rowId ?? data?.formula?.rowId,
+    '',
+  );
+  const colId = formatDisplayValue(
+    data?.col?.colId ?? data?.formula?.colId,
+    '',
+  );
   return rowId && colId ? `${rowId}#${colId}` : rowId || colId || '-';
 }
 
@@ -181,7 +189,9 @@ const formulaTags = computed(() => {
   return tags;
 });
 
-const viewMapEntries = computed(() => toViewMapEntries(props.cellData?.viewMap));
+const viewMapEntries = computed(() =>
+  toViewMapEntries(props.cellData?.viewMap),
+);
 
 const childDetails = computed<TraceDetail[]>(() => {
   if (!Array.isArray(props.cellData?.childs)) {
@@ -261,7 +271,11 @@ function getNestedRowKey(record: NestedTraceChild) {
         </Descriptions>
 
         <template
-          v-if="cellData.formula?.content || cellData.formula?.contentDesc || formulaTags.length > 0"
+          v-if="
+            cellData.formula?.content ||
+            cellData.formula?.contentDesc ||
+            formulaTags.length > 0
+          "
         >
           <Divider orientation="left" class="!my-3">当前公式</Divider>
           <div class="formula-panel">
@@ -361,8 +375,12 @@ function getNestedRowKey(record: NestedTraceChild) {
                     :key="`${child.key}-${entry.key}`"
                     class="trace-info-inline"
                   >
-                    <span class="trace-info-inline__label">{{ entry.key }}</span>
-                    <span class="trace-info-inline__value">{{ entry.value }}</span>
+                    <span class="trace-info-inline__label">{{
+                      entry.key
+                    }}</span>
+                    <span class="trace-info-inline__value">{{
+                      entry.value
+                    }}</span>
                   </div>
                 </div>
 
@@ -468,8 +486,8 @@ function getNestedRowKey(record: NestedTraceChild) {
 .formula-code {
   font-size: 13px;
   color: #d46b08;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
-  word-break: break-word;
 }
 
 .formula-desc {
@@ -524,8 +542,8 @@ function getNestedRowKey(record: NestedTraceChild) {
 
 .trace-card__header {
   display: flex;
-  justify-content: space-between;
   gap: 16px;
+  justify-content: space-between;
   margin-bottom: 14px;
 }
 
@@ -557,9 +575,9 @@ function getNestedRowKey(record: NestedTraceChild) {
   flex-direction: column;
   min-width: 120px;
   padding: 10px 12px;
+  text-align: right;
   background: #fafafa;
   border-radius: 10px;
-  text-align: right;
 }
 
 .trace-card__metric span {
@@ -601,8 +619,8 @@ function getNestedRowKey(record: NestedTraceChild) {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 14px;
   padding: 12px 14px;
+  margin-top: 14px;
   background: #fffaf0;
   border-radius: 10px;
 }
@@ -663,8 +681,8 @@ function getNestedRowKey(record: NestedTraceChild) {
 }
 
 :deep(.ant-table-container) {
-  border-radius: 12px;
   overflow: hidden;
+  border-radius: 12px;
 }
 
 @media (max-width: 900px) {

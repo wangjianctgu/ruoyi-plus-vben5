@@ -10,6 +10,8 @@ import {
   Timeline,
 } from 'ant-design-vue';
 
+import { decodeHtmlEntities } from '#/utils/html';
+
 const props = defineProps<{
   cellData: any;
   cellId: string;
@@ -25,29 +27,43 @@ const open = computed({
   set: (val) => emit('update:visible', val),
 });
 
-const cellIdParts = computed(() => {
-  const parts = props.cellId.split('#');
-  return { colId: parts[parts.length - 1] || '', rowId: parts[0] || '' };
-});
+interface BasicInfoItem {
+  label: string;
+  value: string;
+}
+
+function formatDisplayValue(value: unknown, fallback = '') {
+  if (value === undefined || value === null || value === '') {
+    return fallback;
+  }
+  return decodeHtmlEntities(value);
+}
 
 const basicInfo = computed(() => {
   if (!props.cellData) return [];
   const d = props.cellData;
-  const items: { label: string; value: string }[] = [];
-  items.push({ label: '单元格位置', value: props.cellId });
-  if (d.row?.rowName) items.push({ label: '行名称', value: d.row.rowName });
-  if (d.col?.colName) items.push({ label: '列名称', value: d.col.colName });
-  if (d.value !== undefined) items.push({ label: '当前值', value: d.value });
-  if (d.realValue !== undefined)
-    items.push({ label: '实际值', value: d.realValue });
-  return items;
+  return [
+    { label: '单元格位置', value: props.cellId },
+    d.row?.rowName
+      ? { label: '行名称', value: formatDisplayValue(d.row.rowName) }
+      : null,
+    d.col?.colName
+      ? { label: '列名称', value: formatDisplayValue(d.col.colName) }
+      : null,
+    d.value === undefined
+      ? null
+      : { label: '当前值', value: formatDisplayValue(d.value) },
+    d.realValue === undefined
+      ? null
+      : { label: '实际值', value: formatDisplayValue(d.realValue) },
+  ].filter((item): item is BasicInfoItem => item !== null);
 });
 
 const viewMapEntries = computed(() => {
   if (!props.cellData?.viewMap) return [];
   return Object.entries(props.cellData.viewMap).map(([key, value]) => ({
     key,
-    value: value as string,
+    value: formatDisplayValue(value),
   }));
 });
 
@@ -126,7 +142,9 @@ function getColorForCls(cls: string) {
             <!-- 公式 -->
             <div v-if="child.formula" class="formula-row">
               <strong>公式：</strong>
-              <code class="formula-code">{{ child.formula.content }}</code>
+              <code class="formula-code">
+                {{ formatDisplayValue(child.formula.content) }}
+              </code>
             </div>
 
             <!-- viewMap -->
@@ -137,7 +155,9 @@ function getColorForCls(cls: string) {
                 class="verify-info-item"
               >
                 <span class="verify-info-label">{{ key }}：</span>
-                <span class="verify-info-value">{{ val }}</span>
+                <span class="verify-info-value">
+                  {{ formatDisplayValue(val) }}
+                </span>
               </div>
             </div>
 
@@ -176,8 +196,8 @@ function getColorForCls(cls: string) {
 
 .verify-info-item {
   display: flex;
-  align-items: flex-start;
   gap: 8px;
+  align-items: flex-start;
   line-height: 1.6;
 }
 
@@ -197,16 +217,16 @@ function getColorForCls(cls: string) {
 }
 
 .formula-code {
-  background: #f5f5f5;
   padding: 2px 8px;
-  border-radius: 4px;
   font-size: 13px;
   color: #c41d7f;
+  background: #f5f5f5;
+  border-radius: 4px;
 }
 
 .child-view-map {
-  margin: 4px 0;
   padding-left: 8px;
+  margin: 4px 0;
   border-left: 2px solid #e8e8e8;
 }
 </style>
