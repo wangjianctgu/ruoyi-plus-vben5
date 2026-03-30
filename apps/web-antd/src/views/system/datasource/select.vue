@@ -27,7 +27,7 @@ import {
   sqlQuery,
 } from '#/api/system/datasource';
 import { SqlEditor } from '#/components/sql-editor';
-import { commonDownloadExcel } from '#/utils/file/download';
+import { downloadExcelFile } from '#/utils/file/download';
 
 import type { TableTreeNode, QueryResult } from '#/api/system/datasource/model';
 
@@ -51,6 +51,9 @@ const maxTotal = ref(10);
 const sql = ref('');
 const resultLoading = ref(false);
 const queryResult = ref<QueryResult>({});
+
+// 导出DDL loading
+const exportDdlLoading = ref(false);
 
 onMounted(() => {
   // 获取路由参数
@@ -81,10 +84,11 @@ async function loadTableTree() {
 }
 
 // 点击树节点
-function handleNodeClick(data: TableTreeNode) {
+function handleNodeClick(selectedKeys: string[], info: { node: TableTreeNode }) {
   // 当点击表名节点时，自动填充SQL
-  if (data.id && !data.children) {
-    sql.value = `SELECT * FROM ${data.id}`;
+  const node = info.node;
+  if (node.id && !node.children) {
+    sql.value = `SELECT * FROM ${node.id}`;
   }
 }
 
@@ -130,7 +134,7 @@ async function handleExportData() {
   try {
     const blob = await exportSqlData(sql.value, logicId.value);
     const fileName = 'export_data.sql';
-    commonDownloadExcel(blob, fileName);
+    downloadExcelFile(blob, fileName, false);
     message.success('导出成功');
   } catch (error) {
     message.error('导出失败');
@@ -180,6 +184,8 @@ async function handleExportDDL() {
   formData.append('logicId', String(logicId.value));
   formData.append('tableNames', checkedKeys.value.join(','));
 
+  exportDdlLoading.value = true;
+
   try {
     const blob = await exportTableDdl(formData);
     let fileName = 'table_ddl.sql';
@@ -188,11 +194,13 @@ async function handleExportDDL() {
     } else {
       fileName = `${checkedKeys.value[0]}_create.sql`;
     }
-    commonDownloadExcel(blob, fileName);
+    downloadExcelFile(blob, fileName, false);
     message.success('导出成功');
   } catch (error) {
     message.error('导出失败');
     console.error(error);
+  } finally {
+    exportDdlLoading.value = false;
   }
 }
 </script>
@@ -229,7 +237,12 @@ async function handleExportDDL() {
             />
           </div>
           <div class="mt-4 text-center">
-            <Button type="primary" size="small" @click="handleExportDDL">
+            <Button
+              type="primary"
+              size="small"
+              :loading="exportDdlLoading"
+              @click="handleExportDDL"
+            >
               导出表结构
             </Button>
           </div>
