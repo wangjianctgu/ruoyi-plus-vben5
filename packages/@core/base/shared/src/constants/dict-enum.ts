@@ -54,6 +54,8 @@ export const DictEnum = {
   INPUT_SERVICE_TYPE: 'input_service_type', // 开票服务类型
   INPUT_ROLE_TYPE: 'input_role_type', // 责任人类型
   INPUT_CONFIG_STATUS: 'input_config_status', // 配置状态
+  INPUT_COLLECT_TASK_STATUS: 'input_collect_task_status', // 归集任务状态
+  INPUT_COLLECT_TYPE: 'input_collect_type', // 归集类型
 } as const;
 
 export type DictEnumKey = keyof typeof DictEnum;
