@@ -1,14 +1,48 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
+import type { VbenFormProps } from '@vben/common-ui';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import { Page } from '@vben/common-ui';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { listConfirmProcess } from '#/api/input/redInvoice/confirmProcess';
+
+import { columns, querySchema } from './data';
+
+const formOptions: VbenFormProps = {
+  commonConfig: {
+    labelWidth: 90,
+    componentProps: {
+      allowClear: true,
+    },
+  },
+  schema: querySchema(),
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+};
+
+const gridOptions: VxeGridProps = {
+  columns,
+  height: 'auto',
+  pagerConfig: {},
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues = {}) => {
+        return await listConfirmProcess({
+          pageNum: page.currentPage,
+          pageSize: page.pageSize,
+          ...formValues,
+        });
+      },
+    },
+  },
+  id: 'input-red-invoice-confirmProcess-index',
+};
+
+const [BasicTable] = useVbenVxeGrid({ formOptions, gridOptions });
 </script>
 
 <template>
   <Page auto-content-height>
-    <div class="flex h-full items-center justify-center">
-      <div class="text-center">
-        <h2 class="text-lg font-medium text-gray-600 dark:text-gray-300">红字确认单处理</h2>
-        <p class="mt-2 text-sm text-gray-400">功能开发中...</p>
-      </div>
-    </div>
+    <BasicTable table-title="红字确认单处理" />
   </Page>
 </template>
