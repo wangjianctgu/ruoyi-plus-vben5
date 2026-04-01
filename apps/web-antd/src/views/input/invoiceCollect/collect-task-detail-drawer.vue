@@ -8,6 +8,8 @@ import { Descriptions, DescriptionsItem, Tag } from 'ant-design-vue';
 import type { CollectTaskDetailVo } from '#/api/input/collectTask/model';
 
 import { collectTaskDetail } from '#/api/input/collectTask';
+import { getDictLabel } from '#/utils/dict';
+import { DictEnum } from '@vben/constants';
 
 const detail = ref<CollectTaskDetailVo | null>(null);
 
@@ -44,7 +46,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
           {{ detail.taxpayerName }}
         </DescriptionsItem>
         <DescriptionsItem label="归集类型">
-          {{ detail.collectType }}
+          {{ getDictLabel(DictEnum.INPUT_COLLECT_TYPE, detail.collectType) }}
         </DescriptionsItem>
         <DescriptionsItem label="发票类型">
           {{ detail.billType }}
@@ -58,14 +60,16 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
         <DescriptionsItem label="任务状态">
           <Tag
             :color="
-              detail.taskStatus === 'COMPLETED'
+              ['1'].includes(detail.taskStatus)
                 ? 'success'
-                : detail.taskStatus === 'FAILED'
+                : ['2'].includes(detail.taskStatus)
                   ? 'error'
-                  : 'processing'
+                  : ['5', '6'].includes(detail.taskStatus)
+                    ? 'warning'
+                    : 'processing'
             "
           >
-            {{ detail.taskStatus }}
+            {{ getDictLabel(DictEnum.INPUT_COLLECT_TASK_STATUS, detail.taskStatus) }}
           </Tag>
         </DescriptionsItem>
         <DescriptionsItem label="幂等键">

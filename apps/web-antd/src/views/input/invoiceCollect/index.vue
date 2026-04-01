@@ -102,7 +102,7 @@ async function handleCancel(row: CollectTaskVo) {
             v-access:code="['input:collect:task:create']"
             @click="handleCreate"
           >
-            创建归集任务
+            发票归集
           </a-button>
         </Space>
       </template>

@@ -35,7 +35,10 @@ async function handleConfirm() {
     if (!valid) {
       return;
     }
-    const data = cloneDeep(await formApi.getValues());
+    const data = cloneDeep(await formApi.getValues()) as any;
+    if (Array.isArray(data.instId)) {
+      data.instId = data.instId.join(',');
+    }
     const result = await collectTaskCreate(data);
     // 展示创建结果
     const lines = [`请求编号：${result.requestNo}`];
@@ -66,7 +69,7 @@ async function handleClosed() {
 </script>
 
 <template>
-  <BasicModal title="创建归集任务" class="w-[500px]">
+  <BasicModal title="发票归集" class="w-[500px]">
     <BasicForm />
   </BasicModal>
 </template>

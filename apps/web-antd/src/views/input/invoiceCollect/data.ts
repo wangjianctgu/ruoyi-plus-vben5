@@ -9,6 +9,24 @@ import { h } from 'vue';
 
 import { getDictOptions } from '#/utils/dict';
 import { renderDict } from '#/utils/render';
+import { lpInstList } from '#/api/system/dept';
+
+async function loadInstOptions() {
+  const data = await lpInstList();
+  const list = Array.isArray(data) ? data : (data as any)?.data || [];
+  return list.map((item: any) => ({
+    label: item.deptNo ? `${item.deptName}[${item.deptNo}]` : item.deptName,
+    value: String(item.deptId),
+  }));
+}
+
+let instOptionsCache: any[] | null = null;
+export async function getInstOptions() {
+  if (!instOptionsCache) {
+    instOptionsCache = await loadInstOptions();
+  }
+  return instOptionsCache;
+}
 
 /**
  * 任务状态颜色映射
@@ -208,19 +226,19 @@ export const columns: VxeGridProps['columns'] = [
  */
 export const createTaskSchema: FormSchemaGetter = () => [
   {
-    component: 'Input',
-    fieldName: 'taxpayerNo',
-    label: '纳税人识别号',
-    componentProps: {
-      placeholder: '请输入纳税人识别号（与机构ID二选一）',
-    },
-  },
-  {
-    component: 'Input',
+    component: 'ApiSelect',
     fieldName: 'instId',
-    label: '机构ID',
+    label: '机构',
+    rules: 'required',
     componentProps: {
-      placeholder: '请输入机构ID（多个用逗号分隔）',
+      api: getInstOptions,
+      placeholder: '请选择机构（支持多选）',
+      mode: 'multiple',
+      showSearch: true,
+      allowClear: true,
+      getPopupContainer,
+      filterOption: (input: string, option: any) =>
+        option.label.toLowerCase().includes(input.toLowerCase()),
     },
   },
   {
@@ -228,6 +246,7 @@ export const createTaskSchema: FormSchemaGetter = () => [
     fieldName: 'collectType',
     label: '归集类型',
     rules: 'selectRequired',
+    help: '批量：按自然月拆分任务，适合大范围拉取或历史数据补采\n增量：按自然日拆分任务，适合每天的日常最新数据跟进',
     componentProps: {
       getPopupContainer,
       options: getDictOptions(DictEnum.INPUT_COLLECT_TYPE),
@@ -239,6 +258,7 @@ export const createTaskSchema: FormSchemaGetter = () => [
     fieldName: 'startDate',
     label: '开始日期',
     rules: 'required',
+    help: '与结束日期共同决定归集发票的所属时间段。系统会自动将长周期智能切分为按日(增量)或按月(批量)的小任务以免超时。',
     componentProps: {
       format: 'YYYY-MM-DD',
       valueFormat: 'YYYY-MM-DD',
@@ -250,6 +270,7 @@ export const createTaskSchema: FormSchemaGetter = () => [
     component: 'DatePicker',
     fieldName: 'endDate',
     label: '结束日期',
+    help: '若为空，则默认与开始日期相同（即只归集单日/单月的数据）。',
     componentProps: {
       format: 'YYYY-MM-DD',
       valueFormat: 'YYYY-MM-DD',
@@ -262,5 +283,8 @@ export const createTaskSchema: FormSchemaGetter = () => [
     fieldName: 'forceRetry',
     label: '强制重试',
     defaultValue: false,
+    componentProps: {
+      class: 'w-auto',
+    },
   },
 ];
