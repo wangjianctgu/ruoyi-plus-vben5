@@ -1,11 +1,12 @@
 import type { FormSchemaGetter } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { h } from 'vue';
+
 import { DictEnum } from '@vben/constants';
 import { getPopupContainer } from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
-import { h } from 'vue';
 
 import { getDictOptions } from '#/utils/dict';
 import { renderDict } from '#/utils/render';
@@ -153,7 +154,9 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 120,
     slots: {
       default: ({ row }) => {
-        return renderDict(row.fplx, DictEnum.INPUT_FPLX, { fallback: row.fplx });
+        return renderDict(row.fplx, DictEnum.INPUT_FPLX, {
+          fallback: row.fplx,
+        });
       },
     },
   },
@@ -241,7 +244,9 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 90,
     slots: {
       default: ({ row }) => {
-        return renderDict(row.fpzt, DictEnum.INPUT_FPZT, { fallback: row.fpzt });
+        return renderDict(row.fpzt, DictEnum.INPUT_FPZT, {
+          fallback: row.fpzt,
+        });
       },
     },
   },
@@ -251,7 +256,9 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 100,
     slots: {
       default: ({ row }) => {
-        return renderDict(row.gxzt, DictEnum.INPUT_GXZT, { fallback: row.gxzt });
+        return renderDict(row.gxzt, DictEnum.INPUT_GXZT, {
+          fallback: row.gxzt,
+        });
       },
     },
   },
@@ -266,7 +273,9 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 100,
     slots: {
       default: ({ row }) => {
-        return renderDict(row.rzzt, DictEnum.INPUT_RZZT, { fallback: row.rzzt });
+        return renderDict(row.rzzt, DictEnum.INPUT_RZZT, {
+          fallback: row.rzzt,
+        });
       },
     },
   },
