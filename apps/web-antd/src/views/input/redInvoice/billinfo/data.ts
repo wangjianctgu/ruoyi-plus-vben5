@@ -10,7 +10,7 @@ type OptionItem = {
 };
 
 type FieldMeta = {
-  component?: 'Input' | 'InputNumber' | 'Select' | 'Textarea';
+  component?: 'Input' | 'InputNumber' | 'Select' | 'Textarea' | 'DatePicker';
   componentProps?: Record<string, any>;
   fieldName: keyof InputBillInfo | string;
   formItemClass?: string;
@@ -20,52 +20,53 @@ type FieldMeta = {
   required?: boolean;
 };
 
+const billSourceOptions: OptionItem[] = [
+  { label: '归集', value: '0' },
+  { label: '查验', value: '1' },
+];
+
+const billTypeOptions: OptionItem[] = [
+  { label: '增值税专用发票', value: '01' },
+  { label: '增值税普通发票', value: '02' },
+  { label: '增值税电子普通发票', value: '03' },
+  { label: '增值税电子专用发票', value: '04' },
+  { label: '机动车销售统一发票', value: '10' },
+  { label: '二手车销售统一发票', value: '11' },
+];
+
 const billStatusOptions: OptionItem[] = [
   { label: '正常', value: '0' },
-  { label: '失控', value: '1' },
-  { label: '作废', value: '2' },
-  { label: '红冲', value: '3' },
-  { label: '异常', value: '4' },
+  { label: '作废', value: '1' },
+  { label: '红冲', value: '2' },
+  { label: '异常', value: '3' },
 ];
 
-const checkStatusOptions: OptionItem[] = [
-  { label: '未查验', value: '1' },
-  { label: '查验成功', value: '2' },
-  { label: '查验失败', value: '3' },
-];
-
-const collectTypeOptions: OptionItem[] = [
-  { label: '手工录入', value: '1' },
-  { label: 'Excel 导入', value: '2' },
-  { label: 'PDF 导入', value: '3' },
-  { label: '二维码图片导入', value: '4' },
-  { label: '扫描枪采集', value: '5' },
-  { label: '扫描仪采集', value: '6' },
-  { label: '底账下载', value: '7' },
-  { label: 'WebService 推送', value: '8' },
-  { label: 'OCR 读取', value: '10' },
-];
-
-const yesNoOptions: OptionItem[] = [
-  { label: '否', value: '0' },
-  { label: '是', value: '1' },
+const checkResultOptions: OptionItem[] = [
+  { label: '查验成功', value: '1' },
+  { label: '查验失败', value: '2' },
+  { label: '未查验', value: '3' },
 ];
 
 const chosenStatusOptions: OptionItem[] = [
   { label: '未勾选', value: '0' },
   { label: '已勾选', value: '1' },
+  { label: '部分勾选', value: '2' },
 ];
 
-const deductionStatusOptions: OptionItem[] = [
-  { label: '未抵扣', value: '0' },
-  { label: '已抵扣', value: '10' },
-  { label: '待抵扣', value: '15' },
+const entryStatusOptions: OptionItem[] = [
+  { label: '未入账', value: '0' },
+  { label: '已入账', value: '1' },
+  { label: '入账失败', value: '2' },
 ];
 
-const collectPaperOptions: OptionItem[] = [
-  { label: '未入库', value: '0' },
-  { label: '已入库', value: '1' },
-  { label: '已退还', value: '2' },
+const lockStatusOptions: OptionItem[] = [
+  { label: '未锁定', value: '0' },
+  { label: '已锁定', value: '1' },
+];
+
+const yesNoOptions: OptionItem[] = [
+  { label: '否', value: '0' },
+  { label: '是', value: '1' },
 ];
 
 function optionLabel(value?: string, options?: OptionItem[]) {
@@ -124,6 +125,16 @@ function buildField(meta: FieldMeta) {
     return schema;
   }
 
+  if (component === 'DatePicker') {
+    schema.componentProps = {
+      format: 'YYYYMMDD',
+      placeholder: meta.placeholder ?? `请选择${meta.label}`,
+      valueFormat: 'YYYYMMDD',
+      ...meta.componentProps,
+    };
+    return schema;
+  }
+
   schema.componentProps = {
     placeholder: meta.placeholder ?? `请输入${meta.label}`,
     ...meta.componentProps,
@@ -144,203 +155,136 @@ function buildGroup(title: string, key: string, fields: FieldMeta[]) {
 }
 
 const basicFields: FieldMeta[] = [
-  {
-    fieldName: 'billId',
-    label: '票据ID',
-    placeholder: '留空时系统尝试按代码+号码+类型生成',
-  },
-  { fieldName: 'billCode', label: '发票代码' },
-  { fieldName: 'billNo', label: '发票号码', required: true },
-  { fieldName: 'billDate', label: '开票日期', required: true, placeholder: 'YYYYMMDD' },
-  { fieldName: 'billType', label: '发票类型', required: true },
+  { fieldName: 'id', label: 'ID', componentProps: { disabled: true } },
   {
     component: 'Select',
-    fieldName: 'billSatatus',
+    fieldName: 'billsource',
+    label: '来源',
+    options: billSourceOptions,
+  },
+  { fieldName: 'fpdm', label: '发票代码' },
+  { fieldName: 'fphm', label: '发票号码', required: true },
+  {
+    component: 'DatePicker',
+    fieldName: 'kprq',
+    label: '开票日期',
+    required: true,
+  },
+  {
+    component: 'Select',
+    fieldName: 'fplx',
+    label: '发票类型',
+    options: billTypeOptions,
+    required: true,
+  },
+  {
+    component: 'Select',
+    fieldName: 'fpzt',
     label: '发票状态',
     options: billStatusOptions,
   },
-  {
-    component: 'Select',
-    fieldName: 'checkStatus',
-    label: '查验状态',
-    options: checkStatusOptions,
-  },
-  { fieldName: 'checkNo', label: '校验码' },
-  { fieldName: 'machineNo', label: '机器编号' },
-  { fieldName: 'useName', label: '用途名称' },
-  { fieldName: 'billProject', label: '项目标识' },
-  { fieldName: 'expno', label: '报销单号' },
-];
-
-const buyerFields: FieldMeta[] = [
-  { fieldName: 'buyerTaxno', label: '购方税号' },
-  { fieldName: 'buyerName', label: '购方名称' },
-  { fieldName: 'buyerAddpho', label: '购方地址电话' },
-  { fieldName: 'buyerBankAccount', label: '购方开户行账号' },
-  { fieldName: 'buyerInstid', label: '购方机构号' },
+  { fieldName: 'fppzdm', label: '发票票种代码' },
+  { fieldName: 'fpyt', label: '发票用途' },
+  { fieldName: 'jym', label: '校验码' },
 ];
 
 const sellerFields: FieldMeta[] = [
-  { fieldName: 'sellerTaxno', label: '销方税号' },
-  { fieldName: 'sellerName', label: '销方名称' },
-  { fieldName: 'sellerAddpho', label: '销方地址电话' },
-  { fieldName: 'sellerBankAccount', label: '销方开户行账号' },
-  {
-    component: 'Select',
-    fieldName: 'sellerBlacklistyn',
-    label: '销方黑名单',
-    options: yesNoOptions,
-  },
+  { fieldName: 'xsfnsrsbh', label: '销售方纳税人识别号' },
+  { fieldName: 'xsfmc', label: '销售方纳税人名称' },
+  { fieldName: 'xsfdzdh', label: '销售方地址电话' },
+  { fieldName: 'xsfyhzh', label: '销售方银行账号' },
+];
+
+const buyerFields: FieldMeta[] = [
+  { fieldName: 'gmfnsrsbh', label: '购买方纳税人识别号' },
+  { fieldName: 'gmfmc', label: '购买方纳税人名称' },
+  { fieldName: 'gmfdzdh', label: '购买方地址电话' },
+  { fieldName: 'gmfyhzh', label: '购买方银行账号' },
 ];
 
 const amountFields: FieldMeta[] = [
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'amountIncome', label: '收入金额' },
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'amountTax', label: '税额' },
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'amountTotal', label: '价税合计' },
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'transferoutputTaxamount', label: '转出税额合计' },
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'transferoutputRemain', label: '剩余可抵扣金额' },
-  { component: 'InputNumber', componentProps: { precision: 3 }, fieldName: 'transferOutputRate', label: '转出比例' },
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'preTransferoutputAmount', label: '转出前金额' },
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'taxTransferoutputAmount', label: '转出税额' },
-  { fieldName: 'remarkTotal', label: '含印花税合计' },
-  { fieldName: 'isBalance', label: '票面差额' },
+  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'je', label: '金额' },
+  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'se', label: '税额' },
+  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'slv', label: '税率' },
+  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'jshj', label: '价税合计' },
 ];
 
-const collectAuthFields: FieldMeta[] = [
+const statusFields: FieldMeta[] = [
   {
     component: 'Select',
-    fieldName: 'collectType',
-    label: '采集方式',
-    options: collectTypeOptions,
-  },
-  { fieldName: 'collectDate', label: '采集时间', placeholder: 'YYYYMMDD' },
-  { fieldName: 'creater', label: '采集人' },
-  {
-    component: 'Select',
-    fieldName: 'originalAccount',
-    label: '底账标识',
-    options: yesNoOptions,
-  },
-  { fieldName: 'originalGetDate', label: '底账获取时间', placeholder: 'YYYYMMDD' },
-  {
-    component: 'Select',
-    fieldName: 'chosenStatus',
+    fieldName: 'gxzt',
     label: '勾选状态',
     options: chosenStatusOptions,
   },
-  { fieldName: 'chosenDate', label: '勾选日期', placeholder: 'YYYYMMDD' },
+  { fieldName: 'gxsj', label: '勾选时间', placeholder: 'YYYYMMDD' },
   {
     component: 'Select',
-    fieldName: 'preChosenStatus',
-    label: '预勾选状态',
+    fieldName: 'gxjg',
+    label: '勾选结果',
     options: chosenStatusOptions,
   },
   {
-    component: 'Select',
-    fieldName: 'authenticationStatus',
-    label: '认证状态',
-    options: chosenStatusOptions,
+    component: 'Textarea',
+    fieldName: 'gxfailuremsg',
+    label: '勾选失败原因',
   },
-  { fieldName: 'authenticationDate', label: '认证日期', placeholder: 'YYYYMMDD' },
-  { fieldName: 'authenticationMonth', label: '认证月份', placeholder: 'YYYYMM' },
-  { fieldName: 'authenticationNo', label: '身份验证' },
   {
     component: 'Select',
-    fieldName: 'scanFlag',
-    label: '扫描认证',
+    fieldName: 'rzzt',
+    label: '入账状态',
+    options: entryStatusOptions,
+  },
+  { fieldName: 'rzsj', label: '入账时间', placeholder: 'YYYYMMDD' },
+  {
+    component: 'Select',
+    fieldName: 'rzjg',
+    label: '入账结果',
     options: yesNoOptions,
   },
-  { fieldName: 'deductionDeadline', label: '最晚认证日期', placeholder: 'YYYYMMDD' },
-];
-
-const transferDeductionFields: FieldMeta[] = [
-  { fieldName: 'transferoutputStatus', label: '转出状态' },
-  { fieldName: 'transferoutputApplyer', label: '转出申请人' },
-  { fieldName: 'transferoutputApplyTime', label: '转出申请时间' },
   {
     component: 'Textarea',
-    fieldName: 'transferoutputReason',
-    label: '转出原因',
+    fieldName: 'rzfailuremsg',
+    label: '入账失败原因',
   },
-  { fieldName: 'transferoutputConfirmer', label: '转出确认人' },
-  { fieldName: 'transferoutputDate', label: '转出日期', placeholder: 'YYYYMMDD' },
   {
     component: 'Select',
-    fieldName: 'deductionStatus',
-    label: '抵扣状态',
-    options: deductionStatusOptions,
+    fieldName: 'cyjg',
+    label: '查验结果',
+    options: checkResultOptions,
   },
-  { fieldName: 'deductionConfirmer', label: '抵扣执行人' },
-  { fieldName: 'deductionDate', label: '抵扣日期', placeholder: 'YYYYMMDD' },
-  { fieldName: 'taxdeductibledate', label: '税局确认抵扣日期', placeholder: 'YYYYMMDD' },
   {
     component: 'Select',
-    fieldName: 'importSource',
-    label: '导入来源',
+    fieldName: 'sdzt',
+    label: '锁定状态',
+    options: lockStatusOptions,
+  },
+  {
+    component: 'Select',
+    fieldName: 'ycpzzt',
+    label: '异常凭证状态',
     options: yesNoOptions,
   },
 ];
 
-const checkCompareFields: FieldMeta[] = [
-  { fieldName: 'checkedLatestTime', label: '最近查验时间' },
-  { component: 'InputNumber', fieldName: 'checkedLatestNo', label: '最近查验次数' },
-  { fieldName: 'checkedFailureReason', label: '查验失败原因' },
-  { fieldName: 'checkedMaker', label: '查验人' },
-  { fieldName: 'checkedChecker', label: '查验审核人' },
-  { fieldName: 'checkedCheckDate', label: '查验审核时间' },
-  { fieldName: 'checkedCheckResult', label: '查验审核结果' },
-  {
-    component: 'Textarea',
-    fieldName: 'checkedByReason',
-    label: '审核原因',
-  },
-  { fieldName: 'comparStatus', label: '比对结果' },
-  {
-    component: 'Textarea',
-    fieldName: 'comparReason',
-    label: '比对原因',
-  },
-  { fieldName: 'checkmethod', label: '检查方法' },
+const personFields: FieldMeta[] = [
+  { fieldName: 'kpr', label: '开票人' },
+  { fieldName: 'fhrxm', label: '复核人姓名' },
+  { fieldName: 'skrxm', label: '收款人姓名' },
 ];
 
-const attachmentFields: FieldMeta[] = [
-  {
-    component: 'Select',
-    fieldName: 'collectPaper',
-    label: '纸票状态',
-    options: collectPaperOptions,
-  },
-  { fieldName: 'collectReturn', label: '纸票退还日期', placeholder: 'YYYYMMDD' },
-  { fieldName: 'ocrBatchno', label: 'OCR 批次号' },
-  { fieldName: 'picPath', label: '影像地址' },
-  {
-    component: 'Select',
-    fieldName: 'picDeleted',
-    label: '影像删除标识',
-    options: yesNoOptions,
-  },
-  { fieldName: 'picCreateDate', label: '影像创建时间' },
-  { fieldName: 'contractNumber', label: '合同编号' },
-  { fieldName: 'voucherno', label: '凭证编号' },
-  { fieldName: 'imgname', label: '图像名称' },
-  { fieldName: 'attachmentId', label: '附件标识' },
-  { fieldName: 'imgpath', label: '图片路径' },
-];
-
-const extraFields: FieldMeta[] = [
-  { fieldName: 'remarkStamps', label: '印花税' },
-  {
-    component: 'Textarea',
-    fieldName: 'remarkFreightticket',
-    label: '货票号',
-  },
-  { fieldName: 'deptcode', label: '机构代码' },
-  { fieldName: 'indexno', label: '序号' },
-  { fieldName: 'deleteFlage', label: '删除标识' },
-  { fieldName: 'comcode', label: '公司代码' },
-  { fieldName: 'iesid', label: '统一社会信用代码' },
-  { fieldName: 'userid', label: '用户ID' },
-  { fieldName: 'tenantId', label: '租户编号' },
+const otherFields: FieldMeta[] = [
+  { fieldName: 'skssq', label: '税款所属期' },
+  { fieldName: 'yrzskssq', label: '已入账税款所属期' },
+  { fieldName: 'zzfphm', label: '纸质发票号码' },
+  { fieldName: 'batchId', label: '批次号' },
+  { fieldName: 'yxpath', label: '影像文件地址' },
+  { fieldName: 'yxuploaduser', label: '影像文件上传人' },
+  { fieldName: 'yxuploadtime', label: '影像文件上传时间' },
+  { fieldName: 'ncpcljg', label: '农产品处理结果' },
+  { fieldName: 'ncplx', label: '农产品类型' },
+  { fieldName: 'ncpgxlx', label: '农产品勾选类型' },
+  { fieldName: 'ncpqrzt', label: '农产品确认状态' },
+  { fieldName: 'ncpqrsj', label: '农产品确认时间' },
   {
     component: 'Textarea',
     fieldName: 'remark',
@@ -351,35 +295,50 @@ const extraFields: FieldMeta[] = [
 export const querySchema: FormSchemaGetter = () => [
   {
     component: 'Input',
-    fieldName: 'billId',
-    label: '票据ID',
+    fieldName: 'id',
+    label: 'ID',
   },
   {
     component: 'Input',
-    fieldName: 'billCode',
+    fieldName: 'fpdm',
     label: '发票代码',
   },
   {
     component: 'Input',
-    fieldName: 'billNo',
+    fieldName: 'fphm',
     label: '发票号码',
   },
   {
     component: 'RangePicker',
-    fieldName: 'billDateRange',
+    fieldName: 'kprqRange',
     label: '开票日期',
     componentProps: {
       valueFormat: 'YYYYMMDD',
     },
   },
   {
-    component: 'Input',
-    fieldName: 'billType',
-    label: '发票类型',
+    component: 'Select',
+    fieldName: 'billsource',
+    label: '来源',
+    componentProps: {
+      allowClear: true,
+      getPopupContainer,
+      options: billSourceOptions,
+    },
   },
   {
     component: 'Select',
-    fieldName: 'billSatatus',
+    fieldName: 'fplx',
+    label: '发票类型',
+    componentProps: {
+      allowClear: true,
+      getPopupContainer,
+      options: billTypeOptions,
+    },
+  },
+  {
+    component: 'Select',
+    fieldName: 'fpzt',
     label: '发票状态',
     componentProps: {
       allowClear: true,
@@ -388,49 +347,29 @@ export const querySchema: FormSchemaGetter = () => [
     },
   },
   {
-    component: 'Select',
-    fieldName: 'checkStatus',
-    label: '查验状态',
-    componentProps: {
-      allowClear: true,
-      getPopupContainer,
-      options: checkStatusOptions,
-    },
+    component: 'Input',
+    fieldName: 'xsfnsrsbh',
+    label: '销售方纳税人识别号',
   },
   {
     component: 'Input',
-    fieldName: 'buyerTaxno',
-    label: '购方税号',
+    fieldName: 'xsfmc',
+    label: '销售方纳税人名称',
   },
   {
     component: 'Input',
-    fieldName: 'buyerName',
-    label: '购方名称',
+    fieldName: 'gmfnsrsbh',
+    label: '购买方纳税人识别号',
   },
   {
     component: 'Input',
-    fieldName: 'sellerTaxno',
-    label: '销方税号',
-  },
-  {
-    component: 'Input',
-    fieldName: 'sellerName',
-    label: '销方名称',
+    fieldName: 'gmfmc',
+    label: '购买方纳税人名称',
   },
   {
     component: 'Select',
-    fieldName: 'collectType',
-    label: '采集方式',
-    componentProps: {
-      allowClear: true,
-      getPopupContainer,
-      options: collectTypeOptions,
-    },
-  },
-  {
-    component: 'Select',
-    fieldName: 'authenticationStatus',
-    label: '认证状态',
+    fieldName: 'gxzt',
+    label: '勾选状态',
     componentProps: {
       allowClear: true,
       getPopupContainer,
@@ -439,24 +378,39 @@ export const querySchema: FormSchemaGetter = () => [
   },
   {
     component: 'Select',
-    fieldName: 'deductionStatus',
-    label: '抵扣状态',
+    fieldName: 'rzzt',
+    label: '入账状态',
     componentProps: {
       allowClear: true,
       getPopupContainer,
-      options: deductionStatusOptions,
+      options: entryStatusOptions,
     },
+  },
+  {
+    component: 'Select',
+    fieldName: 'cyjg',
+    label: '查验结果',
+    componentProps: {
+      allowClear: true,
+      getPopupContainer,
+      options: checkResultOptions,
+    },
+  },
+  {
+    component: 'Input',
+    fieldName: 'batchId',
+    label: '批次号',
   },
 ];
 
 export function buildQueryParams(formValues: Record<string, any>) {
   const params = { ...formValues } as Record<string, any>;
 
-  if (Array.isArray(params.billDateRange) && params.billDateRange.length === 2) {
-    params.billDateStart = params.billDateRange[0];
-    params.billDateEnd = params.billDateRange[1];
+  if (Array.isArray(params.kprqRange) && params.kprqRange.length === 2) {
+    params.kprqStart = params.kprqRange[0];
+    params.kprqEnd = params.kprqRange[1];
   }
-  delete params.billDateRange;
+  delete params.kprqRange;
 
   return params;
 }
@@ -464,115 +418,158 @@ export function buildQueryParams(formValues: Record<string, any>) {
 export const columns: VxeGridProps['columns'] = [
   { type: 'checkbox', width: 56 },
   {
-    field: 'billId',
+    field: 'id',
     minWidth: 220,
     showOverflow: true,
-    title: '票据ID',
+    title: 'ID',
   },
   {
-    field: 'billCode',
+    field: 'billsource',
+    minWidth: 100,
+    title: '来源',
+    slots: {
+      default: ({ row }) => optionLabel(row.billsource, billSourceOptions),
+    },
+  },
+  {
+    field: 'fpdm',
     minWidth: 140,
     showOverflow: true,
     title: '发票代码',
   },
   {
-    field: 'billNo',
+    field: 'fphm',
     minWidth: 140,
     showOverflow: true,
     title: '发票号码',
   },
   {
-    field: 'billDate',
+    field: 'zzfphm',
+    minWidth: 140,
+    showOverflow: true,
+    title: '纸质发票号码',
+  },
+  {
+    field: 'kprq',
     minWidth: 120,
     showOverflow: true,
     title: '开票日期',
   },
   {
-    field: 'billType',
-    minWidth: 120,
-    showOverflow: true,
+    field: 'fplx',
+    minWidth: 140,
     title: '发票类型',
+    slots: {
+      default: ({ row }) => optionLabel(row.fplx, billTypeOptions),
+    },
   },
   {
-    field: 'billSatatus',
-    minWidth: 120,
+    field: 'fpzt',
+    minWidth: 100,
     title: '发票状态',
     slots: {
-      default: ({ row }) => optionLabel(row.billSatatus, billStatusOptions),
+      default: ({ row }) => optionLabel(row.fpzt, billStatusOptions),
     },
   },
   {
-    field: 'checkStatus',
+    field: 'xsfnsrsbh',
+    minWidth: 180,
+    showOverflow: true,
+    title: '销售方纳税人识别号',
+  },
+  {
+    field: 'xsfmc',
+    minWidth: 180,
+    showOverflow: true,
+    title: '销售方纳税人名称',
+  },
+  {
+    field: 'gmfnsrsbh',
+    minWidth: 180,
+    showOverflow: true,
+    title: '购买方纳税人识别号',
+  },
+  {
+    field: 'gmfmc',
+    minWidth: 180,
+    showOverflow: true,
+    title: '购买方纳税人名称',
+  },
+  {
+    field: 'je',
     minWidth: 120,
-    title: '查验状态',
-    slots: {
-      default: ({ row }) => optionLabel(row.checkStatus, checkStatusOptions),
-    },
+    title: '金额',
   },
   {
-    field: 'buyerName',
-    minWidth: 180,
-    showOverflow: true,
-    title: '购方名称',
-  },
-  {
-    field: 'buyerTaxno',
-    minWidth: 180,
-    showOverflow: true,
-    title: '购方税号',
-  },
-  {
-    field: 'sellerName',
-    minWidth: 180,
-    showOverflow: true,
-    title: '销方名称',
-  },
-  {
-    field: 'sellerTaxno',
-    minWidth: 180,
-    showOverflow: true,
-    title: '销方税号',
-  },
-  {
-    field: 'amountIncome',
-    minWidth: 120,
-    title: '收入金额',
-  },
-  {
-    field: 'amountTax',
+    field: 'se',
     minWidth: 120,
     title: '税额',
   },
   {
-    field: 'amountTotal',
+    field: 'slv',
+    minWidth: 100,
+    title: '税率',
+  },
+  {
+    field: 'jshj',
     minWidth: 120,
     title: '价税合计',
   },
   {
-    field: 'collectType',
+    field: 'gxzt',
+    minWidth: 100,
+    title: '勾选状态',
+    slots: {
+      default: ({ row }) => optionLabel(row.gxzt, chosenStatusOptions),
+    },
+  },
+  {
+    field: 'gxsj',
+    minWidth: 120,
+    showOverflow: true,
+    title: '勾选时间',
+  },
+  {
+    field: 'rzzt',
+    minWidth: 100,
+    title: '入账状态',
+    slots: {
+      default: ({ row }) => optionLabel(row.rzzt, entryStatusOptions),
+    },
+  },
+  {
+    field: 'rzsj',
+    minWidth: 120,
+    showOverflow: true,
+    title: '入账时间',
+  },
+  {
+    field: 'cyjg',
+    minWidth: 100,
+    title: '查验结果',
+    slots: {
+      default: ({ row }) => optionLabel(row.cyjg, checkResultOptions),
+    },
+  },
+  {
+    field: 'sdzt',
+    minWidth: 100,
+    title: '锁定状态',
+    slots: {
+      default: ({ row }) => optionLabel(row.sdzt, lockStatusOptions),
+    },
+  },
+  {
+    field: 'kpr',
+    minWidth: 100,
+    showOverflow: true,
+    title: '开票人',
+  },
+  {
+    field: 'batchId',
     minWidth: 140,
-    title: '采集方式',
-    slots: {
-      default: ({ row }) => optionLabel(row.collectType, collectTypeOptions),
-    },
-  },
-  {
-    field: 'authenticationStatus',
-    minWidth: 120,
-    title: '认证状态',
-    slots: {
-      default: ({ row }) =>
-        optionLabel(row.authenticationStatus, chosenStatusOptions),
-    },
-  },
-  {
-    field: 'deductionStatus',
-    minWidth: 120,
-    title: '抵扣状态',
-    slots: {
-      default: ({ row }) =>
-        optionLabel(row.deductionStatus, deductionStatusOptions),
-    },
+    showOverflow: true,
+    title: '批次号',
   },
   {
     field: 'tenantId',
@@ -600,13 +597,11 @@ export function drawerSchema(isUpdate = false) {
       { ...basicFields[0], componentProps: { disabled: isUpdate } },
       ...basicFields.slice(1),
     ]),
-    ...buildGroup('购方信息', 'buyer', buyerFields),
-    ...buildGroup('销方信息', 'seller', sellerFields),
+    ...buildGroup('销售方信息', 'seller', sellerFields),
+    ...buildGroup('购买方信息', 'buyer', buyerFields),
     ...buildGroup('金额信息', 'amount', amountFields),
-    ...buildGroup('采集与认证', 'collectAuth', collectAuthFields),
-    ...buildGroup('转出与抵扣', 'transferDeduction', transferDeductionFields),
-    ...buildGroup('查验与比对', 'checkCompare', checkCompareFields),
-    ...buildGroup('纸票与附件', 'attachment', attachmentFields),
-    ...buildGroup('扩展信息', 'extra', extraFields),
+    ...buildGroup('状态信息', 'status', statusFields),
+    ...buildGroup('人员信息', 'person', personFields),
+    ...buildGroup('其他信息', 'other', otherFields),
   ];
 }

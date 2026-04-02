@@ -7,7 +7,7 @@ import type { InputBillInfo } from '#/api/input/redInvoice/billinfo/model';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { getVxePopupContainer } from '@vben/utils';
 
-import { Modal, Popconfirm, Space } from 'ant-design-vue';
+import { Modal, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
@@ -52,7 +52,7 @@ const gridOptions: VxeGridProps = {
     },
   },
   rowConfig: {
-    keyField: 'billId',
+    keyField: 'id',
   },
   id: 'input-red-invoice-billinfo-index',
 };
@@ -72,18 +72,18 @@ function handleAdd() {
 }
 
 function handleEdit(record: InputBillInfo) {
-  drawerApi.setData({ id: record.billId });
+  drawerApi.setData({ id: record.id });
   drawerApi.open();
 }
 
 async function handleDelete(row: InputBillInfo) {
-  await billInfoRemove([row.billId]);
+  await billInfoRemove([row.id]);
   await tableApi.query();
 }
 
 function handleMultiDelete() {
   const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: InputBillInfo) => row.billId);
+  const ids = rows.map((row: InputBillInfo) => row.id);
   Modal.confirm({
     content: `确认删除选中的 ${ids.length} 条记录吗？`,
     okType: 'danger',
@@ -98,7 +98,7 @@ function handleMultiDelete() {
 function handleDownloadExcel() {
   commonDownloadExcel(
     billInfoExport,
-    '票据管理',
+    '发票信息',
     buildQueryParams(tableApi.formApi.form.values),
   );
 }
@@ -106,7 +106,7 @@ function handleDownloadExcel() {
 
 <template>
   <Page auto-content-height>
-    <BasicTable table-title="票据管理">
+    <BasicTable table-title="发票信息">
       <template #toolbar-tools>
         <Space>
           <a-button

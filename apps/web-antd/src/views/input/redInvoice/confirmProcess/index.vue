@@ -5,7 +5,11 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { listConfirmProcess } from '#/api/input/redInvoice/confirmProcess';
+import {
+  exportConfirmProcess,
+  listConfirmProcess,
+} from '#/api/input/redInvoice/confirmProcess';
+import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';
 
@@ -38,11 +42,28 @@ const gridOptions: VxeGridProps = {
   id: 'input-red-invoice-confirmProcess-index',
 };
 
-const [BasicTable] = useVbenVxeGrid({ formOptions, gridOptions });
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
+
+function handleDownloadExcel() {
+  commonDownloadExcel(
+    exportConfirmProcess,
+    '红字确认单处理',
+    tableApi.formApi.form.values,
+  );
+}
 </script>
 
 <template>
   <Page auto-content-height>
-    <BasicTable table-title="红字确认单处理" />
+    <BasicTable table-title="红字确认单处理">
+      <template #toolbar-tools>
+        <a-button
+          v-access:code="['input:hzqrd:export']"
+          @click="handleDownloadExcel"
+        >
+          导出
+        </a-button>
+      </template>
+    </BasicTable>
   </Page>
 </template>

@@ -17,16 +17,16 @@ import { drawerSchema } from './data';
 const emit = defineEmits<{ reload: [] }>();
 
 const isUpdate = ref(false);
-const title = computed(() =>
-  isUpdate.value ? '修改票据管理' : '新增票据管理',
-);
+const title = computed(() => {
+  return isUpdate.value ? '修改发票信息' : '新增发票信息';
+});
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
+    formItemClass: 'col-span-2',
     componentProps: {
       class: 'w-full',
     },
-    formItemClass: 'col-span-2',
     labelWidth: 140,
   },
   schema: drawerSchema(),
@@ -36,8 +36,8 @@ const [BasicForm, formApi] = useVbenForm({
 
 const { onBeforeClose, markInitialized, resetInitialized } = useBeforeCloseDiff(
   {
-    currentGetter: defaultFormValueGetter(formApi),
     initializedGetter: defaultFormValueGetter(formApi),
+    currentGetter: defaultFormValueGetter(formApi),
   },
 );
 
@@ -50,9 +50,8 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
       return null;
     }
     drawerApi.drawerLoading(true);
-    const { id } = drawerApi.getData() as { id?: string };
+    const { id } = drawerApi.getData() as { id?: number | string };
     isUpdate.value = !!id;
-    await formApi.updateSchema(drawerSchema(isUpdate.value));
 
     if (isUpdate.value && id) {
       const record = await billInfoInfo(id);
@@ -90,7 +89,7 @@ async function handleClosed() {
 </script>
 
 <template>
-  <BasicDrawer :title="title" class="w-[1200px]">
+  <BasicDrawer :title="title" class="w-[800px]">
     <BasicForm />
   </BasicDrawer>
 </template>

@@ -1,5 +1,4 @@
 export interface InputRedInvoiceApply {
-  billId: string;
   billCode: string;
   billNo: string;
   paperBillNo: string;
@@ -10,7 +9,8 @@ export interface InputRedInvoiceApply {
   buyerName: string;
   amountIncome: number;
   amountTax: number;
-  taxRate: string;
+  taxRate: number;
+  amountTotal: number;
   billType: string;
   accountStatus: string;
   chosenStatus: string;

@@ -56,6 +56,7 @@ export const columns: VxeGridProps['columns'] = [
   { field: 'amountIncome', minWidth: 120, title: '金额' },
   { field: 'amountTax', minWidth: 120, title: '税额' },
   { field: 'taxRate', minWidth: 100, title: '税率' },
+  { field: 'amountTotal', minWidth: 120, title: '价税合计' },
   { field: 'billType', minWidth: 140, showOverflow: true, title: '发票类型' },
   {
     field: 'accountStatus',
