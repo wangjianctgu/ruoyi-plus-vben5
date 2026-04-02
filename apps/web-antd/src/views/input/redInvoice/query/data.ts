@@ -55,6 +55,7 @@ export const querySchema: FormSchemaGetter = () => [
 ];
 
 export const drawerSchema: FormSchemaGetter = () => [
+  // 左栏 - 共15个字段
   {
     component: 'Input',
     fieldName: 'uuid',
@@ -63,6 +64,96 @@ export const drawerSchema: FormSchemaGetter = () => [
       disabled: true,
     },
   },
+  {
+    component: 'Select',
+    fieldName: 'lrfsf',
+    label: '录入方身份',
+    componentProps: {
+      placeholder: '请选择录入方身份',
+      options: [
+        { label: '销方', value: '1' },
+        { label: '购方', value: '2' },
+      ],
+    },
+  },
+  {
+    component: 'Input',
+    fieldName: 'xsfmc',
+    label: '销售方纳税人名称',
+  },
+  {
+    component: 'Input',
+    fieldName: 'gmfmc',
+    label: '购买方名称',
+  },
+  {
+    component: 'Input',
+    fieldName: 'lzfphm',
+    label: '蓝字发票号码',
+  },
+  {
+    component: 'Input',
+    fieldName: 'lzkprq',
+    label: '蓝字发票开票日期',
+  },
+  {
+    component: 'InputNumber',
+    fieldName: 'lzhjje',
+    label: '蓝字发票合计金额',
+    componentProps: {
+      precision: 2,
+      style: { width: '100%' },
+    },
+  },
+  {
+    component: 'Input',
+    fieldName: 'lzfptdyslxdm',
+    label: '蓝字发票特定要素类型代码',
+  },
+  {
+    component: 'InputNumber',
+    fieldName: 'hzcxse',
+    label: '红字冲销税额',
+    componentProps: {
+      precision: 2,
+      style: { width: '100%' },
+    },
+  },
+  {
+    component: 'Input',
+    fieldName: 'chyydm',
+    label: '红字发票冲红原因代码',
+  },
+  {
+    component: 'Input',
+    fieldName: 'qrrq',
+    label: '确认日期',
+  },
+  {
+    component: 'Input',
+    fieldName: 'hzfphm',
+    label: '红字发票号码',
+  },
+  {
+    component: 'Input',
+    fieldName: 'yxbz',
+    label: '有效标志',
+  },
+  {
+    component: 'Input',
+    fieldName: 'createTime',
+    label: '创建时间',
+  },
+  {
+    component: 'InputNumber',
+    fieldName: 'lzhjse',
+    label: '蓝字发票合计税额',
+    componentProps: {
+      precision: 2,
+    },
+  },
+
+  // 右栏 - 共14个字段
   {
     component: 'Input',
     fieldName: 'hzfpxxqrdbh',
@@ -76,18 +167,76 @@ export const drawerSchema: FormSchemaGetter = () => [
   },
   {
     component: 'Input',
-    fieldName: 'xsfmc',
-    label: '销售方纳税人名称',
-  },
-  {
-    component: 'Input',
     fieldName: 'gmfnsrsbh',
     label: '购买方纳税人识别号',
   },
   {
     component: 'Input',
-    fieldName: 'gmfmc',
-    label: '购买方名称',
+    fieldName: 'lzfpdm',
+    label: '蓝字发票代码',
+  },
+  {
+    component: 'Input',
+    fieldName: 'sfzzfpbz',
+    label: '是否纸质发票标志',
+  },
+  {
+    component: 'Input',
+    fieldName: 'lzfppzdm',
+    label: '蓝字发票票种代码',
+  },
+  {
+    component: 'InputNumber',
+    fieldName: 'hzcxje',
+    label: '红字冲销金额',
+    componentProps: {
+      precision: 2,
+      style: { width: '100%' },
+    },
+  },
+  {
+    component: 'InputNumber',
+    fieldName: 'hzqrdmxsl',
+    label: '红字确认单明细数量',
+    componentProps: {
+      style: { width: '100%' },
+    },
+  },
+  {
+    component: 'Input',
+    fieldName: 'hzqrxxztdm',
+    label: '红字确认信息状态代码',
+  },
+  {
+    component: 'Input',
+    fieldName: 'ykjhzfpbz',
+    label: '已开具红字发票标志',
+  },
+  {
+    component: 'Input',
+    fieldName: 'hzkprq',
+    label: '红字开票日期',
+  },
+  {
+    component: 'Input',
+    fieldName: 'lrrq',
+    label: '录入日期',
+  },
+  {
+    component: 'Input',
+    fieldName: 'updateTime',
+    label: '更新时间',
+  },
+
+  // 底部 - 共2个字段
+  {
+    component: 'Input',
+    fieldName: 'disDataFrom',
+    label: '数据来源',
+    formItemClass: 'col-span-2',
+    componentProps: {
+      disabled: true,
+    },
   },
   {
     component: 'Textarea',
