@@ -84,6 +84,18 @@ export interface CreateCollectTaskBo {
   forceRetry?: boolean;
 }
 
+/** 风险信息查询参数 */
+export interface RiskQueryBo {
+  /** 机构ID列表（逗号分隔） */
+  instId: string;
+  /** 发票类型 */
+  billType?: string;
+  /** 开始日期（yyyy-MM-dd） */
+  startDate: string;
+  /** 结束日期（yyyy-MM-dd） */
+  endDate: string;
+}
+
 /** 创建归集任务响应 */
 export interface CreateCollectTaskResultVo {
   /** 请求编号 */

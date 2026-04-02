@@ -3,6 +3,7 @@ import type {
   CollectTaskVo,
   CreateCollectTaskBo,
   CreateCollectTaskResultVo,
+  RiskQueryBo,
 } from './model';
 
 import type { PageQuery } from '#/api/common';
@@ -54,4 +55,12 @@ export function collectTaskRetry(taskNo: string) {
  */
 export function collectTaskCancel(taskNo: string) {
   return requestClient.postWithMsg<void>(`${Api.root}/${taskNo}/cancel`);
+}
+
+/**
+ * 风险信息查询
+ * @param data 查询参数
+ */
+export function fetchRiskInfo(data: RiskQueryBo) {
+  return requestClient.postWithMsg<void>(`${Api.root}/risk-query`, data);
 }
