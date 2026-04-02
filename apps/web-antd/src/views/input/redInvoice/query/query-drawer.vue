@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 import { cloneDeep } from '@vben/utils';
+import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { queryInfo, queryUpdate } from '#/api/input/redInvoice/query';
@@ -15,7 +15,7 @@ const emit = defineEmits<{ reload: [] }>();
 
 const isUpdate = ref(false);
 const title = computed(() => {
-  return $t('pages.common.edit');
+  return isUpdate.value ? '修改红字发票信息' : '新增红字发票信息';
 });
 
 const [BasicForm, formApi] = useVbenForm({
@@ -47,15 +47,40 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
       return null;
     }
     drawerApi.drawerLoading(true);
-    const { id } = drawerApi.getData() as { id?: number | string };
-    isUpdate.value = !!id;
-    // 更新 && 赋值
-    if (isUpdate.value && id) {
-      const record = await queryInfo(id);
-      await formApi.setValues(record);
+
+    try {
+      const drawerData = drawerApi.getData() as {
+        id?: number | string;
+        record?: Record<string, unknown>;
+        uuid?: string;
+      };
+      const rowData = drawerData.record as
+        | { id?: number | string; uuid?: number | string }
+        | undefined;
+      const id = drawerData.id ?? drawerData.uuid ?? rowData?.id ?? rowData?.uuid;
+      isUpdate.value = !!id;
+
+      if (rowData) {
+        await formApi.setValues(rowData);
+      }
+
+      if (isUpdate.value && id) {
+        try {
+          const detail = await queryInfo(id);
+          const detailRecord = (detail as { data?: Record<string, unknown> }).data ?? detail;
+          await formApi.setValues(detailRecord);
+        } catch (error) {
+          console.error(error);
+          if (!rowData) {
+            message.warning('详情加载失败');
+          }
+        }
+      }
+
+      await markInitialized();
+    } finally {
+      drawerApi.drawerLoading(false);
     }
-    await markInitialized();
-    drawerApi.drawerLoading(false);
   },
 });
 

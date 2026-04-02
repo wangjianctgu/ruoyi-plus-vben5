@@ -80,4 +80,56 @@ export const columns: VxeGridProps['columns'] = [
   { field: 'yxbz', title: '有效标志', minWidth: 120, showOverflow: true },
   { field: 'lrrq', title: '录入日期', minWidth: 140, showOverflow: true },
   { field: 'disDataFrom', title: '数据来源', minWidth: 120, showOverflow: true },
+  {
+    title: '操作',
+    fixed: 'right',
+    width: 120,
+    slots: { default: 'action' },
+  },
+];
+
+export const drawerSchema: FormSchemaGetter = () => [
+  {
+    component: 'Input',
+    fieldName: 'uuid',
+    label: '红字确认单UUID',
+    componentProps: {
+      disabled: true,
+    },
+  },
+  {
+    component: 'Input',
+    fieldName: 'hzfpxxqrdbh',
+    label: '红字发票信息确认单编号',
+    rules: 'required',
+  },
+  {
+    component: 'Input',
+    fieldName: 'xsfnsrsbh',
+    label: '销售方纳税人识别号',
+  },
+  {
+    component: 'Input',
+    fieldName: 'xsfmc',
+    label: '销售方纳税人名称',
+  },
+  {
+    component: 'Input',
+    fieldName: 'gmfnsrsbh',
+    label: '购买方纳税人识别号',
+  },
+  {
+    component: 'Input',
+    fieldName: 'gmfmc',
+    label: '购买方名称',
+  },
+  {
+    component: 'Textarea',
+    fieldName: 'remark',
+    label: '备注',
+    formItemClass: 'col-span-2',
+    componentProps: {
+      rows: 3,
+    },
+  },
 ];

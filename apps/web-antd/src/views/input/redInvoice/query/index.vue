@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { InputEimsHzqrd } from '#/api/input/redInvoice/query/model';
@@ -27,6 +27,7 @@ const formOptions: VbenFormProps = {
 const gridOptions: VxeGridProps = {
   columns,
   height: 'auto',
+  keepSource: true,
   pagerConfig: {},
   proxyConfig: {
     ajax: {
@@ -62,8 +63,17 @@ function handleDownloadExcel() {
   );
 }
 
-async function handleEdit(record: InputEimsHzqrd) {
-  drawerApi.setData({ id: record.uuid });
+function handleEdit(record: InputEimsHzqrd) {
+  const rawRecord = record as InputEimsHzqrd & {
+    id?: number | string;
+    uuid?: number | string;
+  };
+
+  drawerApi.setData({
+    id: rawRecord.id ?? rawRecord.uuid,
+    record: { ...rawRecord },
+    uuid: rawRecord.uuid,
+  });
   drawerApi.open();
 }
 </script>
@@ -83,13 +93,9 @@ async function handleEdit(record: InputEimsHzqrd) {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button
-            v-access:code="['input:redInvoice:query:edit']"
-            type="link"
-            @click="handleEdit(row)"
-          >
+          <GhostButton @click="handleEdit(row)">
             编辑
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

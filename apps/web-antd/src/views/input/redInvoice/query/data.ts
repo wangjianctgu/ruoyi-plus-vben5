@@ -67,7 +67,7 @@ export const drawerSchema: FormSchemaGetter = () => [
     component: 'Input',
     fieldName: 'hzfpxxqrdbh',
     label: '红字发票信息确认单编号',
-    rules: [{ required: true, message: '红字发票信息确认单编号不能为空' }],
+    rules: 'required',
   },
   {
     component: 'Input',
@@ -90,122 +90,11 @@ export const drawerSchema: FormSchemaGetter = () => [
     label: '购买方名称',
   },
   {
-    component: 'Input',
-    fieldName: 'lzfpdm',
-    label: '蓝字发票代码',
-  },
-  {
-    component: 'Input',
-    fieldName: 'lzfphm',
-    label: '蓝字发票号码',
-  },
-  {
-    component: 'Select',
-    fieldName: 'sfzzfpbz',
-    label: '是否纸质发票标志',
-    componentProps: {
-      options: [
-        { label: '否', value: '0' },
-        { label: '是', value: '1' },
-      ],
-    },
-  },
-  {
-    component: 'Input',
-    fieldName: 'lzkprq',
-    label: '蓝字发票开票日期',
-  },
-  {
-    component: 'InputNumber',
-    fieldName: 'lzhjje',
-    label: '蓝字发票合计金额',
-  },
-  {
-    component: 'InputNumber',
-    fieldName: 'lzhjse',
-    label: '蓝字发票合计税额',
-  },
-  {
-    component: 'Input',
-    fieldName: 'lzfppzdm',
-    label: '蓝字发票票种代码',
-  },
-  {
-    component: 'Input',
-    fieldName: 'lzfptdyslxdm',
-    label: '蓝字发票特定要素类型代码',
-  },
-  {
-    component: 'InputNumber',
-    fieldName: 'hzcxje',
-    label: '红字冲销金额',
-  },
-  {
-    component: 'InputNumber',
-    fieldName: 'hzcxse',
-    label: '红字冲销税额',
-  },
-  {
-    component: 'Input',
-    fieldName: 'chyydm',
-    label: '红字发票冲红原因代码',
-  },
-  {
-    component: 'Select',
-    fieldName: 'hzqrxxztdm',
-    label: '红字确认信息状态代码',
-    componentProps: {
-      options: [
-        { label: '待确认', value: '0' },
-        { label: '已确认', value: '1' },
-        { label: '已驳回', value: '2' },
-      ],
-    },
-  },
-  {
-    component: 'Input',
-    fieldName: 'qrrq',
-    label: '确认日期',
-  },
-  {
-    component: 'Select',
-    fieldName: 'ykjhzfpbz',
-    label: '已开具红字发票标志',
-    componentProps: {
-      options: [
-        { label: '否', value: '0' },
-        { label: '是', value: '1' },
-      ],
-    },
-  },
-  {
-    component: 'Input',
-    fieldName: 'hzfphm',
-    label: '红字发票号码',
-  },
-  {
-    component: 'Input',
-    fieldName: 'hzkprq',
-    label: '红字开票日期',
-  },
-  {
-    component: 'Select',
-    fieldName: 'yxbz',
-    label: '有效标志',
-    componentProps: {
-      options: [
-        { label: '有效', value: '1' },
-        { label: '无效', value: '0' },
-      ],
-    },
-  },
-  {
-    component: 'Input',
+    component: 'Textarea',
     fieldName: 'remark',
     label: '备注',
     formItemClass: 'col-span-2',
     componentProps: {
-      type: 'textarea',
       rows: 3,
     },
   },

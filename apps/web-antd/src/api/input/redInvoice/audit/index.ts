@@ -8,8 +8,8 @@ import { requestClient } from '#/api/request';
 enum Api {
   export = '/input/hzqrd/export',
   list = '/input/hzqrd/list',
-  redCheckAgree = '/input/redInvoice/audit/redCheckAgree',
-  redCheckRefuse = '/input/redInvoice/audit/redCheckRefuse',
+  redCheckAgree = '/input/hzqrd/redCheckAgree',
+  redCheckRefuse = '/input/hzqrd/redCheckRefuse',
 }
 
 export function listAudit(params?: PageQuery & Partial<InputRedInvoiceAudit>) {

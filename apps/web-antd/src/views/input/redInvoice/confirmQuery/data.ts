@@ -87,7 +87,7 @@ export const drawerSchema: FormSchemaGetter = () => [
     component: 'Input',
     fieldName: 'uuid',
     label: '红字确认单UUID',
-    rules: [{ required: true, message: '请输入红字确认单UUID' }],
+    rules: 'required',
   },
   {
     component: 'Input',

@@ -1,10 +1,13 @@
 ﻿<script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Page } from '@vben/common-ui';
-import { message, Modal, Space, Select } from 'ant-design-vue';
 import { h, ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
+
+import { message, Modal, Select, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportApply, listApply } from '#/api/input/redInvoice/apply';
@@ -53,7 +56,11 @@ const gridOptions: VxeGridProps = {
 const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function handleExport() {
-  commonDownloadExcel(exportApply, '红冲申请列表', tableApi.formApi.form.values);
+  commonDownloadExcel(
+    exportApply,
+    '红冲申请列表',
+    tableApi.formApi.form.values,
+  );
 }
 
 function handleRedApply() {
@@ -86,7 +93,7 @@ function handleRedApply() {
     okText: '申请',
     cancelText: '取消',
     onOk: () => {
-      message.warning('现在的未连接乐企');
+      message.warning('未连接乐企');
     },
   });
 }

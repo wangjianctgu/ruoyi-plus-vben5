@@ -1,15 +1,18 @@
 ﻿<script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { message, Modal } from 'ant-design-vue';
 import { Page } from '@vben/common-ui';
-import { getVxePopupContainer } from '@vben/utils';
 
-import { Space } from 'ant-design-vue';
+import { message, Modal, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { listAudit, auditExport, redCheckAgree, redCheckRefuse } from '#/api/input/redInvoice/audit';
+import {
+  auditExport,
+  listAudit,
+  redCheckRefuse,
+} from '#/api/input/redInvoice/audit';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import { buildQueryParams, columns, querySchema } from './data';
@@ -30,16 +33,7 @@ const gridOptions: VxeGridProps = {
     highlight: true,
     reserve: true,
   },
-  columns: [
-    {
-      field: 'action',
-      fixed: 'right',
-      title: '操作',
-      width: 160,
-      slots: { default: 'action' },
-    },
-    ...columns,
-  ],
+  columns,
   height: 'auto',
   pagerConfig: {},
   proxyConfig: {
@@ -106,53 +100,16 @@ function handleRedCheckRefuse() {
     message.warning('请至少选择一条数据');
     return;
   }
-  const uuids = selectRecords.map(item => item.uuid);
+  const uuids = selectRecords.map((item) => item.uuid);
   Modal.confirm({
     title: '确认打回',
-    content: '是否打回？数据将被删除。',
+    content: '是否打回？',
     onOk: async () => {
       try {
         await redCheckRefuse({ uuids, checkReason: '打回' });
-        message.success('打回成功！数据已被删除');
+        message.success('打回成功');
         tableApi.grid.commitProxy('query');
-      } catch (error) {
-        message.error('打回失败');
-      }
-    },
-  });
-}
-
-// 表格中的审核按钮
-function handleRowRedCheckAgree(row: any) {
-  Modal.confirm({
-    title: '确认审核',
-    content: '是否确定审核通过？',
-    onOk: async () => {
-      // 提示未连接乐企
-      message.warning('未连接乐企');
-      // 实际调用接口（当前被乐企提示阻止）
-      // try {
-      //   await redCheckAgree(row.uuid);
-      //   message.success('红冲审核通过');
-      //   tableApi.grid.commitProxy('query');
-      // } catch (error) {
-      //   message.error('审核失败');
-      // }
-    },
-  });
-}
-
-// 表格中的打回按钮
-function handleRowRedCheckRefuse(row: any) {
-  Modal.confirm({
-    title: '确认打回',
-    content: '是否打回？数据将被删除。',
-    onOk: async () => {
-      try {
-        await redCheckRefuse({ uuids: [row.uuid], checkReason: '打回' });
-        message.success('打回成功！数据已被删除');
-        tableApi.grid.commitProxy('query');
-      } catch (error) {
+      } catch {
         message.error('打回失败');
       }
     },
@@ -184,27 +141,6 @@ function handleRowRedCheckRefuse(row: any) {
             @click="handleRedCheckRefuse"
           >
             红冲打回
-          </a-button>
-        </Space>
-      </template>
-      <template #action="{ row }">
-        <Space>
-          <a-button
-            v-access:code="['input:redInvoice:audit:agree']"
-            type="link"
-            size="small"
-            @click="handleRowRedCheckAgree(row)"
-          >
-            审核
-          </a-button>
-          <a-button
-            v-access:code="['input:redInvoice:audit:refuse']"
-            type="link"
-            size="small"
-            danger
-            @click="handleRowRedCheckRefuse(row)"
-          >
-            打回
           </a-button>
         </Space>
       </template>
