@@ -97,6 +97,166 @@ const [BasicModal, modalApi] = useVbenModal({
           },
         ]);
       }
+    } else if (type === 'add') {
+      // 在新增模式下，移除所有字段的禁用状态
+      formApi.updateSchema([
+        {
+          fieldName: 'xtly',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'ddh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'jylsh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'jylx',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'xsfnsrsbh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'xsfmc',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'xsfdzdh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'xsfyhzh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'fkmc',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'gmfnsrsbh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'gmfmc',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'gmfdzdh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'gmfyhzh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'gmfkhh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'gmfsj',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'gmfsfzhm',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'gmfemail',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'kpr',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'skr',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'fhr',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'jshj',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'hjje',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'hjse',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'invoiceAmt',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'balanceAmt',
+          componentProps: {
+            disabled: false,
+          },
+        },
+        {
+          fieldName: 'xmmxxh',
+          componentProps: {
+            disabled: false,
+          },
+        },
+      ]);
     }
 
     markInitialized();
