@@ -6,8 +6,8 @@ import { commonExport } from '#/api/helper';
 import { requestClient } from '#/api/request';
 
 enum Api {
-  list = '/input/hzqrd/list',
-  export = '/input/hzqrd/export',
+  list = '/input/redInvoice/confirmProcess/list',
+  export = '/input/redInvoice/confirmProcess/export',
 }
 
 export function listConfirmProcess(params?: PageQuery & Partial<InputRedInvoiceConfirmProcess>) {

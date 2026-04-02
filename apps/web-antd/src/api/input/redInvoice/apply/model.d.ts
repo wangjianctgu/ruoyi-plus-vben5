@@ -1,19 +1,19 @@
 export interface InputRedInvoiceApply {
-  billCode: string;
-  billNo: string;
-  paperBillNo: string;
-  billDate: string;
-  sellerTaxno: string;
-  sellerName: string;
-  buyerTaxno: string;
-  buyerName: string;
-  amountIncome: number;
-  amountTax: number;
-  taxRate: number;
-  amountTotal: number;
-  billType: string;
-  accountStatus: string;
-  chosenStatus: string;
-  dataSource: string;
+  fpdm: string;
+  fphm: string;
+  zzfphm: string;
+  kprq: string;
+  xsfnsrsbh: string;
+  xsfmc: string;
+  gmfnsrsbh: string;
+  gmfmc: string;
+  je: number;
+  se: number;
+  slv: number;
+  jshj: number;
+  fplx: string;
+  rzzt: string;
+  gxzt: string;
+  billsource: string;
   createTime: string;
 }

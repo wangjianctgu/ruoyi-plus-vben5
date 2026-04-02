@@ -3,13 +3,23 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { Page } from '@vben/common-ui';
-import { message, Space } from 'ant-design-vue';
+import { message, Modal, Space, Select } from 'ant-design-vue';
+import { h, ref } from 'vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportApply, listApply } from '#/api/input/redInvoice/apply';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';
+
+const applyReason = ref<string>('01');
+
+const applyReasonOptions = [
+  { label: '开票有误', value: '01' },
+  { label: '销货退回', value: '02' },
+  { label: '服务中止', value: '03' },
+  { label: '销售折让', value: '04' },
+];
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -47,7 +57,38 @@ function handleExport() {
 }
 
 function handleRedApply() {
-  message.warning('未配置乐企或其他接入');
+  const selectedRows = tableApi.grid?.getCheckboxRecords() || [];
+  if (selectedRows.length === 0) {
+    message.warning('请选择一条消息');
+    return;
+  }
+  if (selectedRows.length > 1) {
+    message.warning('请只选择一条消息');
+    return;
+  }
+
+  Modal.confirm({
+    title: '选择申请原因',
+    width: 500,
+    content: () => {
+      return h('div', { style: { padding: '20px 0' } }, [
+        h('div', { style: { marginBottom: '10px' } }, '申请原因：'),
+        h(Select, {
+          value: applyReason.value,
+          'onUpdate:value': (value: string) => {
+            applyReason.value = value;
+          },
+          style: { width: '100%' },
+          options: applyReasonOptions,
+        }),
+      ]);
+    },
+    okText: '申请',
+    cancelText: '取消',
+    onOk: () => {
+      message.warning('现在的未连接乐企');
+    },
+  });
 }
 </script>
 

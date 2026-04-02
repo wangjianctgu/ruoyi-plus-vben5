@@ -8,6 +8,8 @@ import { requestClient } from '#/api/request';
 enum Api {
   export = '/input/hzqrd/export',
   list = '/input/hzqrd/list',
+  redCheckAgree = '/input/redInvoice/audit/redCheckAgree',
+  redCheckRefuse = '/input/redInvoice/audit/redCheckRefuse',
 }
 
 export function listAudit(params?: PageQuery & Partial<InputRedInvoiceAudit>) {
@@ -20,6 +22,16 @@ export function listAudit(params?: PageQuery & Partial<InputRedInvoiceAudit>) {
 export function auditExport(data: Partial<InputRedInvoiceAudit>) {
   // 导出时也添加disDataFrom='2'的筛选条件
   return commonExport(Api.export, { disDataFrom: '2', ...data });
+}
+
+// 红冲审核
+export function redCheckAgree(uuid: string) {
+  return requestClient.putWithMsg<void>(`${Api.redCheckAgree}/${uuid}`);
+}
+
+// 红冲打回
+export function redCheckRefuse(data: { uuids: string[]; checkReason: string }) {
+  return requestClient.putWithMsg<void>(Api.redCheckRefuse, data);
 }
 
 // 导出hzqrd相关接口

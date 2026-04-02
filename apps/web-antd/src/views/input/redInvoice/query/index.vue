@@ -1,8 +1,9 @@
 ﻿<script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { InputEimsHzqrd } from '#/api/input/redInvoice/query/model';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenDrawer } from '@vben/common-ui';
 import { Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -10,6 +11,7 @@ import { listQuery, queryExport } from '#/api/input/redInvoice/query';
 import { commonDownloadExcel } from '#/utils/file/download';
 
 import { columns, querySchema } from './data';
+import queryDrawer from './query-drawer.vue';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -37,12 +39,19 @@ const gridOptions: VxeGridProps = {
       },
     },
   },
+  rowConfig: {
+    keyField: 'uuid',
+  },
   id: 'input-red-invoice-query-index',
 };
 
 const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
+});
+
+const [QueryDrawer, drawerApi] = useVbenDrawer({
+  connectedComponent: queryDrawer,
 });
 
 function handleDownloadExcel() {
@@ -52,6 +61,11 @@ function handleDownloadExcel() {
     tableApi.formApi.form.values,
   );
 }
+
+async function handleEdit(record: InputEimsHzqrd) {
+  drawerApi.setData({ id: record.uuid });
+  drawerApi.open();
+}
 </script>
 
 <template>
@@ -60,13 +74,25 @@ function handleDownloadExcel() {
       <template #toolbar-tools>
         <Space>
           <a-button
-            v-access:code="['input:hzqrd:export']"
+            v-access:code="['input:redInvoice:query:export']"
             @click="handleDownloadExcel"
           >
             导出
           </a-button>
         </Space>
       </template>
+      <template #action="{ row }">
+        <Space>
+          <a-button
+            v-access:code="['input:redInvoice:query:edit']"
+            type="link"
+            @click="handleEdit(row)"
+          >
+            编辑
+          </a-button>
+        </Space>
+      </template>
     </BasicTable>
+    <QueryDrawer @reload="tableApi.query()" />
   </Page>
 </template>

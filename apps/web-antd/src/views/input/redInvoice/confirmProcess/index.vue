@@ -15,13 +15,13 @@ import { columns, querySchema } from './data';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
-    labelWidth: 90,
+    labelWidth: 120,
     componentProps: {
       allowClear: true,
     },
   },
   schema: querySchema(),
-  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
 };
 
 const gridOptions: VxeGridProps = {
@@ -58,7 +58,7 @@ function handleDownloadExcel() {
     <BasicTable table-title="红字确认单处理">
       <template #toolbar-tools>
         <a-button
-          v-access:code="['input:hzqrd:export']"
+          v-access:code="['input:redInvoice:confirmProcess:export']"
           @click="handleDownloadExcel"
         >
           导出
