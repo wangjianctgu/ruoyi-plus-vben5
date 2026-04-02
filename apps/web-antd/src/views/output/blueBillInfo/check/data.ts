@@ -74,7 +74,7 @@ export const querySchema = (): VbenFormSchema[] => [
     component: 'Select',
     fieldName: 'datastatus',
     componentProps: {
-      options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1),
+      options: getDictOptions(DictEnum.OUTPUT_DATASTATUS),
     },
     label: '票据状态',
   },
@@ -100,7 +100,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '票据状态',
     slots: {
       default: ({ row }) => {
-        return renderDict(row.datastatus, DictEnum.OUTPUT_DATASTATUS1);
+        return renderDict(row.datastatus, DictEnum.OUTPUT_DATASTATUS);
       },
     },
     minWidth: 150,
@@ -463,7 +463,7 @@ export const viewSchema = (): VbenFormSchema[] => [
     component: 'Select',
     fieldName: 'datastatus',
     componentProps: {
-      options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1),
+      options: getDictOptions(DictEnum.OUTPUT_DATASTATUS),
     },
     label: '票据状态',
   },

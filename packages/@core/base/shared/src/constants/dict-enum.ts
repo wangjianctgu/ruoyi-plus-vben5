@@ -29,8 +29,10 @@ export const DictEnum = {
   OUTPUT_DATA_SOURCE: 'output_data_source', // 数据来源（00手工Excel导入 01系统新增 02接口同步 03接口文件同步）
   OUTPUT_VERIFY_STATUS: 'output_verify_status', // 校验状态（00待校验 01校验通过 02校验失败）
   OUTPUT_DATASTATUS1: 'output_datastatus1', // 校验状态（00待校验 01校验通过 02校验失败）
+  OUTPUT_DATASTATUS: 'output_datastatus', // 票据状态（1编辑待提交 2提交待审核 3待开具 5已开具 7开具失败 8已打印 9打印失败 10已快递 11已签收 12已抄报 13作废待审核 14作废已审核 15已作废 17全部红冲 18已红冲 20红冲待审核 21红冲审核通过 22红冲待开票 23红冲已开具 24红冲已打印 25红冲开具失败 26红冲打印失败 L锁定中）
   OUTPUT_TRANS_TYPE: 'output_trans_type', // 交易类型（01手续费及佣金收入 02利息收入 A0001普通借记(A) B0001普通贷记(B) C0001实时贷记 D0001实时借记 E0001定期贷记 F0001定期借记 G0001即时转账 H0001资金清算 I0001办工用品采购 J0001IT设备采购）
   OUTPUT_IO_FLAG: 'output_io_flag', // 进销项标识（O销项 I进项）
+  OUTPUT_TRANS_DATASTATUS: 'output_trans_datastatus', // 数据状态（00编辑待补录 01已新增待审核 02新增审核通过待开票 03新增审核拒绝 04已修改待审核 05修改审核通过待开票 06修改审核拒绝 07开票锁定中 08部分开票中 09开票完成 10待红冲 11部分红冲 12已红冲）
   OUTPUT_CUSTOMER_TYPE: 'output_customer_type', // 购方客户类型
   OUTPUT_OF_FLAG: 'output_of_flag', // 境内境外标识
   OUTPUT_TAXPAYER_TYPE: 'output_taxpayer_type', // 纳税人类型
@@ -51,6 +53,13 @@ export const DictEnum = {
   OUTPUT_ISSUE_TYPE: 'output_issue_type', // 开具种类
   OUTPUT_PDFSTATUS: 'output_pdfstatus', // PDF制版状态
   OUTPUT_IS_REVERSE: 'output_is_reverse', // 红冲状态
+  OUTPUT_HSBZ: 'output_hsbz', // 含税标志（0不含税 1含税）
+  OUTPUT_KPLX: 'output_kplx', // 开票类型（1新增 2禁用 3系统外已开票）
+  OUTPUT_FPZL: 'output_fpzl', // 发票种类（81数电专票 82数电普票 51电子发票 2纸质普票 0纸质专票）
+  OUTPUT_XZBZ: 'output_xzbz', // 现转标志（1现金 2转账）
+  OUTPUT_QDBZ: 'output_qdbz', // 清单标志（0不含清单 1含清单）
+  OUTPUT_FPHXZ: 'output_fphxz', // 发票行性质（0正常行 1折扣行 2被折扣行）
+  OUTPUT_ZERO_TAXRATE: 'output_zero_taxrate', // 零税率标识（0正常税率 1免税(出口免税和其他免税优惠政策) 2不征税(不征增值税) 3普通零税(0%)）
   INPUT_SERVICE_TYPE: 'input_service_type', // 开票服务类型
   INPUT_ROLE_TYPE: 'input_role_type', // 责任人类型
   INPUT_CONFIG_STATUS: 'input_config_status', // 配置状态

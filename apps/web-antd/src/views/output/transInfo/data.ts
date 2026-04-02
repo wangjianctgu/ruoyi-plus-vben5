@@ -444,7 +444,7 @@ export const modalSchema = (): VbenFormSchema[] => [
     fieldName: 'fkzh',
     label: '购方付款账号',
     component: 'Input',
-    slot: 'fkzh',
+    // slot: 'fkzh',
   },
   {
     fieldName: 'fkmc',
@@ -685,7 +685,7 @@ export const modalSchema = (): VbenFormSchema[] => [
     fieldName: 'spbm',
     label: '商品编码',
     component: 'Input',
-    slot: 'spbm',
+    // slot: 'spbm',
   },
   {
     fieldName: 'xmmxxh',
@@ -765,7 +765,7 @@ export const modalSchema = (): VbenFormSchema[] => [
     label: '零税率标识',
     component: 'Select',
     componentProps: {
-      options: getDictOptions(DictEnum.OUTPUT_LS_LBS),
+      options: getDictOptions(DictEnum.OUTPUT_ZERO_TAXRATE),
       style: { width: '100%' },
     },
   },

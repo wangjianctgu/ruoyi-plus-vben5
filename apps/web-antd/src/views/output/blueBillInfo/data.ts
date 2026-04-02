@@ -112,7 +112,7 @@ export function buildBlueBillQuerySchema(options?: {
       component: 'Select',
       fieldName: 'datastatus',
       label: '票据状态',
-      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1) },
+      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS) },
     },
   );
 
@@ -179,7 +179,7 @@ export function buildBlueBillColumns(options?: {
         default: ({ row }) =>
           renderWithMessage(
             row.datastatus,
-            DictEnum.OUTPUT_DATASTATUS1,
+            DictEnum.OUTPUT_DATASTATUS,
             checkReasonStatuses.has(row.datastatus) ? row.checkReason : '',
           ),
       },
@@ -385,7 +385,7 @@ export function buildBlueBillDetailSchema(options?: {
       component: 'Select',
       fieldName: 'datastatus',
       label: '票据状态',
-      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1) },
+      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS) },
     },
   ];
 

@@ -87,7 +87,7 @@ export function buildBillInfoQuerySchema(): VbenFormSchema[] {
       component: 'Select',
       fieldName: 'datastatus',
       label: '票据状态',
-      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1) },
+      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS) },
     },
     {
       component: 'Select',
@@ -160,7 +160,7 @@ export function buildBillInfoColumns(
         default: ({ row }) =>
           renderWithMessage(
             row.datastatus,
-            DictEnum.OUTPUT_DATASTATUS1,
+            DictEnum.OUTPUT_DATASTATUS,
             checkReasonStatuses.has(row.datastatus) ? row.checkReason : '',
           ),
       },
@@ -338,7 +338,7 @@ export function buildBillInfoDetailSchema(): VbenFormSchema[] {
       component: 'Select',
       fieldName: 'datastatus',
       label: '票据状态',
-      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1) },
+      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS) },
     },
     { component: 'Input', fieldName: 'checkReason', label: '审核原因' },
     {

@@ -118,7 +118,7 @@ export function buildRedBillQuerySchema(options?: {
       component: 'Select',
       fieldName: 'datastatus',
       label: '票据状态',
-      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1) },
+      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS) },
     },
   );
 
@@ -199,7 +199,7 @@ export function buildRedBillColumns(options?: {
         default: ({ row }) =>
           renderWithMessage(
             row.datastatus,
-            DictEnum.OUTPUT_DATASTATUS1,
+            DictEnum.OUTPUT_DATASTATUS,
             checkReasonStatuses.has(row.datastatus) ? row.checkReason : '',
           ),
       },
@@ -291,7 +291,7 @@ export function buildRedBillColumns(options?: {
         minWidth: 120,
         slots: {
           default: ({ row }) =>
-            renderDict(row.operatestatus, DictEnum.OUTPUT_DATASTATUS1),
+            renderDict(row.operatestatus, DictEnum.OUTPUT_DATASTATUS),
         },
       },
     );
@@ -427,7 +427,7 @@ export function buildRedBillDetailSchema(options?: {
       component: 'Select',
       fieldName: 'datastatus',
       label: '票据状态',
-      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1) },
+      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS) },
     },
   ];
 
@@ -467,7 +467,7 @@ export function buildRedBillDetailSchema(options?: {
       component: 'Select',
       fieldName: 'operatestatus',
       label: '原蓝票票据状态',
-      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS1) },
+      componentProps: { options: getDictOptions(DictEnum.OUTPUT_DATASTATUS) },
     },
   );
 
