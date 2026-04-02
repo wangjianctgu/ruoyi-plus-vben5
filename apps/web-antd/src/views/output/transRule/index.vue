@@ -146,31 +146,31 @@ function handleDownloadExcel() {
       </template>
       <template #action="{ row }">
         <Space>
-          <ghost-button
+          <GhostButton
             v-access:code="['output:transRule:edit']"
             @click.stop="handleEdit(row)"
           >
             {{ $t('pages.common.edit') }}
-          </ghost-button>
-          <!-- <ghost-button
+          </GhostButton>
+          <!-- <GhostButton
             v-access:code="['output:transRule:query']"
             @click.stop="handleView(row)"
           >
             {{ $t('pages.common.view') }}
-          </ghost-button> -->
+          </GhostButton> -->
           <Popconfirm
             :get-popup-container="getVxePopupContainer"
             placement="left"
             title="确认删除？"
             @confirm="handleDelete(row)"
           >
-            <ghost-button
+            <GhostButton
               danger
               v-access:code="['output:transRule:remove']"
               @click.stop=""
             >
               {{ $t('pages.common.delete') }}
-            </ghost-button>
+            </GhostButton>
           </Popconfirm>
         </Space>
       </template>

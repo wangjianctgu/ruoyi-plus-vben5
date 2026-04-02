@@ -233,35 +233,29 @@ async function handleBulkEditConfirm() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button
-            type="link"
-            size="small"
+          <GhostButton
             v-access:code="['output:transInfo:edit']"
             @click="handleEdit(row)"
           >
             修改
-          </a-button>
+          </GhostButton>
           <a-popconfirm
             title="确认删除？"
             @confirm="handleDelete(row)"
           >
-            <a-button
-              type="link"
-              size="small"
+            <GhostButton
               danger
               v-access:code="['output:transInfo:remove']"
             >
               删除
-            </a-button>
+            </GhostButton>
           </a-popconfirm>
-          <a-button
-            type="link"
-            size="small"
+          <GhostButton
             v-access:code="['output:transInfo:view']"
             @click="handleView(row)"
           >
             查看
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

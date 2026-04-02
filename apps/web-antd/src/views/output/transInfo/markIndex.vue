@@ -155,23 +155,18 @@ function handleDownloadExcel() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button
-            type="link"
-            size="small"
-            success
+          <GhostButton
             v-access:code="['output:transInfo:marking']"
             @click="handleMarking(row)"
           >
             标记流水
-          </a-button>
-          <a-button
-            type="link"
-            size="small"
+          </GhostButton>
+          <GhostButton
             v-access:code="['output:transInfo:markView']"
             @click="handleView(row)"
           >
             查看
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

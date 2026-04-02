@@ -141,22 +141,18 @@ function handleBulkEdit() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button
-            type="link"
-            size="small"
+          <GhostButton
             v-access:code="['output:transInfo:checkEdit']"
             @click="handleEdit(row)"
           >
             修改
-          </a-button>
-          <a-button
-            type="link"
-            size="small"
+          </GhostButton>
+          <GhostButton
             v-access:code="['output:transInfo:completeView']"
             @click="handleView(row)"
           >
             查看
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

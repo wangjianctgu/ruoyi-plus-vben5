@@ -138,22 +138,18 @@ function handleDownloadExcel() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button
-            type="link"
-            size="small"
+          <GhostButton
             v-access:code="['output:transInfo:hisRemove']"
             @click="handleRemove(row)"
           >
             移至主表开票
-          </a-button>
-          <a-button
-            type="link"
-            size="small"
+          </GhostButton>
+          <GhostButton
             v-access:code="['output:transInfo:hisView']"
             @click="handleView(row)"
           >
             查看
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

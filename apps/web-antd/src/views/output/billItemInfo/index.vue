@@ -33,7 +33,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps = {
   checkboxConfig: { highlight: true, reserve: true, trigger: 'cell' },
-  columns: buildBillItemInfoColumns(160),
+  columns: buildBillItemInfoColumns('auto'),
   height: 'auto',
   keepSource: true,
   pagerConfig: {},
@@ -109,12 +109,12 @@ function handleExport() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button type="link" danger v-access:code="['output:billItemInfo:remove']" @click="handleDelete(row)">
+          <GhostButton danger v-access:code="['output:billItemInfo:remove']" @click="handleDelete(row)">
             删除
-          </a-button>
-          <a-button type="link" v-access:code="['output:billItemInfo:view']" @click="handleView(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:billItemInfo:view']" @click="handleView(row)">
             查看
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

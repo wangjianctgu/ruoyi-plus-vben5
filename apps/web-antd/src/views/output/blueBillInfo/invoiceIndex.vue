@@ -149,18 +149,18 @@ function handleExport() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button type="link" v-access:code="['output:blueBillInfo:invoiceAgree']" @click="handleInvoiceAgree(row)">
+          <GhostButton v-access:code="['output:blueBillInfo:invoiceAgree']" @click="handleInvoiceAgree(row)">
             开票
-          </a-button>
-          <a-button type="link" danger v-access:code="['output:blueBillInfo:invoiceRefuse']" @click="handleInvoiceRefuse(row)">
+          </GhostButton>
+          <GhostButton danger v-access:code="['output:blueBillInfo:invoiceRefuse']" @click="handleInvoiceRefuse(row)">
             撤销
-          </a-button>
-          <a-button type="link" v-access:code="['output:blueBillInfo:invoiceView']" @click="handleView(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:blueBillInfo:invoiceView']" @click="handleView(row)">
             查看
-          </a-button>
-          <a-button type="link" v-access:code="['output:blueBillInfo:invoiceSample']" @click="handleSample(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:blueBillInfo:invoiceSample']" @click="handleSample(row)">
             票样
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

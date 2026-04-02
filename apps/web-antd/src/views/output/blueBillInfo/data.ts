@@ -262,7 +262,7 @@ export function buildBlueBillColumns(options?: {
     field: 'action',
     title: '操作',
     fixed: 'right',
-    width: actionWidth,
+    width: 'auto',
     slots: { default: 'action' },
   });
 

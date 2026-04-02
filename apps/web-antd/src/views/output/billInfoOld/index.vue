@@ -94,7 +94,7 @@ const columns = computed(() => [
   {
     title: '操作',
     key: 'action',
-    width: 150,
+    width: 'auto',
     fixed: 'left' as const,
   },
   {
@@ -674,9 +674,9 @@ function getDictLabel(dictType: string, value: string) {
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'action'">
           <Space>
-            <Button type="link" size="small" @click="handleEdit(record)">修改</Button>
-            <Button type="link" size="small" danger @click="handleDelete(record)">删除</Button>
-            <Button type="link" size="small" @click="handleView(record)">查看</Button>
+            <GhostButton @click="handleEdit(record)">修改</GhostButton>
+            <GhostButton danger @click="handleDelete(record)">删除</GhostButton>
+            <GhostButton @click="handleView(record)">查看</GhostButton>
           </Space>
         </template>
         <template v-else-if="column.key === 'hcbz'">

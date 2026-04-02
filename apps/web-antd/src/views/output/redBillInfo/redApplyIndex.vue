@@ -120,15 +120,15 @@ function handleExport() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button type="link" v-access:code="['output:redBillInfo:redApply']" @click="handleRedApply(row)">
+          <GhostButton v-access:code="['output:redBillInfo:redApply']" @click="handleRedApply(row)">
             红冲申请
-          </a-button>
-          <a-button type="link" v-access:code="['output:redBillInfo:redApplyView']" @click="handleView(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:redBillInfo:redApplyView']" @click="handleView(row)">
             查看
-          </a-button>
-          <a-button type="link" v-access:code="['output:redBillInfo:redApplySample']" @click="handleSample(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:redBillInfo:redApplySample']" @click="handleSample(row)">
             票样
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

@@ -201,30 +201,24 @@ function handleDownloadExcel() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button
-            type="link"
-            size="small"
+          <GhostButton
             v-access:code="['output:transInfo:applySingle']"
             @click="handleApplySingle(row)"
           >
             单笔
-          </a-button>
-          <a-button
-            type="link"
-            size="small"
+          </GhostButton>
+          <GhostButton
             v-access:code="['output:transInfo:applySplit']"
             @click="handleApplySplit(row)"
           >
             拆分
-          </a-button>
-          <a-button
-            type="link"
-            size="small"
+          </GhostButton>
+          <GhostButton
             v-access:code="['output:transInfo:applyView']"
             @click="handleView(row)"
           >
             查看
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

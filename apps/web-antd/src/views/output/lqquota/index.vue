@@ -195,38 +195,38 @@ function handleDownloadExcel() {
       </template>
       <template #action="{ row }">
         <Space>
-          <ghost-button
+          <GhostButton
             v-access:code="['output:lqQuota:edit']"
             @click.stop="handleEdit(row)"
           >
             编辑
-          </ghost-button>
-          <ghost-button @click.stop="handleView(row)">查看</ghost-button>
-          <ghost-button
+          </GhostButton>
+          <GhostButton @click.stop="handleView(row)">查看</GhostButton>
+          <GhostButton
             v-access:code="['output:lqQuota:syncEdxx']"
             @click.stop="handleSync(row)"
           >
             同步
-          </ghost-button>
-          <ghost-button
+          </GhostButton>
+          <GhostButton
             v-access:code="['output:lqQuota:downloadEdxx']"
             @click.stop="handleOpenDownload(row)"
           >
             下载
-          </ghost-button>
+          </GhostButton>
           <Popconfirm
             :get-popup-container="getVxePopupContainer"
             placement="left"
             title="确认删除？"
             @confirm="handleDelete(row)"
           >
-            <ghost-button
+            <GhostButton
               danger
               v-access:code="['output:lqQuota:remove']"
               @click.stop=""
             >
               删除
-            </ghost-button>
+            </GhostButton>
           </Popconfirm>
         </Space>
       </template>

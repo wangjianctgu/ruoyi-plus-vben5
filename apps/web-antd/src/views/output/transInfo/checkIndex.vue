@@ -204,32 +204,25 @@ function handleDownloadExcel() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button
-            type="link"
-            size="small"
-            success
+          <GhostButton
             v-access:code="['output:transInfo:checkAgree']"
             @click="handleCheckAgree(row)"
           >
             通过
-          </a-button>
-          <a-button
-            type="link"
-            size="small"
+          </GhostButton>
+          <GhostButton
             danger
             v-access:code="['output:transInfo:checkRefuse']"
             @click="handleCheckRefuse(row)"
           >
             拒绝
-          </a-button>
-          <a-button
-            type="link"
-            size="small"
+          </GhostButton>
+          <GhostButton
             v-access:code="['output:transInfo:checkView']"
             @click="handleView(row)"
           >
             查看
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

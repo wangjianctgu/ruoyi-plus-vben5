@@ -162,21 +162,21 @@ function handleExport() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button type="link" v-access:code="['output:blueBillInfo:editCommit']" @click="handleCommit(row)">
+          <GhostButton v-access:code="['output:blueBillInfo:editCommit']" @click="handleCommit(row)">
             提交
-          </a-button>
-          <a-button type="link" v-access:code="['output:blueBillInfo:editEdit']" @click="handleEdit(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:blueBillInfo:editEdit']" @click="handleEdit(row)">
             修改
-          </a-button>
-          <a-button type="link" danger v-access:code="['output:blueBillInfo:editUndo']" @click="handleUndo(row)">
+          </GhostButton>
+          <GhostButton danger v-access:code="['output:blueBillInfo:editUndo']" @click="handleUndo(row)">
             撤销
-          </a-button>
-          <a-button type="link" v-access:code="['output:blueBillInfo:editView']" @click="handleView(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:blueBillInfo:editView']" @click="handleView(row)">
             查看
-          </a-button>
-          <a-button type="link" v-access:code="['output:blueBillInfo:editSample']" @click="handleSample(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:blueBillInfo:editSample']" @click="handleSample(row)">
             票样
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

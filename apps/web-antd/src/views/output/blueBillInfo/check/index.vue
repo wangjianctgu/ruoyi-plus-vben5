@@ -222,35 +222,31 @@ function handleExport() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button
-            type="link"
+          <GhostButton
             v-access:code="['output:blueBillInfo:checkAgree']"
             @click="handleCheckAgree(row)"
           >
             通过
-          </a-button>
-          <a-button
-            type="link"
+          </GhostButton>
+          <GhostButton
             danger
             v-access:code="['output:blueBillInfo:checkRefuse']"
             @click="handleCheckRefuse(row)"
           >
             拒绝
-          </a-button>
-          <a-button
-            type="link"
+          </GhostButton>
+          <GhostButton
             v-access:code="['output:blueBillInfo:checkView']"
             @click="handleView(row)"
           >
             查看
-          </a-button>
-          <a-button
-            type="link"
+          </GhostButton>
+          <GhostButton
             v-access:code="['output:blueBillInfo:checkSample']"
             @click="handleSample(row)"
           >
             票样
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

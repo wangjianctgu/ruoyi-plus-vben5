@@ -194,19 +194,19 @@ function handleExport() {
       <template #action="{ row }">
         <Space>
           <template v-if="row.datastatus === '08'">
-            <a-button type="link" v-access:code="['output:blueBillInfo:completeDownload']" @click="handleDownload(row)">
+            <GhostButton v-access:code="['output:blueBillInfo:completeDownload']" @click="handleDownload(row)">
               下载
-            </a-button>
-            <a-button type="link" @click="handleSendMail(row)">
+            </GhostButton>
+            <GhostButton @click="handleSendMail(row)">
               发送邮件
-            </a-button>
+            </GhostButton>
           </template>
-          <a-button type="link" v-access:code="['output:blueBillInfo:completeView']" @click="handleView(row)">
+          <GhostButton v-access:code="['output:blueBillInfo:completeView']" @click="handleView(row)">
             查看
-          </a-button>
-          <a-button type="link" v-access:code="['output:blueBillInfo:completeSample']" @click="handleSample(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:blueBillInfo:completeSample']" @click="handleSample(row)">
             票样
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>

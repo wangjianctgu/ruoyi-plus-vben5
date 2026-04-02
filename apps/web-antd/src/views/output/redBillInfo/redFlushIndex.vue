@@ -147,18 +147,18 @@ function handleExport() {
       </template>
       <template #action="{ row }">
         <Space>
-          <a-button type="link" v-access:code="['output:redBillInfo:redFlushAgree']" @click="handleFlushAgree(row)">
+          <GhostButton v-access:code="['output:redBillInfo:redFlushAgree']" @click="handleFlushAgree(row)">
             红冲
-          </a-button>
-          <a-button type="link" danger v-access:code="['output:redBillInfo:redFlushRefuse']" @click="handleFlushRefuse(row)">
+          </GhostButton>
+          <GhostButton danger v-access:code="['output:redBillInfo:redFlushRefuse']" @click="handleFlushRefuse(row)">
             撤销
-          </a-button>
-          <a-button type="link" v-access:code="['output:redBillInfo:redFlushView']" @click="handleView(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:redBillInfo:redFlushView']" @click="handleView(row)">
             查看
-          </a-button>
-          <a-button type="link" v-access:code="['output:redBillInfo:redFlushSample']" @click="handleSample(row)">
+          </GhostButton>
+          <GhostButton v-access:code="['output:redBillInfo:redFlushSample']" @click="handleSample(row)">
             票样
-          </a-button>
+          </GhostButton>
         </Space>
       </template>
     </BasicTable>
