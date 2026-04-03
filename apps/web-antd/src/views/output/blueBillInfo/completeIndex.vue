@@ -4,7 +4,7 @@ import { ref } from 'vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import { Modal, Space, message } from 'ant-design-vue';
+import { Modal, Form, FormItem, Input, Space, message } from 'ant-design-vue';
 import { Page, useVbenModal } from '@vben/common-ui';
 import type { BlueBillInfo } from '#/api/output/blueBillInfo/model';
 import {
@@ -84,6 +84,9 @@ function handleSample(record: BlueBillInfo) {
 }
 
 async function handleDownload(record?: BlueBillInfo) {
+  message.error('未连接乐企');
+  return;
+
   const rows = record ? [record] : tableApi.grid.getCheckboxRecords();
   const billIds = rows.map((row: BlueBillInfo) => row.billId);
   if (billIds.length === 0) {
@@ -119,18 +122,21 @@ async function handleDownload(record?: BlueBillInfo) {
           });
           if (response.data?.pdfUrl) {
             window.open(response.data.pdfUrl, '_blank');
+          } else {
+            message.error('未连接乐企');
+            return;
           }
         }
         message.success('下载成功');
       } catch (error) {
         console.error('下载失败:', error);
-        message.error('下载失败');
+        message.error('未连接乐企');
       }
     },
   });
 }
 
-function handleSendMail(record?: BlueBillInfo) {
+async function handleSendMail(record?: BlueBillInfo) {
   const rows = record ? [record] : tableApi.grid.getCheckboxRecords();
   const billIds = rows.map((row: BlueBillInfo) => row.billId).filter(Boolean) as string[];
   if (billIds.length === 0) {
@@ -145,12 +151,38 @@ function handleSendMail(record?: BlueBillInfo) {
     return;
   }
 
-  mailForm.value = {
-    billIds,
-    gmfmc: rows[0]?.gmfmc || '',
-    gmfemail: rows[0]?.gmfemail || '',
-  };
-  mailVisible.value = true;
+  const gmfmc = rows[0]?.gmfmc || '';
+  const gmfemail = rows[0]?.gmfemail || '';
+
+  // 如果从列表按钮点击（有record），直接发送
+  if (record) {
+    if (!gmfemail) {
+      message.error('该客户未设置邮箱地址，无法发送邮件');
+      return;
+    }
+    Modal.confirm({
+      title: '提示',
+      content: `是否确认发送邮件到 ${gmfemail}？`,
+      onOk: async () => {
+        try {
+          await sendMessageWithAttachment(billIds, gmfmc, gmfemail);
+          message.success('邮件发送成功');
+          await tableApi.reload();
+        } catch (error) {
+          console.error('发送邮件失败:', error);
+          message.error('发送邮件失败');
+        }
+      },
+    });
+  } else {
+    // 从工具栏按钮点击，打开弹窗
+    mailForm.value = {
+      billIds,
+      gmfmc,
+      gmfemail,
+    };
+    mailVisible.value = true;
+  }
 }
 
 async function handleMailOk() {
@@ -197,7 +229,7 @@ function handleExport() {
             <GhostButton v-access:code="['output:blueBillInfo:completeDownload']" @click="handleDownload(row)">
               下载
             </GhostButton>
-            <GhostButton @click="handleSendMail(row)">
+            <GhostButton v-access:code="['output:blueBillInfo:invoiceAgree']" @click="handleSendMail(row)">
               发送邮件
             </GhostButton>
           </template>
@@ -218,20 +250,20 @@ function handleExport() {
     <BlueBillInfoSampleModal />
 
     <!-- 发送邮件弹窗 -->
-    <a-modal
+    <Modal
       v-model:open="mailVisible"
       title="发送邮件"
       getContainer="body"
       @ok="handleMailOk"
     >
-      <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-        <a-form-item label="客户名称">
-          <a-input v-model:value="mailForm.gmfmc" placeholder="请输入客户名称" />
-        </a-form-item>
-        <a-form-item label="邮箱地址" required>
-          <a-input v-model:value="mailForm.gmfemail" placeholder="请输入邮箱地址" />
-        </a-form-item>
-      </a-form>
-    </a-modal>
+      <Form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+        <FormItem label="客户名称">
+          <Input v-model:value="mailForm.gmfmc" placeholder="请输入客户名称" />
+        </FormItem>
+        <FormItem label="邮箱地址" required>
+          <Input v-model:value="mailForm.gmfemail" placeholder="请输入邮箱地址" />
+        </FormItem>
+      </Form>
+    </Modal>
   </Page>
 </template>
