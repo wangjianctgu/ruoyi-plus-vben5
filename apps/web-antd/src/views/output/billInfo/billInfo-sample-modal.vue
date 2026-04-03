@@ -23,7 +23,7 @@ const [BasicModal, modalApi] = useVbenModal({
       try {
         const response = await getBillSample(billId);
         billValueObj.value = response || {};
-        billDetailValueArr.value = response?.vmsBillItemSampleVoList || [];
+        billDetailValueArr.value = response?.outputBillItemSampleVoList || [];
       } catch (error) {
         console.error('获取票样失败:', error);
         message.error('获取票样失败');

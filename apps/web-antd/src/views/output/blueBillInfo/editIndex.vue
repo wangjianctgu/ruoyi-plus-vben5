@@ -82,8 +82,17 @@ function handleSample(record: BlueBillInfo) {
   sampleModalApi.open();
 }
 
-function handleEdit(record: BlueBillInfo) {
-  editModalApi.setData({ id: record.billId });
+function handleEdit(record?: BlueBillInfo) {
+  const rows = record ? [record] : tableApi.grid.getCheckboxRecords();
+  if (rows.length === 0) {
+    message.warning('请选择要修改的记录');
+    return;
+  }
+  if (rows.length > 1) {
+    message.warning('只能选择一条记录进行修改');
+    return;
+  }
+  editModalApi.setData({ id: rows[0].billId });
   editModalApi.open();
 }
 
@@ -149,7 +158,7 @@ function handleExport() {
           <a-button type="primary" v-access:code="['output:blueBillInfo:editCommit']" @click="handleCommit()">
             批量提交
           </a-button>
-          <a-button v-access:code="['output:blueBillInfo:editEdit']" @click="handleEdit(tableApi.grid.getCheckboxRecords()[0])">
+          <a-button v-access:code="['output:blueBillInfo:editEdit']" @click="handleEdit()">
             修改
           </a-button>
           <a-button danger v-access:code="['output:blueBillInfo:editUndo']" @click="handleUndo()">

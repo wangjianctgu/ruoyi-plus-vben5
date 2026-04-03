@@ -35,14 +35,24 @@ watch(
 // 计算合计金额
 const totalAmount = computed(() => {
   return billDetailValueArr.value
-    .reduce((sum, item) => sum + Number(item.amount || item.xmje || 0), 0)
+    .reduce((sum, item) => {
+      const val = item.amount || item.xmje || '0';
+      // 移除可能的货币符号（如¥符号）
+      const numVal = String(val).replace(/[¥￥,]/g, '');
+      return sum + (Number(numVal) || 0);
+    }, 0)
     .toFixed(2);
 });
 
 // 计算合计税额
 const totalTax = computed(() => {
   return billDetailValueArr.value
-    .reduce((sum, item) => sum + Number(item.taxAmount || item.se || 0), 0)
+    .reduce((sum, item) => {
+      const val = item.taxAmount || item.se || '0';
+      // 移除可能的货币符号（如¥符号）
+      const numVal = String(val).replace(/[¥￥,]/g, '');
+      return sum + (Number(numVal) || 0);
+    }, 0)
     .toFixed(2);
 });
 
@@ -175,14 +185,25 @@ const emptyRows = computed(() => {
   align-items: center;
 }
 
+.qrcode {
+  width: 100px;
+  flex-shrink: 0;
+}
+
 .qrcode img {
   width: 100px;
   height: 100px;
 }
 
 .title {
-  flex-grow: 1;
+  flex: 1;
   text-align: center;
+}
+
+.issue-details {
+  width: 200px;
+  text-align: right;
+  flex-shrink: 0;
 }
 
 .invoice-title {

@@ -28,14 +28,14 @@ export function getCheckBillInfo(billId: string) {
  * 审核通过
  */
 export function checkAgreeBillInfo(billIds: string) {
-  return requestClient.post(`/output/blueBillInfo/check/agree/${billIds}`);
+  return requestClient.put(`/output/blueBillInfo/check/checkAgree/${billIds}`);
 }
 
 /**
  * 审核拒绝
  */
 export function checkRefuseBillInfo(data: CheckRefuseParams) {
-  return requestClient.post('/output/blueBillInfo/check/refuse', data);
+  return requestClient.put('/output/blueBillInfo/check/checkRefuse', data);
 }
 
 export function exportCheckBillInfo(data: Partial<BillInfoQuery>) {
@@ -65,7 +65,7 @@ export function getEditBillInfo(billId: string) {
  * 提交审核
  */
 export function commitBillInfo(billIds: string) {
-  return requestClient.post(`/output/blueBillInfo/edit/commit/${billIds}`);
+  return requestClient.put(`/output/blueBillInfo/edit/commit/${billIds}`);
 }
 
 /**
@@ -79,7 +79,7 @@ export function updateBillInfo(data: BlueBillInfo) {
  * 撤销开票申请
  */
 export function undoBillInfo(billIds: string) {
-  return requestClient.post(`/output/blueBillInfo/edit/undo/${billIds}`);
+  return requestClient.put(`/output/blueBillInfo/edit/undo/${billIds}`);
 }
 
 export function exportEditBillInfo(data: Partial<BillInfoQuery>) {
@@ -109,12 +109,12 @@ export function getInvoiceBillInfo(billId: string) {
  * 蓝票开票
  */
 export function invoiceAgreeBillInfo(billIds: string) {
-  return requestClient.post(`/output/blueBillInfo/invoice/agree/${billIds}`);
+  return requestClient.put(`/output/blueBillInfo/invoice/invoiceAgree/${billIds}`);
 }
 
 export function invoiceAgreeBillInfoRaw(billIds: string) {
-  return requestClient.post<{ code: number; data?: any; msg?: string }>(
-    `/output/blueBillInfo/invoice/agree/${billIds}`,
+  return requestClient.put<{ code: number; data?: any; msg?: string }>(
+    `/output/blueBillInfo/invoice/invoiceAgree/${billIds}`,
     undefined,
     {
       errorMessageMode: 'none',
@@ -127,7 +127,7 @@ export function invoiceAgreeBillInfoRaw(billIds: string) {
  * 撤销提交
  */
 export function invoiceRefuseBillInfo(billIds: string) {
-  return requestClient.post(`/output/blueBillInfo/invoice/refuse/${billIds}`);
+  return requestClient.put(`/output/blueBillInfo/invoice/invoiceRefuse/${billIds}`);
 }
 
 export function exportInvoiceBillInfo(data: Partial<BillInfoQuery>) {

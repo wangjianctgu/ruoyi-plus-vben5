@@ -536,21 +536,66 @@ export interface TransInfoApplyMergeParams {
   jylshs: string[];
 
   /**
-   * 合并后的流水号
+   * 合并类型（00合并成一张发票多条明细 01合并成一张发票一条明细）
    */
-  mergeJylsh: string;
+  mergeType: '00' | '01';
 }
 
 export interface TransInfoApplySplitParams {
   /**
-   * 拆分流水号
+   * 交易流水号
    */
   jylsh: string;
 
   /**
-   * 拆分后的流水号数组
+   * 价税合计金额（人民币）
    */
-  splitJylshs: string[];
+  sumAmtTax: string;
+
+  /**
+   * 拆分类型（00拆分成多张发票一条明细 01拆分成一张发票多条明细）
+   */
+  splitType: '00' | '01';
+
+  /**
+   * 第一笔拆分金额
+   */
+  oneAmt: string;
+
+  /**
+   * 第二笔拆分金额
+   */
+  twoAmt: string;
+
+  /**
+   * 第三笔拆分金额
+   */
+  threeAmt?: string;
+
+  /**
+   * 第四笔拆分金额
+   */
+  fourAmt?: string;
+
+  /**
+   * 第五笔拆分金额
+   */
+  fiveAmt?: string;
+
+  /**
+   * 第六笔拆分金额
+   */
+  sixAmt?: string;
+
+  /**
+   * 第七笔拆分金额
+   */
+  sevenAmt?: string;
+
+  /**
+   * 第八笔拆分金额
+   */
+  eightAmt?: string;
 }
 
 export interface TransInfoCheckRefuseParams {

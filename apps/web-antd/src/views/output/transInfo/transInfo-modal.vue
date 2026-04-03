@@ -71,23 +71,37 @@ const [BasicModal, modalApi] = useVbenModal({
     openType.value = type || 'view';
     isUpdate.value = !!id;
 
+    // 首先重置所有字段为启用状态
+    const schema = modalSchema();
+    const enabledSchema = schema
+      .filter((field: any) => field.fieldName && !field.fieldName.startsWith('divider'))
+      .map((field: any) => ({
+        fieldName: field.fieldName,
+        componentProps: {
+          ...field.componentProps,
+          disabled: false,
+        },
+      }));
+    formApi.updateSchema(enabledSchema);
+
     if (isUpdate.value && id) {
       const record = await transInfoDetail(id);
       await formApi.setValues(record);
 
       // 在 view 模式下禁用所有字段
       if (type === 'view') {
-        const schema = modalSchema();
-        const disabledSchema = schema.map((field: any) => ({
-          fieldName: field.fieldName,
-          componentProps: {
-            ...field.componentProps,
-            disabled: true,
-          },
-        }));
+        const disabledSchema = schema
+          .filter((field: any) => field.fieldName && !field.fieldName.startsWith('divider'))
+          .map((field: any) => ({
+            fieldName: field.fieldName,
+            componentProps: {
+              ...field.componentProps,
+              disabled: true,
+            },
+          }));
         formApi.updateSchema(disabledSchema);
       } else if (type === 'edit') {
-        // 在编辑模式下禁用部分字段
+        // 在编辑模式下禁用部分字段（交易流水号不可修改）
         formApi.updateSchema([
           {
             fieldName: 'jylsh',
@@ -97,167 +111,8 @@ const [BasicModal, modalApi] = useVbenModal({
           },
         ]);
       }
-    } else if (type === 'add') {
-      // 在新增模式下，移除所有字段的禁用状态
-      formApi.updateSchema([
-        {
-          fieldName: 'xtly',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'ddh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'jylsh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'jylx',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'xsfnsrsbh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'xsfmc',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'xsfdzdh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'xsfyhzh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'fkmc',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'gmfnsrsbh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'gmfmc',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'gmfdzdh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'gmfyhzh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'gmfkhh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'gmfsj',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'gmfsfzhm',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'gmfemail',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'kpr',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'skr',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'fhr',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'jshj',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'hjje',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'hjse',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'invoiceAmt',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'balanceAmt',
-          componentProps: {
-            disabled: false,
-          },
-        },
-        {
-          fieldName: 'xmmxxh',
-          componentProps: {
-            disabled: false,
-          },
-        },
-      ]);
     }
+    // add 模式下所有字段都已启用，无需额外操作
 
     markInitialized();
     modalApi.modalLoading(false);

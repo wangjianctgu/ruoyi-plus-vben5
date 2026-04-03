@@ -3,7 +3,7 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { useVbenForm } from '#/adapter/form';
-import { getCheckBillInfo } from '#/api/output/blueBillInfo';
+import { getEditBillInfo } from '#/api/output/blueBillInfo';
 import { buildBlueBillDetailSchema, blueBillItemColumns } from './data';
 import { Table, Divider } from 'ant-design-vue';
 
@@ -44,10 +44,10 @@ const [BasicModal, modalApi] = useVbenModal({
 
     if (id) {
       try {
-        const record = await getCheckBillInfo(id);
+        const record = await getEditBillInfo(id);
         await formApi.setValues(record);
         // 设置明细数据
-        itemData.value = record.vmsBillItemInfoList || [];
+        itemData.value = record.outputBillItemInfoList || [];
       } catch (error) {
         console.error('获取详情失败:', error);
       }

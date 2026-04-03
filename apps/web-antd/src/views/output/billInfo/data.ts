@@ -237,8 +237,22 @@ export function buildBillInfoDetailSchema(): VbenFormSchema[] {
     },
     { component: 'Input', fieldName: 'billId', label: '票据编号' },
     { component: 'Input', fieldName: 'billNo', label: '发票号码' },
-    { component: 'DatePicker', fieldName: 'applyDate', label: '申请日期' },
-    { component: 'DatePicker', fieldName: 'billDate', label: '开票日期' },
+    {
+      component: 'DatePicker',
+      fieldName: 'applyDate',
+      label: '申请日期',
+      componentProps: {
+        valueFormat: 'YYYY-MM-DD',
+      },
+    },
+    {
+      component: 'DatePicker',
+      fieldName: 'billDate',
+      label: '开票日期',
+      componentProps: {
+        valueFormat: 'YYYY-MM-DD',
+      },
+    },
     {
       component: 'Divider',
       fieldName: 'buyerDivider',

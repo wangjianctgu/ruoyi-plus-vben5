@@ -33,20 +33,25 @@ const [BasicModal, modalApi] = useVbenModal({
     }
     modalApi.modalLoading(true);
 
-    const { id } = modalApi.getData() as { id?: string };
+    try {
+      const { id } = modalApi.getData() as { id?: string };
 
-    if (id) {
-      try {
-        const record = await getBillInfo(id);
-        await formApi.setValues(record);
-        // 设置明细数据
-        itemData.value = record.outputBillItemInfoList || [];
-      } catch (error) {
-        console.error('获取详情失败:', error);
+      if (!id) {
+        console.error('缺少必要的 id 参数');
+        modalApi.close();
+        return;
       }
-    }
 
-    modalApi.modalLoading(false);
+      const record = await getBillInfo(id);
+      await formApi.setValues(record);
+      // 设置明细数据
+      itemData.value = record.outputBillItemInfoList || [];
+    } catch (error) {
+      console.error('获取详情失败:', error);
+      modalApi.close();
+    } finally {
+      modalApi.modalLoading(false);
+    }
   },
 });
 
