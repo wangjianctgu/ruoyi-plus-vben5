@@ -6,7 +6,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import { getVxePopupContainer } from '@vben/utils';
 import { Modal, Space, message, Input, InputNumber, Select, Form, FormItem, Row, Col, Divider } from 'ant-design-vue';
-import { Page, useVbenDrawer } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 import type { TransInfo, TransInfoApplyMergeParams, TransInfoApplySplitParams } from '#/api/output/transInfo/model';
 import {
   transInfoApplyList,
@@ -18,7 +18,7 @@ import {
 
 import { commonDownloadExcel } from '#/utils/file/download';
 import { columns, querySchema } from './data';
-import transInfoViewDrawer from './transInfo-view-drawer.vue';
+import transInfoModal from './transInfo-modal.vue';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -82,8 +82,8 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
 });
-const [TransInfoViewDrawer, drawerApi] = useVbenDrawer({
-  connectedComponent: transInfoViewDrawer,
+const [TransInfoViewModal, modalApi] = useVbenModal({
+  connectedComponent: transInfoModal,
 });
 
 // 合并开票弹窗相关
@@ -115,7 +115,8 @@ const splitForm = ref<TransInfoApplySplitParams>({
 async function handleApplySingle(row?: TransInfo) {
   let rows: TransInfo[] = [];
   
-  if (row) {
+  // 检查 row 是否是有效的 TransInfo 对象（通过检查是否有 jylsh 属性）
+  if (row && 'jylsh' in row) {
     rows = [row];
   } else {
     // 安全地获取选中的记录
@@ -151,25 +152,21 @@ async function handleApplySingle(row?: TransInfo) {
 }
 
 // 合并开票申请
-async function handleApplyMerge(row?: TransInfo) {
+async function handleApplyMerge() {
   let rows: TransInfo[] = [];
   
-  if (row) {
-    rows = [row];
-  } else {
-    // 安全地获取选中的记录
-    try {
-      if (tableApi?.grid?.getCheckboxRecords) {
-        rows = tableApi.grid.getCheckboxRecords();
-      } else {
-        message.error('表格未正确初始化，请刷新页面后重试');
-        return;
-      }
-    } catch (error) {
-      console.error('获取选中记录失败:', error);
-      message.error('获取选中记录失败');
+  // 安全地获取选中的记录
+  try {
+    if (tableApi?.grid?.getCheckboxRecords) {
+      rows = tableApi.grid.getCheckboxRecords();
+    } else {
+      message.error('表格未正确初始化，请刷新页面后重试');
       return;
     }
+  } catch (error) {
+    console.error('获取选中记录失败:', error);
+    message.error('获取选中记录失败');
+    return;
   }
   
   console.log('handleApplyMerge - 选中的记录数:', rows.length);
@@ -244,6 +241,7 @@ async function handleApplyMerge(row?: TransInfo) {
 async function submitMergeForm() {
   try {
     await mergeFormRef.value.validate();
+    console.log('提交合并开票申请 - mergeForm:', mergeForm.value);
     await transInfoApplyMerge(mergeForm.value);
     message.success('合并开票申请成功');
     mergeOpen.value = false;
@@ -257,7 +255,8 @@ async function submitMergeForm() {
 async function handleApplySplit(row?: TransInfo) {
   let rows: TransInfo[] = [];
   
-  if (row) {
+  // 检查 row 是否是有效的 TransInfo 对象（通过检查是否有 jylsh 属性）
+  if (row && 'jylsh' in row) {
     rows = [row];
   } else {
     // 安全地获取选中的记录
@@ -330,8 +329,8 @@ const splitTotal = computed(() => {
 
 // 查看详情
 function handleView(record: TransInfo) {
-  drawerApi.setData({ id: record.jylsh });
-  drawerApi.open();
+  modalApi.setData({ id: record.jylsh, openType: 'view' });
+  modalApi.open();
 }
 
 // 导出
@@ -354,14 +353,14 @@ function handleDownloadExcel() {
           <a-button
             type="primary"
             v-access:code="['output:transInfo:applyMerge']"
-            @click="handleApplyMerge"
+            @click="handleApplyMerge()"
           >
             合并开票申请
           </a-button>
           <a-button
             danger
             v-access:code="['output:transInfo:applySplit']"
-            @click="handleApplySplit"
+            @click="handleApplySplit()"
           >
             拆分开票申请
           </a-button>
@@ -390,7 +389,7 @@ function handleDownloadExcel() {
         </Space>
       </template>
     </BasicTable>
-    <TransInfoViewDrawer ref="transInfoViewDrawer" @reload="tableApi.reload" />
+    <TransInfoViewModal @reload="tableApi.reload" />
 
     <!-- 合并开票申请对话框 -->
     <Modal

@@ -208,7 +208,7 @@ export function redCompleteAgainBillInfo(billIds: string) {
  */
 export function redCompleteDownloadBillInfo(data: DownloadParams) {
   return requestClient.put<{ pdfUrl: string }>(
-    '/output/redBillInfo/redComplete/redCompleteDownload',
+    '/output/redBillInfo/complete/completeDownload',
     data,
     { timeout: 60000 },
   );

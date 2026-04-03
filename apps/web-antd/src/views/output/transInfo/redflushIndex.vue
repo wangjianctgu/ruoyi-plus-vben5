@@ -5,7 +5,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import { Space } from 'ant-design-vue';
-import { Page, useVbenDrawer } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 import type { TransInfo } from '#/api/output/transInfo/model';
 import {
   transInfoRedflushList,
@@ -14,7 +14,7 @@ import {
 
 import { commonDownloadExcel } from '#/utils/file/download';
 import { columns, querySchema } from './data';
-import transInfoViewDrawer from './transInfo-view-drawer.vue';
+import transInfoModal from './transInfo-modal.vue';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -78,14 +78,14 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
 });
-const [TransInfoViewDrawer, drawerApi] = useVbenDrawer({
-  connectedComponent: transInfoViewDrawer,
+const [TransInfoViewModal, modalApi] = useVbenModal({
+  connectedComponent: transInfoModal,
 });
 
 // 查看详情
 function handleView(record: TransInfo) {
-  drawerApi.setData({ id: record.jylsh });
-  drawerApi.open();
+  modalApi.setData({ id: record.jylsh, openType: 'view' });
+  modalApi.open();
 }
 
 // 导出
@@ -119,6 +119,6 @@ function handleDownloadExcel() {
         </Space>
       </template>
     </BasicTable>
-    <TransInfoViewDrawer ref="transInfoViewDrawer" @reload="tableApi.reload" />
+    <TransInfoViewModal @reload="tableApi.reload" />
   </Page>
 </template>

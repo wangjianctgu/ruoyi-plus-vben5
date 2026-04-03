@@ -163,7 +163,7 @@ export function completeDownloadBillInfo(data: {
   kprq: string;
   addSeal?: string;
 }) {
-  return requestClient.post<{ pdfUrl: string }>('/output/blueBillInfo/complete/download', data);
+  return requestClient.put<{ pdfUrl: string }>('/output/blueBillInfo/complete/completeDownload', data);
 }
 
 /**

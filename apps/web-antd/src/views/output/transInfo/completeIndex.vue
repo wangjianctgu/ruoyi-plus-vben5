@@ -5,7 +5,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import { Space, message } from 'ant-design-vue';
-import { Page, useVbenDrawer } from '@vben/common-ui';
+import { Page, useVbenModal, useVbenDrawer } from '@vben/common-ui';
 import type { TransInfo } from '#/api/output/transInfo/model';
 import {
   transInfoCompleteList,
@@ -16,7 +16,7 @@ import {
 
 import { commonDownloadExcel } from '#/utils/file/download';
 import { columns, querySchema } from './data';
-import transInfoViewDrawer from './transInfo-view-drawer.vue';
+import transInfoModal from './transInfo-modal.vue';
 import transInfoEditDrawer from './transInfo-edit-drawer.vue';
 
 const formOptions: VbenFormProps = {
@@ -81,8 +81,8 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   formOptions,
   gridOptions,
 });
-const [TransInfoViewDrawer, viewDrawerApi] = useVbenDrawer({
-  connectedComponent: transInfoViewDrawer,
+const [TransInfoViewModal, modalApi] = useVbenModal({
+  connectedComponent: transInfoModal,
 });
 const [TransInfoEditDrawer, editDrawerApi] = useVbenDrawer({
   connectedComponent: transInfoEditDrawer,
@@ -96,8 +96,8 @@ function handleEdit(record: TransInfo) {
 
 // 查看详情
 function handleView(record: TransInfo) {
-  viewDrawerApi.setData({ id: record.jylsh });
-  viewDrawerApi.open();
+  modalApi.setData({ id: record.jylsh, openType: 'view' });
+  modalApi.open();
 }
 
 // 导出
@@ -156,7 +156,7 @@ function handleBulkEdit() {
         </Space>
       </template>
     </BasicTable>
-    <TransInfoViewDrawer ref="transInfoViewDrawer" @reload="tableApi.reload" />
+    <TransInfoViewModal @reload="tableApi.reload" />
     <TransInfoEditDrawer ref="transInfoEditDrawer" @reload="tableApi.reload" />
   </Page>
 </template>

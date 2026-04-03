@@ -15,5 +15,5 @@ export function sendSimpleMessage(data: { to: string; subject: string; content: 
  */
 export function sendMessageWithAttachment(billIds: string | string[], gmfmc: string, gmfemail: string) {
   const billIdsStr = Array.isArray(billIds) ? billIds.join(',') : billIds;
-  return requestClient.post(`/system/mail/sendMessageWithAttachment/${billIdsStr}/${encodeURIComponent(gmfmc)}/${encodeURIComponent(gmfemail)}`);
+  return requestClient.get(`/output/email/sendMessageWithAttachment/${billIdsStr}/${encodeURIComponent(gmfmc)}/${encodeURIComponent(gmfemail)}`);
 }
