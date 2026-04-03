@@ -115,7 +115,10 @@ export type * from '@vben/plugins/vxe-table';
 export function vxeCheckboxChecked(
   tableApi: ReturnType<typeof useVbenVxeGrid>[1],
 ) {
-  return tableApi?.grid?.getCheckboxRecords?.()?.length > 0;
+  const currentRecords = tableApi?.grid?.getCheckboxRecords?.() ?? [];
+  const reserveRecords = tableApi?.grid?.getCheckboxReserveRecords?.() ?? [];
+
+  return currentRecords.length + reserveRecords.length > 0;
 }
 
 /**
