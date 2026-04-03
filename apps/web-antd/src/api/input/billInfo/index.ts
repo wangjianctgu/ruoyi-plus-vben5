@@ -1,9 +1,14 @@
 import type { PageQuery } from '#/api/common';
+import type {
+  InputBillAccountBo,
+  InputBillInfo,
+} from '#/api/input/billInfo/model';
 
 import { commonExport } from '#/api/helper';
 import { requestClient } from '#/api/request';
 
 enum Api {
+  account = '/input/bill/account',
   root = '/input/billinfo',
 }
 
@@ -11,7 +16,7 @@ enum Api {
  * 分页查询发票综合查询台账
  */
 export function billInfoList(params?: PageQuery) {
-  return requestClient.get<any[]>(`${Api.root}/list`, { params });
+  return requestClient.get<InputBillInfo[]>(`${Api.root}/list`, { params });
 }
 
 /**
@@ -25,5 +30,12 @@ export function exportBillInfo(params?: any) {
  * 根据id获取发票详情
  */
 export function getBillInfoDetail(id: string) {
-  return requestClient.get<any>(`${Api.root}/${id}`);
+  return requestClient.get<InputBillInfo>(`${Api.root}/${id}`);
+}
+
+/**
+ * 发票入账/撤销入账
+ */
+export function billInfoAccount(data: InputBillAccountBo) {
+  return requestClient.postWithMsg<void>(Api.account, data);
 }
