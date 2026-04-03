@@ -70,6 +70,7 @@ export const DictEnum = {
   INPUT_YCPZZT: 'input_ycpzzt', // 异常凭证状态
   INPUT_COLLECT_TASK_STATUS: 'input_collect_task_status', // 归集任务状态
   INPUT_COLLECT_TYPE: 'input_collect_type', // 归集类型
+  INPUT_CHECKWEIGHTRESULT: 'input_checkweightresult', // 验重结果
 } as const;
 
 export type DictEnumKey = keyof typeof DictEnum;
