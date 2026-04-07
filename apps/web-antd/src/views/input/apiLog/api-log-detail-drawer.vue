@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import type { InputApiLogVo } from '#/api/input/apiLog/model';
+
 import { ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
 import { Descriptions, DescriptionsItem, Tag } from 'ant-design-vue';
-
-import type { InputApiLogVo } from '#/api/input/apiLog/model';
 
 import { apiLogDetail } from '#/api/input/apiLog';
 
@@ -171,16 +171,16 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
 <style scoped>
 .json-block {
   max-height: 300px;
+  padding: 8px 12px;
   overflow: auto;
   background: var(--ant-color-fill-quaternary);
   border-radius: 6px;
-  padding: 8px 12px;
 }
 
 .json-block pre {
   margin: 0;
-  white-space: pre-wrap;
-  word-break: break-all;
   font-size: 12px;
+  word-break: break-all;
+  white-space: pre-wrap;
 }
 </style>
