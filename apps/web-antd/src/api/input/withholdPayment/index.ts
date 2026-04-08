@@ -47,12 +47,27 @@ export function withholdPaymentAccount(data: InputWithholdingPaymentAccountBo) {
 }
 
 /**
+ * 代扣代缴勾选导入
+ */
+export function withholdPaymentImportCheck(file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return requestClient.postWithMsg<void>(`${Api.root}/import-check`, formData, {
+    headers: { 'Content-Type': ContentTypeEnum.FORM_DATA },
+  });
+}
+
+/**
  * 代扣代缴入账导入
  */
 export function withholdPaymentImportAccount(file: File) {
   const formData = new FormData();
   formData.append('file', file);
-  return requestClient.postWithMsg<void>(`${Api.root}/import-account`, formData, {
-    headers: { 'Content-Type': ContentTypeEnum.FORM_DATA },
-  });
+  return requestClient.postWithMsg<void>(
+    `${Api.root}/import-account`,
+    formData,
+    {
+      headers: { 'Content-Type': ContentTypeEnum.FORM_DATA },
+    },
+  );
 }
