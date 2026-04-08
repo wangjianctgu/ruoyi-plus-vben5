@@ -28,6 +28,14 @@ catalog:
   '@changesets/cli': ^2.29.8
   '@changesets/git': ^3.0.4
   '@clack/prompts': ^0.11.0
+  '@codemirror/autocomplete': ^6.20.0
+  '@codemirror/commands': ^6.10.1
+  '@codemirror/lang-sql': ^6.10.0
+  '@codemirror/language': ^6.12.1
+  '@codemirror/lint': ^6.9.2
+  '@codemirror/search': ^6.6.0
+  '@codemirror/state': ^6.5.4
+  '@codemirror/view': ^6.39.11
   '@commitlint/cli': ^19.8.1
   '@commitlint/config-conventional': ^19.8.1
   '@ctrl/tinycolor': ^4.2.0
@@ -50,6 +58,7 @@ catalog:
   '@tanstack/vue-store': ^0.8.0
   '@tinymce/tinymce-vue': ^6.0.1
   '@types/archiver': ^6.0.4
+  '@types/codemirror': ^5.60.17
   '@types/eslint': ^9.6.1
   '@types/html-minifier-terser': ^7.0.2
   '@types/json-bigint': ^1.0.4
@@ -85,6 +94,7 @@ catalog:
   circular-dependency-scanner: ^2.3.0
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
+  codemirror: 6.0.1
   commitlint-plugin-function-rules: ^4.3.1
   consola: ^3.4.2
   cropperjs: ^1.6.2

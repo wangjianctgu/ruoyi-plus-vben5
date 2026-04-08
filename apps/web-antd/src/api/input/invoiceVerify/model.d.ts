@@ -1,0 +1,1 @@
+export type { InputBillInfo } from '#/api/input/billInfo/model';
