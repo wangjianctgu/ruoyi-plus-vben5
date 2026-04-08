@@ -71,12 +71,27 @@ export function customsPaymentAccount(data: InputCustomsPaymentAccountBo) {
 }
 
 /**
+ * 海关缴款书勾选导入
+ */
+export function customsPaymentImportCheck(file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return requestClient.postWithMsg<void>(`${Api.root}/import-check`, formData, {
+    headers: { 'Content-Type': ContentTypeEnum.FORM_DATA },
+  });
+}
+
+/**
  * 海关缴款书入账导入
  */
 export function customsPaymentImportAccount(file: File) {
   const formData = new FormData();
   formData.append('file', file);
-  return requestClient.postWithMsg<void>(`${Api.root}/import-account`, formData, {
-    headers: { 'Content-Type': ContentTypeEnum.FORM_DATA },
-  });
+  return requestClient.postWithMsg<void>(
+    `${Api.root}/import-account`,
+    formData,
+    {
+      headers: { 'Content-Type': ContentTypeEnum.FORM_DATA },
+    },
+  );
 }
