@@ -41,3 +41,17 @@ export function importInvoiceVerify(file: File) {
     },
   });
 }
+
+/**
+ * 下载发票查验导入模板
+ */
+export function downloadInvoiceVerifyTemplate() {
+  return requestClient.post<Blob>(
+    `${Api.root}/importTemplate`,
+    {},
+    {
+      isTransformResponse: false,
+      responseType: 'blob',
+    },
+  );
+}

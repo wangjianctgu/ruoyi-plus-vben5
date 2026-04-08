@@ -2,13 +2,14 @@
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { message, Upload } from 'ant-design-vue';
+import { Button, message, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { exportInvoiceVerify, importInvoiceVerify, invoiceVerifyList, verifyInvoice } from '#/api/input/invoiceVerify';
+import { exportInvoiceVerify, invoiceVerifyList, verifyInvoice } from '#/api/input/invoiceVerify';
 import { columns, querySchema } from './data';
+import ImportModal from './import-modal.vue';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -50,27 +51,33 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   gridOptions,
 });
 
+const [ImportModalInstance, importModalApi] = useVbenModal({
+  connectedComponent: ImportModal,
+});
+
+function handleImport() {
+  importModalApi.open();
+}
+
 async function handleVerify() {
   const selectedRows = tableApi.grid.getCheckboxRecords();
   if (selectedRows.length === 0) {
     message.warning('请选择要查验的发票');
     return;
   }
+
+  // 检查是否连接乐企
+  // TODO: 这里需要调用实际的乐企连接状态检查接口
+  const isLeQiConnected = false; // 暂时设置为 false，模拟未连接乐企
+  if (!isLeQiConnected) {
+    message.error('未连接乐企');
+    return;
+  }
+
   const ids = selectedRows.map((row: any) => row.id);
   await verifyInvoice(ids);
   message.success('查验请求已提交');
   await tableApi.query();
-}
-
-async function handleImport(file: File) {
-  try {
-    await importInvoiceVerify(file);
-    message.success('导入成功');
-    await tableApi.query();
-  } catch (error) {
-    message.error('导入失败');
-  }
-  return false;
 }
 
 async function handleExport() {
@@ -86,31 +93,29 @@ async function handleExport() {
   <Page auto-content-height>
     <BasicTable table-title="发票查验">
       <template #toolbar-tools>
-        <a-space>
-          <a-button
+        <Space>
+          <Button
             type="primary"
             v-access:code="['input:invoiceVerify:verify']"
             @click="handleVerify"
           >
             查验
-          </a-button>
-          <Upload
-            :show-upload-list="false"
-            :before-upload="handleImport"
+          </Button>
+          <Button
             v-access:code="['input:invoiceVerify:import']"
+            @click="handleImport"
           >
-            <a-button>
-              导入
-            </a-button>
-          </Upload>
-          <a-button
+            导入
+          </Button>
+          <Button
             v-access:code="['input:invoiceVerify:export']"
             @click="handleExport"
           >
             导出
-          </a-button>
-        </a-space>
+          </Button>
+        </Space>
       </template>
     </BasicTable>
+    <ImportModalInstance @success="tableApi.query()" />
   </Page>
 </template>

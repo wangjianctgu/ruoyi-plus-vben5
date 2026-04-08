@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import type { UploadFile } from 'ant-design-vue/es/upload/interface';
 
-import type {
-  ApiResponse,
-  InputBillCheckweightImportResult,
-} from '#/api/input/billCheckweight/model';
-
 import { h, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -15,7 +10,6 @@ import {
   Alert,
   Descriptions,
   DescriptionsItem,
-  message,
   Modal,
   Table,
   Upload,
@@ -29,10 +23,20 @@ import { commonDownloadExcel } from '#/utils/file/download';
 
 const emit = defineEmits<{ success: [] }>();
 
+const [BasicModal, modalApi] = useVbenModal({
+  title: '导入发票验重',
+  width: '920px',
+  onClosed: () => {
+    fileList.value = [];
+    importResult.value = null;
+  },
+  onConfirm: handleConfirm,
+});
+
 const UploadDragger = Upload.Dragger;
 
 const fileList = ref<UploadFile[]>([]);
-const importResult = ref<InputBillCheckweightImportResult | null>(null);
+const importResult = ref<any>(null);
 
 const errorColumns = [
   {
@@ -60,78 +64,66 @@ const errorColumns = [
   },
 ];
 
-const [BasicModal, modalApi] = useVbenModal({
-  onCancel: handleCancel,
-  onClosed: resetState,
-  onConfirm: handleSubmit,
-});
-
-async function handleSubmit() {
+async function handleConfirm() {
   const file = fileList.value[0]?.originFileObj as File | undefined;
   if (!file) {
-    message.warning('请先选择要导入的 Excel 文件');
+    Modal.warning({
+      title: '提示',
+      content: '请先选择要导入的 Excel 文件',
+    });
     return;
   }
 
   try {
-    modalApi.modalLoading(true);
+    modalApi.lock(true);
     const response = await billCheckweightImportData(file);
     const result = normalizeImportResult(response);
 
     if (result.success) {
-      emit('success');
-      handleCancel();
       Modal.success({
         title: '导入完成',
         content: h('div', { class: 'space-y-1' }, [
-          h('p', result.message || '发票验重导入成功'),
-          h('p', `有效行数：${result.totalRows}`),
-          h('p', `成功入库：${result.successRows}`),
-          h('p', `导入批次号：${result.batchId || '-'}`),
+          h('p', result.message || '导入成功'),
+          result.totalRows && h('p', `有效行数：${result.totalRows}`),
+          result.successRows !== undefined && h('p', `成功入库：${result.successRows}`),
+          result.batchId && h('p', `导入批次号：${result.batchId || '-'}`),
         ]),
       });
+      modalApi.close();
+      emit('success');
       return;
     }
 
     importResult.value = result;
+    modalApi.lock(false);
   } catch (error) {
     console.error(error);
-  } finally {
-    modalApi.modalLoading(false);
+    modalApi.lock(false);
   }
 }
 
-function normalizeImportResult(
-  response: ApiResponse<InputBillCheckweightImportResult>,
-): InputBillCheckweightImportResult {
-  const result = response.data;
+async function handleDownloadTemplate() {
+  await commonDownloadExcel(
+    billCheckweightImportTemplate,
+    '发票验重导入模板',
+  );
+}
+
+function normalizeImportResult(response: any): any {
+  const result = response?.data || response;
   return {
     batchId: result?.batchId,
     errors: result?.errors ?? [],
-    message: result?.message || response.msg || '导入失败',
-    success: response.code === 200 && (result?.success ?? true),
+    message: result?.message || response?.msg || '导入失败',
+    success: response?.code === 200 && (result?.success ?? true),
     successRows: result?.successRows ?? 0,
     totalRows: result?.totalRows ?? 0,
   };
 }
-
-function handleCancel() {
-  modalApi.close();
-}
-
-function resetState() {
-  fileList.value = [];
-  importResult.value = null;
-}
 </script>
 
 <template>
-  <BasicModal
-    :close-on-click-modal="false"
-    :fullscreen-button="false"
-    title="导入发票验重"
-    class="w-[920px]"
-  >
+  <BasicModal>
     <div class="space-y-4">
       <UploadDragger
         v-model:file-list="fileList"
