@@ -6,8 +6,8 @@ import type { InputBillInfo } from '#/api/input/billInfo/model';
 
 import { Page } from '@vben/common-ui';
 
-import { Modal, Space, Upload } from 'ant-design-vue';
-import { h } from 'vue';
+import { Modal, Space, Upload, Select } from 'ant-design-vue';
+import { h, ref } from 'vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
@@ -21,6 +21,16 @@ import {
 } from '#/api/input/checkInvoice';
 
 import { buildQueryParams, columns, querySchema } from './data';
+
+const noDeductionType = ref<string>('');
+
+const noDeductionTypeOptions = [
+  { label: '用于非应税项目', value: '1' },
+  { label: '用于免税项目', value: '2' },
+  { label: '用于集体福利或者个人消费', value: '3' },
+  { label: '遭受非正常损失', value: '4' },
+  { label: '其他', value: '5' },
+];
 
 defineOptions({
   name: 'CheckInvoice',
@@ -141,15 +151,44 @@ const handleApplyNoDeduction = () => {
     return;
   }
   const ids = rows.map((row: InputBillInfo) => row.id);
+
+  // 重置选择
+  noDeductionType.value = '';
+
   Modal.confirm({
     title: '确认申请不抵扣',
-    content: `确定要申请不抵扣选中的 ${ids.length} 张发票吗？`,
+    width: 500,
+    content: () => {
+      return h('div', { style: { padding: '20px 0' } }, [
+        h('div', { style: { marginBottom: '16px' } }, `确定要申请不抵扣选中的 ${ids.length} 张发票吗？`),
+        h('div', { style: { marginBottom: '10px' } }, '不抵扣类型：'),
+        h(Select, {
+          value: noDeductionType.value,
+          placeholder: '请选择不抵扣类型',
+          'onUpdate:value': (value: string) => {
+            noDeductionType.value = value;
+          },
+          style: { width: '100%' },
+          options: noDeductionTypeOptions,
+        }),
+      ]);
+    },
+    okText: '确定',
+    cancelText: '取消',
     onOk: async () => {
+      if (!noDeductionType.value) {
+        Modal.error({
+          title: '提示',
+          content: '请选择不抵扣类型',
+        });
+        return Promise.reject();
+      }
       try {
         await applyNoDeduction(ids);
         tableApi.query();
       } catch (error) {
         console.error('申请不抵扣失败:', error);
+        return Promise.reject();
       }
     },
   });
