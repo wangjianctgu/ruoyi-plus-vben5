@@ -1,5 +1,12 @@
-import type { PageQuery } from '#/api/common';
 import type { CreateCollectTaskBo } from '#/api/input/collectTask/model';
+import type {
+  InputWithholdingPayment,
+  InputWithholdingPaymentAccountBo,
+  InputWithholdingPaymentCheckBo,
+  InputWithholdingPaymentQuery,
+} from '#/api/input/withholdPayment/model';
+
+import { ContentTypeEnum } from '#/api/helper';
 import { requestClient } from '#/api/request';
 
 enum Api {
@@ -9,8 +16,10 @@ enum Api {
 /**
  * 分页查询代扣代缴台账
  */
-export function withholdPaymentList(params?: PageQuery) {
-  return requestClient.get<any[]>(`${Api.root}/list`, { params });
+export function withholdPaymentList(params?: InputWithholdingPaymentQuery) {
+  return requestClient.get<InputWithholdingPayment[]>(`${Api.root}/list`, {
+    params,
+  });
 }
 
 /**
@@ -23,10 +32,27 @@ export function withholdPaymentCollect(data: CreateCollectTaskBo) {
 /**
  * 其他业务动作（勾选、入账等）
  */
-export function withholdPaymentCheck(data: any) {
-  return requestClient.postWithMsg<void>(`${Api.root}/check`, data);
+export function withholdPaymentCheck(data: InputWithholdingPaymentCheckBo) {
+  const { bdklx, bdkyy, gxlxDm, ids } = data;
+  return requestClient.postWithMsg<void>(`${Api.root}/check`, ids, {
+    params: { bdklx, bdkyy, gxlxDm },
+  });
 }
 
-export function withholdPaymentAccount(data: any) {
-  return requestClient.postWithMsg<void>(`${Api.root}/account`, data);
+export function withholdPaymentAccount(data: InputWithholdingPaymentAccountBo) {
+  const { ids, rzsj, rzyt } = data;
+  return requestClient.postWithMsg<void>(`${Api.root}/account`, ids, {
+    params: { rzsj, rzyt },
+  });
+}
+
+/**
+ * 代扣代缴入账导入
+ */
+export function withholdPaymentImportAccount(file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return requestClient.postWithMsg<void>(`${Api.root}/import-account`, formData, {
+    headers: { 'Content-Type': ContentTypeEnum.FORM_DATA },
+  });
 }
