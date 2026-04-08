@@ -89,7 +89,7 @@ async function handleExport() {
         <Space>
           <a-button
             type="primary"
-            v-access:code="['input:collect:task:risk']"
+            v-access:code="['input:collectTask:risk']"
             @click="handleOpenRiskQuery"
           >
             执行风险查询

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { InputEimsHzqrd } from '#/api/input/redInvoice/query/model';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
+
 import { Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -84,7 +86,7 @@ function handleEdit(record: InputEimsHzqrd) {
       <template #toolbar-tools>
         <Space>
           <a-button
-            v-access:code="['input:redInvoice:query:export']"
+            v-access:code="['input:redInvoiceQuery:export']"
             @click="handleDownloadExcel"
           >
             导出
@@ -93,9 +95,7 @@ function handleEdit(record: InputEimsHzqrd) {
       </template>
       <template #action="{ row }">
         <Space>
-          <GhostButton @click="handleEdit(row)">
-            编辑
-          </GhostButton>
+          <GhostButton @click="handleEdit(row)"> 编辑 </GhostButton>
         </Space>
       </template>
     </BasicTable>

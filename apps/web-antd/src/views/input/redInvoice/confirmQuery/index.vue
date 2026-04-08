@@ -1,14 +1,14 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { InputRedInvoiceConfirmQuery } from '#/api/input/redInvoice/confirmQuery/model';
 
 import { Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  listConfirmQuery,
   confirmQueryExport,
+  listConfirmQuery,
 } from '#/api/input/redInvoice/confirmQuery';
 import { commonDownloadExcel } from '#/utils/file/download';
 
@@ -62,7 +62,7 @@ function handleDownloadExcel() {
     <BasicTable table-title="红字确认单查询">
       <template #toolbar-tools>
         <a-button
-          v-access:code="['input:redInvoice:confirmQuery:export']"
+          v-access:code="['input:redInvoiceConfirmQuery:export']"
           @click="handleDownloadExcel"
         >
           导出

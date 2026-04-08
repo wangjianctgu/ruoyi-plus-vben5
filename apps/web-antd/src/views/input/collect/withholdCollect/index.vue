@@ -100,7 +100,7 @@ async function handleCancel(row: CollectTaskVo) {
         <Space>
           <a-button
             type="primary"
-            v-access:code="['input:withhold:payment:collect']"
+            v-access:code="['input:withholdPayment:collect']"
             @click="handleCreate"
           >
             发起归集
@@ -110,13 +110,13 @@ async function handleCancel(row: CollectTaskVo) {
       <template #action="{ row }">
         <Space>
           <GhostButton
-            v-access:code="['input:collect:task:query']"
+            v-access:code="['input:collectTask:query']"
             @click="handleDetail(row)"
           >
             详情
           </GhostButton>
           <GhostButton
-            v-access:code="['input:withhold:payment:collect']"
+            v-access:code="['input:withholdPayment:collect']"
             @click="handleRetry(row)"
           >
             重试
@@ -129,7 +129,7 @@ async function handleCancel(row: CollectTaskVo) {
           >
             <GhostButton
               danger
-              v-access:code="['input:withhold:payment:collect']"
+              v-access:code="['input:withholdPayment:collect']"
               @click.stop=""
             >
               取消

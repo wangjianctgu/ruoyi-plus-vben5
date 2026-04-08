@@ -1,8 +1,10 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
+
 import { message, Modal } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -12,8 +14,8 @@ import {
 } from '#/api/input/redInvoice/confirmProcess';
 import { commonDownloadExcel } from '#/utils/file/download';
 
-import { columns, querySchema } from './data';
 import ConfirmProcessDrawer from './confirm-process-drawer.vue';
+import { columns, querySchema } from './data';
 import SyncModal from './sync-modal.vue';
 
 const formOptions: VbenFormProps = {
@@ -28,10 +30,7 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: VxeGridProps = {
-  columns: [
-    { type: 'checkbox', width: 60, fixed: 'left' },
-    ...columns,
-  ],
+  columns: [{ type: 'checkbox', width: 60, fixed: 'left' }, ...columns],
   height: 'auto',
   pagerConfig: {},
   proxyConfig: {
@@ -58,9 +57,9 @@ const [ConfirmProcessDrawerComponent, drawerApi] = useVbenDrawer({
 });
 
 type ConfirmProcessRow = {
+  [key: string]: unknown;
   id?: number | string;
   uuid?: number | string;
-  [key: string]: unknown;
 };
 
 function handleDownloadExcel() {
@@ -137,7 +136,7 @@ function handleRevoke() {
       <template #toolbar-tools>
         <a-space>
           <a-button
-            v-access:code="['input:redInvoice:confirmProcess:sync']"
+            v-access:code="['input:redInvoiceConfirmProcess:sync']"
             type="default"
             class="btn-primary-outline"
             @click="handleSync"
@@ -145,7 +144,7 @@ function handleRevoke() {
             同步
           </a-button>
           <a-button
-            v-access:code="['input:redInvoice:confirmProcess:agree']"
+            v-access:code="['input:redInvoiceConfirmProcess:agree']"
             type="default"
             class="btn-success-outline"
             @click="handleAgree"
@@ -153,7 +152,7 @@ function handleRevoke() {
             同意
           </a-button>
           <a-button
-            v-access:code="['input:redInvoice:confirmProcess:disagree']"
+            v-access:code="['input:redInvoiceConfirmProcess:disagree']"
             type="default"
             class="btn-error-outline"
             @click="handleDisagree"
@@ -161,7 +160,7 @@ function handleRevoke() {
             不同意
           </a-button>
           <a-button
-            v-access:code="['input:redInvoice:confirmProcess:revoke']"
+            v-access:code="['input:redInvoiceConfirmProcess:revoke']"
             type="default"
             class="btn-warning-outline"
             @click="handleRevoke"
@@ -169,7 +168,7 @@ function handleRevoke() {
             撤销
           </a-button>
           <a-button
-            v-access:code="['input:redInvoice:confirmProcess:export']"
+            v-access:code="['input:redInvoiceConfirmProcess:export']"
             @click="handleDownloadExcel"
           >
             导出
@@ -178,9 +177,7 @@ function handleRevoke() {
       </template>
       <template #action="{ row }">
         <a-space>
-          <GhostButton @click="handleEdit(row)">
-            编辑
-          </GhostButton>
+          <GhostButton @click="handleEdit(row)"> 编辑 </GhostButton>
         </a-space>
       </template>
     </BasicTable>
@@ -193,47 +190,52 @@ function handleRevoke() {
 :deep(.ant-btn) {
   margin-right: 8px;
 }
+
 :deep(.ant-btn:last-child) {
   margin-right: 0;
 }
 
 :deep(.btn-primary-outline) {
+  color: #1890ff;
   background-color: transparent;
   border-color: #1890ff;
-  color: #1890ff;
 }
+
 :deep(.btn-primary-outline:hover) {
-  background-color: #1890ff;
   color: white;
+  background-color: #1890ff;
 }
 
 :deep(.btn-success-outline) {
+  color: #52c41a;
   background-color: transparent;
   border-color: #52c41a;
-  color: #52c41a;
 }
+
 :deep(.btn-success-outline:hover) {
-  background-color: #52c41a;
   color: white;
+  background-color: #52c41a;
 }
 
 :deep(.btn-error-outline) {
+  color: #ff4d4f;
   background-color: transparent;
   border-color: #ff4d4f;
-  color: #ff4d4f;
 }
+
 :deep(.btn-error-outline:hover) {
-  background-color: #ff4d4f;
   color: white;
+  background-color: #ff4d4f;
 }
 
 :deep(.btn-warning-outline) {
+  color: #faad14;
   background-color: transparent;
   border-color: #faad14;
-  color: #faad14;
 }
+
 :deep(.btn-warning-outline:hover) {
-  background-color: #faad14;
   color: white;
+  background-color: #faad14;
 }
 </style>

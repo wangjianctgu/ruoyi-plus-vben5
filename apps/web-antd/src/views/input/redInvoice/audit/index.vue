@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
@@ -74,7 +74,7 @@ function handleRedCheckAgree() {
     message.warning('请选择一条数据');
     return;
   }
-  const uuid = selectRecords[0].uuid;
+  // const uuid = selectRecords[0].uuid;
   Modal.confirm({
     title: '确认审核',
     content: '是否确定审核通过？',
@@ -129,14 +129,14 @@ function handleRedCheckRefuse() {
             导出
           </a-button>
           <a-button
-            v-access:code="['input:redInvoice:audit:agree']"
+            v-access:code="['input:redInvoiceAudit:agree']"
             type="primary"
             @click="handleRedCheckAgree"
           >
             红冲审核
           </a-button>
           <a-button
-            v-access:code="['input:redInvoice:audit:refuse']"
+            v-access:code="['input:redInvoiceAudit:refuse']"
             danger
             @click="handleRedCheckRefuse"
           >

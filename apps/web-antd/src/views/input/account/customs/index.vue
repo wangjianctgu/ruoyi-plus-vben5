@@ -226,13 +226,13 @@ async function reloadTable() {
       <template #toolbar-tools>
         <Space>
           <a-button
-            v-access:code="['input:customs:payment:export']"
+            v-access:code="['input:customsPayment:export']"
             @click="handleExport"
           >
             导出记录
           </a-button>
           <a-button
-            v-access:code="['input:customs:payment:import']"
+            v-access:code="['input:customsPayment:import']"
             @click="handleImportAccount"
           >
             导入入账
@@ -240,7 +240,7 @@ async function reloadTable() {
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
             type="primary"
-            v-access:code="['input:customs:payment:account']"
+            v-access:code="['input:customsPayment:account']"
             @click="handleOpenAccountModal"
           >
             入账
@@ -248,7 +248,7 @@ async function reloadTable() {
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
             danger
-            v-access:code="['input:customs:payment:account']"
+            v-access:code="['input:customsPayment:account']"
             @click="handleCancelAccount"
           >
             撤销入账
