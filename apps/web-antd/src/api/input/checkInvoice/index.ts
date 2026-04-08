@@ -28,11 +28,25 @@ export function exportCheckInvoice(params?: any) {
 export function importCheckInvoice(file: File) {
   const formData = new FormData();
   formData.append('file', file);
-  return requestClient.post(`${Api.root}/importData`, formData, {
+  return requestClient.postWithMsg<void>(`${Api.root}/importData`, formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
   });
+}
+
+/**
+ * 下载发票勾选导入模板
+ */
+export function downloadCheckInvoiceTemplate() {
+  return requestClient.post<Blob>(
+    `${Api.root}/importTemplate`,
+    {},
+    {
+      isTransformResponse: false,
+      responseType: 'blob',
+    },
+  );
 }
 
 /**

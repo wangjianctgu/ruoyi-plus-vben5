@@ -4,9 +4,9 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { InputBillInfo } from '#/api/input/billInfo/model';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Modal, Space, Upload, Select } from 'ant-design-vue';
+import { Modal, Space, Select } from 'ant-design-vue';
 import { h, ref } from 'vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
@@ -17,10 +17,10 @@ import {
   cancelNoDeduction,
   checkInvoiceList,
   exportCheckInvoice,
-  importCheckInvoice,
 } from '#/api/input/checkInvoice';
 
 import { buildQueryParams, columns, querySchema } from './data';
+import ImportModal from './import-modal.vue';
 
 const noDeductionType = ref<string>('');
 
@@ -78,37 +78,13 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   gridOptions,
 });
 
+const [ImportModalInstance, importModalApi] = useVbenModal({
+  connectedComponent: ImportModal,
+});
+
 // 导入
 const handleImport = () => {
-  Modal.confirm({
-    title: '导入数据',
-    content: h('div', [
-      h('p', '请选择要导入的Excel文件'),
-      h(
-        Upload,
-        {
-          accept: '.xlsx,.xls',
-          beforeUpload: async (file) => {
-            try {
-              await importCheckInvoice(file);
-              tableApi.query();
-            } catch (error) {
-              console.error('导入失败:', error);
-            }
-            return false;
-          },
-        },
-        () =>
-          h(
-            'button',
-            { type: 'primary', style: { marginTop: '10px' } },
-            '选择文件',
-          ),
-      ),
-    ]),
-    okText: '取消',
-    cancelButtonProps: { style: { display: 'none' } },
-  });
+  importModalApi.open();
 };
 
 // 导出
@@ -281,5 +257,6 @@ const handleCancelNoDeduction = () => {
         </Space>
       </template>
     </BasicTable>
+    <ImportModalInstance @success="tableApi.query()" />
   </Page>
 </template>
