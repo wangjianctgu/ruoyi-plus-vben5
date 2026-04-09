@@ -84,7 +84,7 @@ function handleSample(record: BlueBillInfo) {
 }
 
 async function handleDownload(record?: BlueBillInfo) {
-  message.error('未连接乐企');
+  message.error('未查询到相关纳税人识别号乐企信息');
   return;
 
   const rows = record ? [record] : tableApi.grid.getCheckboxRecords();
@@ -123,14 +123,14 @@ async function handleDownload(record?: BlueBillInfo) {
           if (response.data?.pdfUrl) {
             window.open(response.data.pdfUrl, '_blank');
           } else {
-            message.error('未连接乐企');
+            message.error('未查询到相关纳税人识别号乐企信息');
             return;
           }
         }
         message.success('下载成功');
       } catch (error) {
         console.error('下载失败:', error);
-        message.error('未连接乐企');
+        message.error('未查询到相关纳税人识别号乐企信息');
       }
     },
   });

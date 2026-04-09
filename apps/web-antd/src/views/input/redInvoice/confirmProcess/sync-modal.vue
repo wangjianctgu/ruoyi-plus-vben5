@@ -131,7 +131,7 @@ async function handleConfirm() {
       return;
     }
     // TODO: 调用同步接口
-    message.warning('未连接乐企');
+    message.warning('未查询到相关纳税人识别号乐企信息');
     emit('reload');
     modalApi.close();
   } finally {

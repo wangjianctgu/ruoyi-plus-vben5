@@ -2,23 +2,18 @@
 import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { InputSkssq } from '#/api/input/taxPeriodChange/model';
 
-import { Page, useVbenDrawer } from '@vben/common-ui';
-import { getVxePopupContainer } from '@vben/utils';
+import { Page } from '@vben/common-ui';
 
-import { Modal, Popconfirm, Space } from 'ant-design-vue';
+import { message, Space } from 'ant-design-vue';
 
-import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
-import {
-  deleteTaxPeriodChange,
-  exportTaxPeriodChange,
-  taxPeriodChangeList,
-} from '#/api/input/taxPeriodChange';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { exportTaxPeriodChange, taxPeriodChangeList } from '#/api/input/taxPeriodChange';
 import { commonDownloadExcel } from '#/utils/file/download';
 
-import TaxPeriodChangeDrawer from './taxPeriodChange-drawer.vue';
 import { columns, querySchema } from './data';
+
+// import TaxPeriodChangeDrawer from './taxPeriodChange-drawer.vue';
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -62,38 +57,34 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   gridOptions,
 });
 
-const [TaxPeriodChangeDrawerInstance, drawerApi] = useVbenDrawer({
-  connectedComponent: TaxPeriodChangeDrawer,
-});
+// function handleAdd() {
+//   drawerApi.setData({});
+//   drawerApi.open();
+// }
 
-function handleAdd() {
-  drawerApi.setData({});
-  drawerApi.open();
-}
+// async function handleEdit(record: InputSkssq) {
+//   drawerApi.setData({ id: record.gmfnsrsbh });
+//   drawerApi.open();
+// }
 
-async function handleEdit(record: InputSkssq) {
-  drawerApi.setData({ id: record.gmfnsrsbh });
-  drawerApi.open();
-}
+// async function handleDelete(row: InputSkssq) {
+//   await deleteTaxPeriodChange([row.gmfnsrsbh!]);
+//   await tableApi.query();
+// }
 
-async function handleDelete(row: InputSkssq) {
-  await deleteTaxPeriodChange([row.gmfnsrsbh!]);
-  await tableApi.query();
-}
-
-function handleMultiDelete() {
-  const rows = tableApi.grid.getCheckboxRecords();
-  const ids = rows.map((row: InputSkssq) => row.gmfnsrsbh);
-  Modal.confirm({
-    title: '提示',
-    okType: 'danger',
-    content: `确认删除选中的${ids.length}条记录吗？`,
-    onOk: async () => {
-      await deleteTaxPeriodChange(ids);
-      await tableApi.query();
-    },
-  });
-}
+// function handleMultiDelete() {
+//   const rows = tableApi.grid.getCheckboxRecords();
+//   const ids = rows.map((row: InputSkssq) => row.gmfnsrsbh);
+//   Modal.confirm({
+//     title: '提示',
+//     okType: 'danger',
+//     content: `确认删除选中的${ids.length}条记录吗？`,
+//     onOk: async () => {
+//       await deleteTaxPeriodChange(ids);
+//       await tableApi.query();
+//     },
+//   });
+// }
 
 function handleDownloadExcel() {
   commonDownloadExcel(
@@ -101,6 +92,14 @@ function handleDownloadExcel() {
     '税款所属期列表',
     tableApi.formApi.form.values,
   );
+}
+
+function handleGetTaxPeriod() {
+  message.warning('未查询到相关纳税人识别号乐企信息');
+}
+
+function handleChangeTaxPeriod() {
+  message.warning('未查询到相关纳税人识别号乐企信息');
 }
 </script>
 
@@ -115,7 +114,7 @@ function handleDownloadExcel() {
           >
             导出
           </a-button>
-          <a-button
+          <!-- <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
             danger
             type="primary"
@@ -130,10 +129,24 @@ function handleDownloadExcel() {
             @click="handleAdd"
           >
             新增
+          </a-button> -->
+          <a-button
+            type="primary"
+            v-access:code="['input:checkTaxPeriodChange:get']"
+            @click="handleGetTaxPeriod"
+          >
+            获取属期
+          </a-button>
+          <a-button
+            type="primary"
+            v-access:code="['input:checkTaxPeriodChange:change']"
+            @click="handleChangeTaxPeriod"
+          >
+            变更属期
           </a-button>
         </Space>
       </template>
-      <template #action="{ row }">
+      <!-- <template #action="{ row }">
         <Space>
           <a-button
             type="link"
@@ -158,8 +171,7 @@ function handleDownloadExcel() {
             </a-button>
           </Popconfirm>
         </Space>
-      </template>
+      </template> -->
     </BasicTable>
-    <TaxPeriodChangeDrawerInstance @reload="tableApi.query()" />
   </Page>
 </template>

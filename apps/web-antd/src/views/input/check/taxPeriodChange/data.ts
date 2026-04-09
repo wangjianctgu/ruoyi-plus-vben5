@@ -118,85 +118,77 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 150,
     showOverflow: true,
   },
-  {
-    field: 'action',
-    fixed: 'right',
-    slots: { default: 'action' },
-    title: '操作',
-    resizable: false,
-    width: 'auto',
-  },
 ];
 
 /**
  * 抽屉表单配置
  */
-export const drawerSchema: FormSchemaGetter = () => [
-  {
-    component: 'Input',
-    dependencies: {
-      show: () => false,
-      triggerFields: [''],
-    },
-    fieldName: 'gmfnsrsbh',
-    label: '纳税人识别号',
-  },
-  {
-    component: 'Input',
-    fieldName: 'nsrmc',
-    label: '纳税人名称',
-    componentProps: {
-      placeholder: '请输入纳税人名称',
-    },
-  },
-  {
-    component: 'Input',
-    fieldName: 'skssq',
-    label: '税款所属期',
-    componentProps: {
-      placeholder: '请输入税款所属期',
-    },
-  },
-  {
-    component: 'Select',
-    fieldName: 'zt',
-    label: '状态',
-    componentProps: {
-      placeholder: '请选择状态',
-      options: [
-        { label: '未变更', value: '0' },
-        { label: '变更成功', value: '1' },
-        { label: '变更失败', value: '2' },
-        { label: '变更中', value: '3' },
-      ],
-    },
-  },
-  {
-    component: 'Textarea',
-    fieldName: 'msg',
-    formItemClass: 'items-start',
-    label: '变更失败原因',
-    componentProps: {
-      placeholder: '请输入变更失败原因',
-      rows: 3,
-    },
-  },
-  {
-    component: 'Input',
-    fieldName: 'operateuser',
-    label: '处理人',
-    componentProps: {
-      placeholder: '请输入处理人',
-    },
-  },
-  {
-    component: 'Textarea',
-    fieldName: 'remark',
-    formItemClass: 'items-start',
-    label: '备注',
-    componentProps: {
-      placeholder: '请输入备注',
-      rows: 3,
-    },
-  },
-];
+// export const drawerSchema: FormSchemaGetter = () => [
+//   {
+//     component: 'Input',
+//     dependencies: {
+//       show: () => false,
+//       triggerFields: [''],
+//     },
+//     fieldName: 'gmfnsrsbh',
+//     label: '纳税人识别号',
+//   },
+//   {
+//     component: 'Input',
+//     fieldName: 'nsrmc',
+//     label: '纳税人名称',
+//     componentProps: {
+//       placeholder: '请输入纳税人名称',
+//     },
+//   },
+//   {
+//     component: 'Input',
+//     fieldName: 'skssq',
+//     label: '税款所属期',
+//     componentProps: {
+//       placeholder: '请输入税款所属期',
+//     },
+//   },
+//   {
+//     component: 'Select',
+//     fieldName: 'zt',
+//     label: '状态',
+//     componentProps: {
+//       placeholder: '请选择状态',
+//       options: [
+//         { label: '未变更', value: '0' },
+//         { label: '变更成功', value: '1' },
+//         { label: '变更失败', value: '2' },
+//         { label: '变更中', value: '3' },
+//       ],
+//     },
+//   },
+//   {
+//     component: 'Textarea',
+//     fieldName: 'msg',
+//     formItemClass: 'items-start',
+//     label: '变更失败原因',
+//     componentProps: {
+//       placeholder: '请输入变更失败原因',
+//       rows: 3,
+//     },
+//   },
+//   {
+//     component: 'Input',
+//     fieldName: 'operateuser',
+//     label: '处理人',
+//     componentProps: {
+//       placeholder: '请输入处理人',
+//     },
+//   },
+//   {
+//     component: 'Textarea',
+//     fieldName: 'remark',
+//     formItemClass: 'items-start',
+//     label: '备注',
+//     componentProps: {
+//       placeholder: '请输入备注',
+//       rows: 3,
+//     },
+//   },
+// ];

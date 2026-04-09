@@ -68,9 +68,9 @@ async function handleVerify() {
 
   // 检查是否连接乐企
   // TODO: 这里需要调用实际的乐企连接状态检查接口
-  const isLeQiConnected = false; // 暂时设置为 false，模拟未连接乐企
+  const isLeQiConnected = false; // 暂时设置为 false，模拟未查询到相关纳税人识别号乐企信息
   if (!isLeQiConnected) {
-    message.error('未连接乐企');
+    message.error('未查询到相关纳税人识别号乐企信息');
     return;
   }
 

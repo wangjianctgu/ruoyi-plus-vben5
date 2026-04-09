@@ -93,7 +93,7 @@ function handleRedApply() {
     okText: '申请',
     cancelText: '取消',
     onOk: () => {
-      message.warning('未连接乐企');
+      message.warning('未查询到相关纳税人识别号乐企信息');
     },
   });
 }

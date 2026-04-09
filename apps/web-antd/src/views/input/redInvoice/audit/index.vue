@@ -79,8 +79,8 @@ function handleRedCheckAgree() {
     title: '确认审核',
     content: '是否确定审核通过？',
     onOk: async () => {
-      // 提示未连接乐企
-      message.warning('未连接乐企');
+      // 提示未查询到相关纳税人识别号乐企信息
+      message.warning('未查询到相关纳税人识别号乐企信息');
       // 实际调用接口（当前被乐企提示阻止）
       // try {
       //   await redCheckAgree(uuid);
