@@ -128,7 +128,9 @@ export const columns: VxeGridProps['columns'] = [
     field: 'billType',
     title: '发票类型',
     minWidth: 100,
-    showOverflow: true,
+    slots: {
+      default: ({ row }) => renderDict(row.billType, DictEnum.INPUT_FPLX),
+    },
   },
   {
     field: 'startDate',

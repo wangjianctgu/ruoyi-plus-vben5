@@ -49,7 +49,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
           {{ getDictLabel(DictEnum.INPUT_COLLECT_TYPE, detail.collectType) }}
         </DescriptionsItem>
         <DescriptionsItem label="发票类型">
-          {{ detail.billType }}
+          {{ getDictLabel(DictEnum.INPUT_FPLX, detail.billType) }}
         </DescriptionsItem>
         <DescriptionsItem label="开始日期">
           {{ detail.startDate }}

@@ -2,7 +2,11 @@ import type { FormSchemaGetter } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { InputBillInfo } from '#/api/input/redInvoice/billinfo/model';
 
+import { DictEnum } from '@vben/constants';
 import { getPopupContainer } from '@vben/utils';
+
+import { getDictOptions } from '#/utils/dict';
+import { renderDict } from '#/utils/render';
 
 type OptionItem = {
   label: string;
@@ -10,7 +14,7 @@ type OptionItem = {
 };
 
 type FieldMeta = {
-  component?: 'Input' | 'InputNumber' | 'Select' | 'Textarea' | 'DatePicker';
+  component?: 'DatePicker' | 'Input' | 'InputNumber' | 'Select' | 'Textarea';
   componentProps?: Record<string, any>;
   fieldName: keyof InputBillInfo | string;
   formItemClass?: string;
@@ -23,40 +27,6 @@ type FieldMeta = {
 const billSourceOptions: OptionItem[] = [
   { label: '归集', value: '0' },
   { label: '查验', value: '1' },
-];
-
-const billTypeOptions: OptionItem[] = [
-  { label: '增值税专用发票', value: '01' },
-  { label: '增值税普通发票', value: '02' },
-  { label: '增值税电子普通发票', value: '03' },
-  { label: '增值税电子专用发票', value: '04' },
-  { label: '机动车销售统一发票', value: '10' },
-  { label: '二手车销售统一发票', value: '11' },
-];
-
-const billStatusOptions: OptionItem[] = [
-  { label: '正常', value: '0' },
-  { label: '作废', value: '1' },
-  { label: '红冲', value: '2' },
-  { label: '异常', value: '3' },
-];
-
-const checkResultOptions: OptionItem[] = [
-  { label: '查验成功', value: '1' },
-  { label: '查验失败', value: '2' },
-  { label: '未查验', value: '3' },
-];
-
-const chosenStatusOptions: OptionItem[] = [
-  { label: '未勾选', value: '0' },
-  { label: '已勾选', value: '1' },
-  { label: '部分勾选', value: '2' },
-];
-
-const entryStatusOptions: OptionItem[] = [
-  { label: '未入账', value: '0' },
-  { label: '已入账', value: '1' },
-  { label: '入账失败', value: '2' },
 ];
 
 const lockStatusOptions: OptionItem[] = [
@@ -174,14 +144,14 @@ const basicFields: FieldMeta[] = [
     component: 'Select',
     fieldName: 'fplx',
     label: '发票类型',
-    options: billTypeOptions,
+    options: getDictOptions(DictEnum.INPUT_FPLX),
     required: true,
   },
   {
     component: 'Select',
     fieldName: 'fpzt',
     label: '发票状态',
-    options: billStatusOptions,
+    options: getDictOptions(DictEnum.INPUT_FPZT),
   },
   { fieldName: 'fppzdm', label: '发票票种代码' },
   { fieldName: 'fpyt', label: '发票用途' },
@@ -203,10 +173,30 @@ const buyerFields: FieldMeta[] = [
 ];
 
 const amountFields: FieldMeta[] = [
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'je', label: '金额' },
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'se', label: '税额' },
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'slv', label: '税率' },
-  { component: 'InputNumber', componentProps: { precision: 2 }, fieldName: 'jshj', label: '价税合计' },
+  {
+    component: 'InputNumber',
+    componentProps: { precision: 2 },
+    fieldName: 'je',
+    label: '金额',
+  },
+  {
+    component: 'InputNumber',
+    componentProps: { precision: 2 },
+    fieldName: 'se',
+    label: '税额',
+  },
+  {
+    component: 'InputNumber',
+    componentProps: { precision: 2 },
+    fieldName: 'slv',
+    label: '税率',
+  },
+  {
+    component: 'InputNumber',
+    componentProps: { precision: 2 },
+    fieldName: 'jshj',
+    label: '价税合计',
+  },
 ];
 
 const statusFields: FieldMeta[] = [
@@ -214,14 +204,14 @@ const statusFields: FieldMeta[] = [
     component: 'Select',
     fieldName: 'gxzt',
     label: '勾选状态',
-    options: chosenStatusOptions,
+    options: getDictOptions(DictEnum.INPUT_GXZT),
   },
   { fieldName: 'gxsj', label: '勾选时间', placeholder: 'YYYYMMDD' },
   {
     component: 'Select',
     fieldName: 'gxjg',
     label: '勾选结果',
-    options: chosenStatusOptions,
+    options: getDictOptions(DictEnum.INPUT_GXZT),
   },
   {
     component: 'Textarea',
@@ -232,7 +222,7 @@ const statusFields: FieldMeta[] = [
     component: 'Select',
     fieldName: 'rzzt',
     label: '入账状态',
-    options: entryStatusOptions,
+    options: getDictOptions(DictEnum.INPUT_RZZT),
   },
   { fieldName: 'rzsj', label: '入账时间', placeholder: 'YYYYMMDD' },
   {
@@ -250,7 +240,7 @@ const statusFields: FieldMeta[] = [
     component: 'Select',
     fieldName: 'cyjg',
     label: '查验结果',
-    options: checkResultOptions,
+    options: getDictOptions(DictEnum.INPUT_CYJG),
   },
   {
     component: 'Select',
@@ -262,7 +252,7 @@ const statusFields: FieldMeta[] = [
     component: 'Select',
     fieldName: 'ycpzzt',
     label: '异常凭证状态',
-    options: yesNoOptions,
+    options: getDictOptions(DictEnum.INPUT_YCPZZT),
   },
 ];
 
@@ -333,7 +323,7 @@ export const querySchema: FormSchemaGetter = () => [
     componentProps: {
       allowClear: true,
       getPopupContainer,
-      options: billTypeOptions,
+      options: getDictOptions(DictEnum.INPUT_FPLX),
     },
   },
   {
@@ -343,7 +333,7 @@ export const querySchema: FormSchemaGetter = () => [
     componentProps: {
       allowClear: true,
       getPopupContainer,
-      options: billStatusOptions,
+      options: getDictOptions(DictEnum.INPUT_FPZT),
     },
   },
   {
@@ -373,7 +363,7 @@ export const querySchema: FormSchemaGetter = () => [
     componentProps: {
       allowClear: true,
       getPopupContainer,
-      options: chosenStatusOptions,
+      options: getDictOptions(DictEnum.INPUT_GXZT),
     },
   },
   {
@@ -383,7 +373,7 @@ export const querySchema: FormSchemaGetter = () => [
     componentProps: {
       allowClear: true,
       getPopupContainer,
-      options: entryStatusOptions,
+      options: getDictOptions(DictEnum.INPUT_RZZT),
     },
   },
   {
@@ -393,7 +383,7 @@ export const querySchema: FormSchemaGetter = () => [
     componentProps: {
       allowClear: true,
       getPopupContainer,
-      options: checkResultOptions,
+      options: getDictOptions(DictEnum.INPUT_CYJG),
     },
   },
   {
@@ -460,7 +450,7 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 140,
     title: '发票类型',
     slots: {
-      default: ({ row }) => optionLabel(row.fplx, billTypeOptions),
+      default: ({ row }) => renderDict(row.fplx, DictEnum.INPUT_FPLX),
     },
   },
   {
@@ -468,7 +458,7 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 100,
     title: '发票状态',
     slots: {
-      default: ({ row }) => optionLabel(row.fpzt, billStatusOptions),
+      default: ({ row }) => renderDict(row.fpzt, DictEnum.INPUT_FPZT),
     },
   },
   {
@@ -520,7 +510,7 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 100,
     title: '勾选状态',
     slots: {
-      default: ({ row }) => optionLabel(row.gxzt, chosenStatusOptions),
+      default: ({ row }) => renderDict(row.gxzt, DictEnum.INPUT_GXZT),
     },
   },
   {
@@ -534,7 +524,7 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 100,
     title: '入账状态',
     slots: {
-      default: ({ row }) => optionLabel(row.rzzt, entryStatusOptions),
+      default: ({ row }) => renderDict(row.rzzt, DictEnum.INPUT_RZZT),
     },
   },
   {
@@ -548,7 +538,7 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 100,
     title: '查验结果',
     slots: {
-      default: ({ row }) => optionLabel(row.cyjg, checkResultOptions),
+      default: ({ row }) => renderDict(row.cyjg, DictEnum.INPUT_CYJG),
     },
   },
   {
