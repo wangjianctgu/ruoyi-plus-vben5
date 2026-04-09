@@ -11,3 +11,15 @@ export interface InvoiceTypeTaxRatio {
   /** 占比 */
   ratio: number;
 }
+
+/**
+ * 进项税额走势数据
+ */
+export interface InputBillTrend {
+  /** 数据日期 */
+  disDataDate: string;
+  /** 税额合计 */
+  totalSe: number;
+  /** 发票数量 */
+  billCount: number;
+}
