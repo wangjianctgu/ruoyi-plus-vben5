@@ -137,15 +137,13 @@ function handleRevoke() {
         <a-space>
           <a-button
             v-access:code="['input:redInvoiceConfirmProcess:sync']"
-            type="default"
-            class="btn-primary-outline"
+            type="primary"
             @click="handleSync"
           >
             同步
           </a-button>
           <a-button
             v-access:code="['input:redInvoiceConfirmProcess:agree']"
-            type="default"
             class="btn-success-outline"
             @click="handleAgree"
           >
@@ -153,16 +151,14 @@ function handleRevoke() {
           </a-button>
           <a-button
             v-access:code="['input:redInvoiceConfirmProcess:disagree']"
-            type="default"
-            class="btn-error-outline"
+            danger
             @click="handleDisagree"
           >
             不同意
           </a-button>
           <a-button
             v-access:code="['input:redInvoiceConfirmProcess:revoke']"
-            type="default"
-            class="btn-warning-outline"
+            danger
             @click="handleRevoke"
           >
             撤销

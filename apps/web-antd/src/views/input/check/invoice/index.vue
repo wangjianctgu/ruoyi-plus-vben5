@@ -4,10 +4,11 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { InputBillInfo } from '#/api/input/billInfo/model';
 
+import { h, ref } from 'vue';
+
 import { Page, useVbenModal } from '@vben/common-ui';
 
-import { Modal, Space, Select } from 'ant-design-vue';
-import { h, ref } from 'vue';
+import { Modal, Select, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, vxeCheckboxChecked } from '#/adapter/vxe-table';
 import {
@@ -22,6 +23,10 @@ import {
 import { buildQueryParams, columns, querySchema } from './data';
 import ImportModal from './import-modal.vue';
 
+defineOptions({
+  name: 'CheckInvoice',
+});
+
 const noDeductionType = ref<string>('');
 
 const noDeductionTypeOptions = [
@@ -31,10 +36,6 @@ const noDeductionTypeOptions = [
   { label: '遭受非正常损失', value: '4' },
   { label: '其他', value: '5' },
 ];
-
-defineOptions({
-  name: 'CheckInvoice',
-});
 
 const formOptions: VbenFormProps = {
   commonConfig: {
@@ -136,7 +137,11 @@ const handleApplyNoDeduction = () => {
     width: 500,
     content: () => {
       return h('div', { style: { padding: '20px 0' } }, [
-        h('div', { style: { marginBottom: '16px' } }, `确定要申请不抵扣选中的 ${ids.length} 张发票吗？`),
+        h(
+          'div',
+          { style: { marginBottom: '16px' } },
+          `确定要申请不抵扣选中的 ${ids.length} 张发票吗？`,
+        ),
         h('div', { style: { marginBottom: '10px' } }, '不抵扣类型：'),
         h(Select, {
           value: noDeductionType.value,
@@ -157,7 +162,7 @@ const handleApplyNoDeduction = () => {
           title: '提示',
           content: '请选择不抵扣类型',
         });
-        return Promise.reject();
+        throw undefined;
       }
       try {
         await applyNoDeduction(ids);
@@ -220,36 +225,35 @@ const handleCancelNoDeduction = () => {
         <Space>
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
-            class="text-green-600"
+            danger
             @click="handleCancelNoDeduction"
           >
             撤销不抵扣
           </a-button>
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
-            class="text-green-600"
+            danger
             @click="handleCancelDeduction"
           >
             撤销抵扣
           </a-button>
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
-            class="text-blue-600"
+            type="primary"
             @click="handleApplyDeduction"
           >
             申请抵扣
           </a-button>
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
-            class="text-blue-600"
+            type="primary"
             @click="handleApplyNoDeduction"
           >
             申请不抵扣
           </a-button>
-          <a-button class="text-green-600" @click="handleImport"> 导入 </a-button>
+          <a-button @click="handleImport"> 导入 </a-button>
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
-            class="text-green-600"
             @click="handleExport"
           >
             导出

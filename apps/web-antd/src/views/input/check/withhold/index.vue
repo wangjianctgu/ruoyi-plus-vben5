@@ -301,7 +301,7 @@ async function reloadTable() {
           </a-button>
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
-            class="text-green-600"
+            danger
             v-access:code="['input:withholdPayment:check']"
             @click="handleCancelNoDeduction"
           >
@@ -309,7 +309,7 @@ async function reloadTable() {
           </a-button>
           <a-button
             :disabled="!vxeCheckboxChecked(tableApi)"
-            class="text-green-600"
+            danger
             v-access:code="['input:withholdPayment:check']"
             @click="handleCancelDeduction"
           >
